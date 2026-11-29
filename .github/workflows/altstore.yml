@@ -77,6 +77,7 @@ jobs:
             --url "$url" \
             --source dist-altstore/apps.json \
             --repository "$GITHUB_REPOSITORY" \
+            --distribution-url "https://pawkemoviewer.nsmr0604.com" \
             --date "$DATE" \
             --notes "Release ${TAG}"
 

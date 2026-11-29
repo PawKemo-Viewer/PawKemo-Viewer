@@ -106,8 +106,8 @@ jobs:
           fi
 
           printf '%s' "$FDROID_KEYSTORE_BASE64" | base64 -d > "$work/keystore.p12"
-          # 配布元リポジトリから Pages の公開 URL を決める (フォークでも同じ workflow を使える)
-          pages_url="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/repo"
+          # 公開用のカスタムドメイン (PawKemo-Viewer/PawKemo-Viewer の Pages)
+          pages_url="https://pawkemoviewer.nsmr0604.com/repo"
           cat > "$work/config.yml" <<EOF
           repo_url: ${pages_url}
           repo_name: PawKemoViewer

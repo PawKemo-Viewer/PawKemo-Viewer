@@ -204,7 +204,7 @@ CI は init / build 前に生成し、Android / iOS では init 後に dark を�
 $env:GITHUB_SERVER_URL = "https://github.com"
 $env:GITHUB_REPOSITORY = "PawKemo-Viewer/PawKemo-Viewer"
 $env:REPOSITORY_DEFAULT_BRANCH = "main"
-$env:PAGES_BASE_URL = "https://pawkemo-viewer.github.io/PawKemo-Viewer"
+$env:PAGES_BASE_URL = "https://pawkemoviewer.nsmr0604.com"
 node scripts/sync-wiki.mjs <出力先>
 ```
 

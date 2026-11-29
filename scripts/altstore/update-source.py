@@ -30,7 +30,12 @@ def main() -> None:
     parser.add_argument("--ipa", required=True)
     parser.add_argument("--url", required=True, help="public IPA download URL")
     parser.add_argument("--source", required=True, help="AltStore source JSON (gh-pages の repo/apps.json)")
-    parser.add_argument("--repository", default="", help="GitHub owner/repo (配布元。sourceURL と iconURL の書き換えに使う)")
+    parser.add_argument("--repository", default="", help="GitHub owner/repo (iconURL と developerName の書き換えに使う)")
+    parser.add_argument(
+        "--distribution-url",
+        default="https://pawkemoviewer.nsmr0604.com",
+        help="配布用 Pages のベース URL (sourceURL に使う)",
+    )
     parser.add_argument("--date", default=dt.date.today().isoformat())
     parser.add_argument("--notes", default="")
     args = parser.parse_args()
@@ -51,10 +56,12 @@ def main() -> None:
         if not separator or not owner or not repo:
             raise SystemExit(f"invalid --repository: {args.repository}")
         icon_url = f"https://raw.githubusercontent.com/{owner}/{repo}/main/src-tauri/app-icons/pc.png"
-        source["sourceURL"] = f"https://{owner.lower()}.github.io/{repo}/repo/apps.json"
         source["iconURL"] = icon_url
         source["apps"][0]["iconURL"] = icon_url
         source["apps"][0]["developerName"] = owner
+
+    # 配布用の公開 URL はカスタムドメインに統一する
+    source["sourceURL"] = f"{args.distribution_url.rstrip('/')}/repo/apps.json"
 
     app = source["apps"][0]
     notes = args.notes or f"Release {version}"

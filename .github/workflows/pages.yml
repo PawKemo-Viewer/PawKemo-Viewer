@@ -42,8 +42,12 @@ jobs:
           from pathlib import Path
 
           owner, repo = os.environ["REPOSITORY"].split("/", 1)
+          # 配布用の公開 URL はカスタムドメインに統一する
+          distribution_url = "https://pawkemoviewer.nsmr0604.com"
           replacements = {
-              "https://nsmr0604.github.io/PawKemoViewer": f"https://{owner.lower()}.github.io/{repo}",
+              "https://nsmr0604.github.io/PawKemoViewer": distribution_url,
+              f"https://{owner.lower()}.github.io/{repo}": distribution_url,
+              "https://pawkemo-viewer.github.io/PawKemo-Viewer": distribution_url,
               "https://github.com/nsmr0604/PawKemoViewer": f"https://github.com/{owner}/{repo}",
               "https://raw.githubusercontent.com/nsmr0604/PawKemoViewer": f"https://raw.githubusercontent.com/{owner}/{repo}",
               "AuthorName: nsmr0604": f"AuthorName: {owner}",

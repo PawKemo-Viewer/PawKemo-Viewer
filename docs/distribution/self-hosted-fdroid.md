@@ -42,7 +42,7 @@ F-Droid リポジトリの index を署名する鍵です。アプリの署名�
 mkdir -p fdroid && cd fdroid
 # テンプレートは gh-pages に公開しています
 curl -fsSL -o config.example.yml \
-  "https://pawkemo-viewer.github.io/PawKemo-Viewer/fdroid/config.example.yml"
+  "https://pawkemoviewer.nsmr0604.com/fdroid/config.example.yml"
 keytool -genkeypair -v -keystore keystore.p12 -alias pawkemoviewer-repo \
   -keyalg RSA -keysize 4096 -validity 10950 \
   -dname "CN=PawKemoViewer Repo, O=PawKemo-Viewer, C=JP"
@@ -121,7 +121,7 @@ scripts/fdroid/build-repo.sh dist-apk
 公開 URL:
 
 ```
-https://pawkemo-viewer.github.io/PawKemo-Viewer/repo
+https://pawkemoviewer.nsmr0604.com/repo
 ```
 
 F-Droid クライアントでは「リポジトリを追加」からこの URL を登録します。
