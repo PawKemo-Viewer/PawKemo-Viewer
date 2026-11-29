@@ -155,23 +155,28 @@ jobs:
 
       - name: Build APK (universal)
         # 全 ABI を含む universal APK。互換性優先の既定配布物。
+        # Maven Central の一時的な 429 だけを再試行する。
+        env:
+          GRADLE_OPTS: -Dorg.gradle.internal.repository.max.tentatives=5 -Dorg.gradle.internal.repository.initial.backoff=2000
         run: |
           if [ "${{ inputs.release }}" = "true" ]; then
-            npx tauri android build --apk
+            bash scripts/ci/retry-transient.sh npx tauri android build --apk
           else
             # デバッグ版は applicationId に .debug を付け、製品版と共存させる
-            npx tauri android build --debug --features debug-diag --apk
+            bash scripts/ci/retry-transient.sh npx tauri android build --debug --features debug-diag --apk
           fi
 
       - name: Build APK (arm64)
         # arm64-v8a のみの APK。universal より大幅に小さい。
         # --split-per-abi で出力先が apk/arm64/ に分かれるため、
         # 上の universal (apk/universal/) を上書きしない。
+        env:
+          GRADLE_OPTS: -Dorg.gradle.internal.repository.max.tentatives=5 -Dorg.gradle.internal.repository.initial.backoff=2000
         run: |
           if [ "${{ inputs.release }}" = "true" ]; then
-            npx tauri android build --apk --split-per-abi --target aarch64
+            bash scripts/ci/retry-transient.sh npx tauri android build --apk --split-per-abi --target aarch64
           else
-            npx tauri android build --debug --features debug-diag --apk --split-per-abi --target aarch64
+            bash scripts/ci/retry-transient.sh npx tauri android build --debug --features debug-diag --apk --split-per-abi --target aarch64
           fi
 
       - name: Sign APKs
