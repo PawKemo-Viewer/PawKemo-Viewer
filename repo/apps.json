@@ -1,10 +1,10 @@
 {
   "name": "PawKemoViewer",
   "identifier": "com.nsmr0604.pawkemoviewer.source",
-  "sourceURL": "https://nsmr0604.github.io/PawKemoViewer/repo/apps.json",
+  "sourceURL": "https://pawkemoviewer.nsmr0604.com/repo/apps.json",
   "subtitle": "Unofficial viewer for the pawchive.pw API",
   "description": "Unofficial viewer for the pawchive.pw API. Browse posts, creators, favorites, and follows. The app does not collect personal information and contains no analytics or advertising SDKs. For users aged 18 or older; may display adult content.",
-  "iconURL": "https://raw.githubusercontent.com/nsmr0604/PawKemoViewer/main/src-tauri/app-icons/pc.png",
+  "iconURL": "https://raw.githubusercontent.com/PawKemo-Viewer/PawKemo-Viewer/main/src-tauri/app-icons/pc.png",
   "tintColor": "#1E88E5",
   "featuredApps": [
     "com.nsmr0604.pawkemoviewer"
@@ -13,10 +13,10 @@
     {
       "name": "PawKemoViewer",
       "bundleIdentifier": "com.nsmr0604.pawkemoviewer",
-      "developerName": "nsmr0604",
+      "developerName": "PawKemo-Viewer",
       "subtitle": "Unofficial viewer for the pawchive.pw API",
       "localizedDescription": "PawKemoViewer is an unofficial viewer for the pawchive.pw API. It lets you browse posts, creators, favorites, and follows on iOS.\n\nFeatures:\n• Post lists with grid/list views and source filtering\n• Creator search, profiles, post lists, and follows\n• Post detail with content, images/videos, comments, and revisions\n• Thumbnail-first loading and low-data mode\n• Save selected images from posts, attachments, and external pages (personal use only)\n• Backup, logs, Japanese/English UI, dark/light themes\n\nThe app does not collect personal information. It contains no analytics, advertising, crash-reporting, or tracking SDKs. Settings, follows, favorites, read state, session keys, and caches are stored only on the device.\n\nThis app is unofficial and is not affiliated with pawchive.pw or the content providers. It is intended for users aged 18 or older and may display adult content. Content rights belong to their respective owners; saving is limited to personal use, and redistribution or commercial use is prohibited.",
-      "iconURL": "https://raw.githubusercontent.com/nsmr0604/PawKemoViewer/main/src-tauri/app-icons/pc.png",
+      "iconURL": "https://raw.githubusercontent.com/PawKemo-Viewer/PawKemo-Viewer/main/src-tauri/app-icons/pc.png",
       "tintColor": "#1E88E5",
       "category": "entertainment",
       "versions": [
@@ -25,7 +25,7 @@
           "buildVersion": "0.6.2",
           "date": "2026-11-28",
           "localizedDescription": "Release pawkemoviewer-v0.6.2",
-          "downloadURL": "https://github.com/nsmr0604/PawKemoViewer/releases/download/pawkemoviewer-v0.6.2/PawKemoViewer.ipa",
+          "downloadURL": "https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/download/pawkemoviewer-v0.6.2/PawKemoViewer.ipa",
           "size": 11116348,
           "minOSVersion": "15.0"
         },
@@ -34,7 +34,7 @@
           "buildVersion": "0.5.8",
           "date": "2026-11-26",
           "localizedDescription": "Initial AltStore / LiveContainer release.",
-          "downloadURL": "https://github.com/nsmr0604/PawKemoViewer/releases/download/pawkemoviewer-v0.5.8/PawKemoViewer.ipa",
+          "downloadURL": "https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/download/pawkemoviewer-v0.5.8/PawKemoViewer.ipa",
           "size": 11127852,
           "minOSVersion": "15.0"
         }
@@ -42,7 +42,7 @@
       "version": "0.6.2",
       "versionDate": "2026-11-28",
       "versionDescription": "Release pawkemoviewer-v0.6.2",
-      "downloadURL": "https://github.com/nsmr0604/PawKemoViewer/releases/download/pawkemoviewer-v0.6.2/PawKemoViewer.ipa",
+      "downloadURL": "https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/download/pawkemoviewer-v0.6.2/PawKemoViewer.ipa",
       "size": 11116348,
       "minOSVersion": "15.0",
       "appPermissions": {}

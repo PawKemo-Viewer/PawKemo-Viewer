@@ -1,10 +1,10 @@
 Categories:
   - Multimedia
 License: MIT
-AuthorName: nsmr0604
-SourceCode: https://github.com/nsmr0604/PawKemoViewer
-IssueTracker: https://github.com/nsmr0604/PawKemoViewer/issues
-Changelog: https://github.com/nsmr0604/PawKemoViewer/releases
+AuthorName: PawKemo-Viewer
+SourceCode: https://github.com/PawKemo-Viewer/PawKemo-Viewer
+IssueTracker: https://github.com/PawKemo-Viewer/PawKemo-Viewer/issues
+Changelog: https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases
 AutoName: PawKemoViewer
 Summary: Unofficial viewer for the pawchive.pw API
 Description: |-
