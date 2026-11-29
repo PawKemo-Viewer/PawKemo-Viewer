@@ -36,18 +36,23 @@ jobs:
         # フォークで配信するときも実行元リポジトリを指すよう、公開前に置換する。
         env:
           REPOSITORY: ${{ github.repository }}
+          PAGES_BASE_URL: ${{ vars.PAGES_BASE_URL }}
         run: |
           python3 - <<'PY'
           import os
           from pathlib import Path
 
           owner, repo = os.environ["REPOSITORY"].split("/", 1)
-          # 配布用の公開 URL はカスタムドメインに統一する
-          distribution_url = "https://pawkemoviewer.nsmr0604.com"
+          # リポジトリ変数 PAGES_BASE_URL が正本。未設定なら <owner>.github.io/<repo>。
+          # ソース (デバッグ用) とフォーク (製品版) で別々の場所を指す。
+          computed = f"https://{owner.lower()}.github.io/{repo}"
+          distribution_url = (os.environ.get("PAGES_BASE_URL") or computed).rstrip("/")
           replacements = {
               "https://nsmr0604.github.io/PawKemoViewer": distribution_url,
+              "https://www.nsmr0604.geek.jp/PawKemoViewer": distribution_url,
               f"https://{owner.lower()}.github.io/{repo}": distribution_url,
               "https://pawkemo-viewer.github.io/PawKemo-Viewer": distribution_url,
+              "https://pawkemoviewer.nsmr0604.com": distribution_url,
               "https://github.com/nsmr0604/PawKemoViewer": f"https://github.com/{owner}/{repo}",
               "https://raw.githubusercontent.com/nsmr0604/PawKemoViewer": f"https://raw.githubusercontent.com/{owner}/{repo}",
               "AuthorName: nsmr0604": f"AuthorName: {owner}",

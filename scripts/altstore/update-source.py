@@ -33,8 +33,8 @@ def main() -> None:
     parser.add_argument("--repository", default="", help="GitHub owner/repo (iconURL と developerName の書き換えに使う)")
     parser.add_argument(
         "--distribution-url",
-        default="https://pawkemoviewer.nsmr0604.com",
-        help="配布用 Pages のベース URL (sourceURL に使う)",
+        default="",
+        help="配布用 Pages のベース URL (未指定なら --repository から <owner>.github.io/<repo>)",
     )
     parser.add_argument("--date", default=dt.date.today().isoformat())
     parser.add_argument("--notes", default="")
@@ -60,8 +60,13 @@ def main() -> None:
         source["apps"][0]["iconURL"] = icon_url
         source["apps"][0]["developerName"] = owner
 
-    # 配布用の公開 URL はカスタムドメインに統一する
-    source["sourceURL"] = f"{args.distribution_url.rstrip('/')}/repo/apps.json"
+    # 配布用の公開 URL はリポジトリごとのベース URL に合わせる
+    distribution_url = args.distribution_url.strip()
+    if not distribution_url and args.repository:
+        owner, _, repo = args.repository.partition("/")
+        distribution_url = f"https://{owner.lower()}.github.io/{repo}"
+    if distribution_url:
+        source["sourceURL"] = f"{distribution_url.rstrip('/')}/repo/apps.json"
 
     app = source["apps"][0]
     notes = args.notes or f"Release {version}"

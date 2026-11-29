@@ -227,10 +227,17 @@ node scripts/sync-wiki.mjs <出力先>
    - Android 正式版: `ANDROID_KEYSTORE_BASE64` / `ANDROID_KEYSTORE_PASSWORD` / `ANDROID_KEY_ALIAS` / `ANDROID_KEY_PASSWORD`
    - F-Droid: `FDROID_KEYSTORE_BASE64` / `FDROID_KEYSTORE_PASSWORD` / `FDROID_KEY_PASSWORD`
    - apt / rpm: `LINUX_REPO_GPG_PRIVATE_KEY` / `LINUX_REPO_GPG_PASSPHRASE`
-3. **Settings → Pages** の公開元を `gh-pages` ブランチにする。
-4. 同期後、Build Tauri / Android Build / iOS Build / macOS Build を `release=true` で実行する。デスクトップと Android は push でも開発ビルドが走る。
+3. **Variables** に `PAGES_BASE_URL` を登録する（リポジトリごとに独立。Sync fork では同期されない）。
+   - 製品版フォーク (`PawKemo-Viewer/PawKemo-Viewer`): `https://pawkemoviewer.nsmr0604.com`
+   - デバッグ用の上流 (`nsmr0604/PawKemoViewer`): `https://www.nsmr0604.geek.jp/PawKemoViewer`
+   - 未設定の場合は `<owner>.github.io/<repo>`
+4. **Settings → Pages** の公開元を `gh-pages` ブランチにする。
+5. 同期後、Build Tauri / Android Build / iOS Build / macOS Build を `release=true` で実行する。デスクトップと Android は push でも開発ビルドが走る。
 
-フォークでは Release / Pages / F-Droid / AltStore の URL を実行元リポジトリから生成します。アプリ ID は `com.nsmr0604.pawkemoviewer` のままなので、上流版から更新するには同じ Android 署名鍵が必要です。
+各リポジトリの `pages.yml` / `fdroid.yml` / `altstore.yml` は `PAGES_BASE_URL` を基準に
+サイト・F-Droid index・AltStore の URL を生成します。上流とフォークで別々の場所を指すため、
+gh-pages は同期せず、それぞれのリポジトリで生成してください。アプリ ID は
+`com.nsmr0604.pawkemoviewer` のままなので、上流版から更新するには同じ Android 署名鍵が必要です。
 
 ## 正式リリース手順
 

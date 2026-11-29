@@ -65,9 +65,12 @@ jobs:
           TAG: ${{ env.tag }}
           IPA_NAME: ${{ env.ipa }}
           DATE: ${{ env.date }}
+          PAGES_BASE_URL: ${{ vars.PAGES_BASE_URL }}
         run: |
           set -euo pipefail
           url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${IPA_NAME}"
+          # 配布用 Pages のベース URL (未設定なら <owner>.github.io/<repo>)
+          base="${PAGES_BASE_URL:-https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}}"
           # AltStore ソースは main ではなく gh-pages の repo/apps.json を正本にする
           git fetch origin +refs/heads/gh-pages:refs/remotes/origin/gh-pages
           mkdir -p dist-altstore
@@ -77,7 +80,7 @@ jobs:
             --url "$url" \
             --source dist-altstore/apps.json \
             --repository "$GITHUB_REPOSITORY" \
-            --distribution-url "https://pawkemoviewer.nsmr0604.com" \
+            --distribution-url "$base" \
             --date "$DATE" \
             --notes "Release ${TAG}"
 

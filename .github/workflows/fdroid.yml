@@ -28,6 +28,8 @@ jobs:
       FDROID_KEYSTORE_BASE64: ${{ secrets.FDROID_KEYSTORE_BASE64 }}
       FDROID_KEYSTORE_PASSWORD: ${{ secrets.FDROID_KEYSTORE_PASSWORD }}
       FDROID_KEY_PASSWORD: ${{ secrets.FDROID_KEY_PASSWORD }}
+      # 配布用 Pages のベース URL (未設定なら <owner>.github.io/<repo>)
+      PAGES_BASE_URL: ${{ vars.PAGES_BASE_URL }}
     steps:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -106,8 +108,9 @@ jobs:
           fi
 
           printf '%s' "$FDROID_KEYSTORE_BASE64" | base64 -d > "$work/keystore.p12"
-          # 公開用のカスタムドメイン (PawKemo-Viewer/PawKemo-Viewer の Pages)
-          pages_url="https://pawkemoviewer.nsmr0604.com/repo"
+          # 配布用 Pages のベース URL (リポジトリ変数 PAGES_BASE_URL を優先)
+          base="${PAGES_BASE_URL:-https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}}"
+          pages_url="${base%/}/repo"
           cat > "$work/config.yml" <<EOF
           repo_url: ${pages_url}
           repo_name: PawKemoViewer
