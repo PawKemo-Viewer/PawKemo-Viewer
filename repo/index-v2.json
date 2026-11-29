@@ -9,12 +9,12 @@
     "icon": {
       "en-US": {
         "name": "/icons/icon.png",
-        "sha256": "6961af7c1c7f34202b78c265ed65a4557c2ad3673a24bd91399291130f7f407d",
-        "size": 849
+        "sha256": "0b7487d55f2b811dc9425810a9372cc729d14a7997b7f3908a6819d5399d344f",
+        "size": 704
       }
     },
-    "address": "https://nsmr0604.github.io/PawKemoViewer/repo",
-    "timestamp": 1795831992000,
+    "address": "https://pawkemoviewer.nsmr0604.com/repo",
+    "timestamp": 1795955409000,
     "categories": {
       "Multimedia": {
         "name": {
@@ -30,12 +30,12 @@
         "categories": [
           "Multimedia"
         ],
-        "changelog": "https://github.com/nsmr0604/PawKemoViewer/releases",
-        "issueTracker": "https://github.com/nsmr0604/PawKemoViewer/issues",
+        "changelog": "https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases",
+        "issueTracker": "https://github.com/PawKemo-Viewer/PawKemo-Viewer/issues",
         "lastUpdated": 1795731142000,
         "license": "MIT",
-        "sourceCode": "https://github.com/nsmr0604/PawKemoViewer",
-        "authorName": "nsmr0604",
+        "sourceCode": "https://github.com/PawKemo-Viewer/PawKemo-Viewer",
+        "authorName": "PawKemo-Viewer",
         "name": {
           "en-US": "PawKemoViewer"
         },
@@ -48,11 +48,11 @@
         "preferredSigner": "69c90f77aa28ea7cfc6232be27ce1fefcd064deac454e573dc999afce8af6a79"
       },
       "versions": {
-        "474c1486196945a106a8454dd370fabf80b0bae2a2ee6690338f72c8638c81e3": {
+        "9a542e737bbf9ba3b287e99e1a4b99cf14d74977c8415d905fde8bc992a82abf": {
           "added": 1795731142000,
           "file": {
             "name": "/PawKemoViewer.apk",
-            "sha256": "474c1486196945a106a8454dd370fabf80b0bae2a2ee6690338f72c8638c81e3",
+            "sha256": "9a542e737bbf9ba3b287e99e1a4b99cf14d74977c8415d905fde8bc992a82abf",
             "size": 80703178
           },
           "manifest": {

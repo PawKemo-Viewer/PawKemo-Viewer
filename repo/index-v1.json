@@ -1,10 +1,10 @@
 {
   "repo": {
-    "timestamp": 1795831992000,
+    "timestamp": 1795955409000,
     "version": 20002,
     "name": "PawKemoViewer",
     "icon": "icon.png",
-    "address": "https://nsmr0604.github.io/PawKemoViewer/repo",
+    "address": "https://pawkemoviewer.nsmr0604.com/repo",
     "description": "Self-hosted F-Droid repository for PawKemoViewer."
   },
   "requests": {
@@ -16,16 +16,16 @@
       "antiFeatures": [
         "NonFreeNet"
       ],
-      "authorName": "nsmr0604",
+      "authorName": "PawKemo-Viewer",
       "categories": [
         "Multimedia"
       ],
-      "changelog": "https://github.com/nsmr0604/PawKemoViewer/releases",
+      "changelog": "https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases",
       "suggestedVersionCode": "6002",
       "description": "PawKemoViewer is an unofficial viewer for the pawchive.pw API. It lets you\nbrowse posts, creators, favorites, and follows from pawchive.pw on Android.\n\nFeatures:\n* Post lists with grid/list views and source filtering\n* Creator search, profiles, post lists, and follows\n* Post detail with content, images/videos, comments, and revisions\n* Thumbnail-first loading and low-data mode\n* Save selected images from posts, attachments, and external pages\n  (personal use only)\n* Backup, logs, Japanese/English UI, dark/light themes\n\nThe app does not collect personal information. It contains no analytics,\nadvertising, crash-reporting, or tracking SDKs. Settings, follows, favorites,\nread state, session keys, and caches are stored only on the device.\n\nThis app is unofficial and is not affiliated with pawchive.pw or the content\nproviders. It is intended for users aged 18 or older and may display adult\ncontent. Content rights belong to their respective owners; saving is limited\nto personal use, and redistribution or commercial use is prohibited.\n\nUsing an unofficial client may result in restrictions on third-party\naccounts. The app depends on the pawchive.pw service, which is not free\nsoftware and may change or stop without notice.",
-      "issueTracker": "https://github.com/nsmr0604/PawKemoViewer/issues",
+      "issueTracker": "https://github.com/PawKemo-Viewer/PawKemo-Viewer/issues",
       "license": "MIT",
-      "sourceCode": "https://github.com/nsmr0604/PawKemoViewer",
+      "sourceCode": "https://github.com/PawKemo-Viewer/PawKemo-Viewer",
       "summary": "Unofficial viewer for the pawchive.pw API",
       "added": 1795731142000,
       "packageName": "com.nsmr0604.pawkemoviewer",
@@ -42,7 +42,7 @@
       {
         "added": 1795731142000,
         "apkName": "PawKemoViewer.apk",
-        "hash": "474c1486196945a106a8454dd370fabf80b0bae2a2ee6690338f72c8638c81e3",
+        "hash": "9a542e737bbf9ba3b287e99e1a4b99cf14d74977c8415d905fde8bc992a82abf",
         "hashType": "sha256",
         "minSdkVersion": 24,
         "nativecode": [
