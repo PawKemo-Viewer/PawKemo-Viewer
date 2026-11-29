@@ -94,6 +94,16 @@ jobs:
             exit 1
           fi
           cp -R site/fdroid/metadata "$work/metadata"
+          # gh-pages の metadata が上流の URL のままでも、実行元リポジトリを指すようにする
+          metadata_file="$work/metadata/com.nsmr0604.pawkemoviewer.yml"
+          if [[ -f "$metadata_file" ]]; then
+            sed -i \
+              -e "s#^AuthorName: .*#AuthorName: ${GITHUB_REPOSITORY_OWNER}#" \
+              -e "s#^SourceCode: .*#SourceCode: https://github.com/${GITHUB_REPOSITORY}#" \
+              -e "s#^IssueTracker: .*#IssueTracker: https://github.com/${GITHUB_REPOSITORY}/issues#" \
+              -e "s#^Changelog: .*#Changelog: https://github.com/${GITHUB_REPOSITORY}/releases#" \
+              "$metadata_file"
+          fi
 
           printf '%s' "$FDROID_KEYSTORE_BASE64" | base64 -d > "$work/keystore.p12"
           # 配布元リポジトリから Pages の公開 URL を決める (フォークでも同じ workflow を使える)
