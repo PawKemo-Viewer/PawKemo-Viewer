@@ -96,8 +96,10 @@ jobs:
           cp -R site/fdroid/metadata "$work/metadata"
 
           printf '%s' "$FDROID_KEYSTORE_BASE64" | base64 -d > "$work/keystore.p12"
+          # 配布元リポジトリから Pages の公開 URL を決める (フォークでも同じ workflow を使える)
+          pages_url="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/repo"
           cat > "$work/config.yml" <<EOF
-          repo_url: https://nsmr0604.github.io/PawKemoViewer/repo
+          repo_url: ${pages_url}
           repo_name: PawKemoViewer
           repo_description: Self-hosted F-Droid repository for PawKemoViewer.
           archive_older: 0
@@ -105,7 +107,7 @@ jobs:
           keystore: keystore.p12
           keystorepass: ${FDROID_KEYSTORE_PASSWORD}
           keypass: ${FDROID_KEY_PASSWORD}
-          keydname: CN=PawKemoViewer Repo, O=nsmr0604, C=JP
+          keydname: CN=PawKemoViewer Repo, O=${GITHUB_REPOSITORY_OWNER}, C=JP
           EOF
           # fdroid は設定ファイルの権限が緩いと警告する
           chmod 600 "$work/config.yml" "$work/keystore.p12"

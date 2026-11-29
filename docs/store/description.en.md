@@ -30,5 +30,5 @@ An unofficial viewer that uses the pawchive.pw API to browse posts, creators, an
 
 ## Contact
 
-- General: https://github.com/nsmr0604/PawKemoViewer/issues
-- Rights infringement, takedown, privacy: GitHub Issues (https://github.com/nsmr0604/PawKemoViewer/issues) / nsmr0604@users.noreply.github.com
+- General: https://github.com/PawKemo-Viewer/PawKemo-Viewer/issues
+- Rights infringement, takedown, privacy: GitHub Issues (https://github.com/PawKemo-Viewer/PawKemo-Viewer/issues) / nsmr0604@users.noreply.github.com

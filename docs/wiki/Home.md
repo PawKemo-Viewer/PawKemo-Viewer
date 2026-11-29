@@ -46,7 +46,7 @@ pawchive の投稿・クリエイター・お気に入りを閲覧するデス�
 
 - 開発者・配布者は、利用者の個人情報を一切収集しません。アクセス解析・広告・クラッシュ収集もありません。
 - 設定・フォロー・お気に入り・既読・セッションキー・キャッシュは端末内にのみ保存され、機能提供のため pawchive.pw への通信にのみ使用されます。
-- 詳細は[プライバシーポリシー](https://github.com/nsmr0604/PawKemoViewer/blob/main/docs/legal/privacy.ja.md)を参照してください。
+- 詳細は[プライバシーポリシー](https://github.com/PawKemo-Viewer/PawKemo-Viewer/blob/main/docs/legal/privacy.ja.md)を参照してください。
 
 ## 免責事項
 

@@ -42,7 +42,7 @@ if [[ ! -f keystore.p12 ]]; then
   echo "fdroid/keystore.p12 is missing. Generate the repo signing key first:" >&2
   echo "  keytool -genkeypair -v -keystore keystore.p12 -alias pawkemoviewer-repo \\" >&2
   echo "    -keyalg RSA -keysize 4096 -validity 10950 \\" >&2
-  echo "    -dname \"CN=PawKemoViewer Repo, O=nsmr0604, C=JP\"" >&2
+  echo "    -dname \"CN=PawKemoViewer Repo, O=PawKemo-Viewer, C=JP\"" >&2
   exit 1
 fi
 

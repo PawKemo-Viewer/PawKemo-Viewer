@@ -21,8 +21,8 @@
 
 pawchive の投稿・クリエイター・お気に入りを、デスクトップとモバイルの両方で閲覧するためのビューアです。ブラウザを開かずに、フォローしたクリエイターの新着や保存済みの投稿を確認できます。
 
-- **最新の公開版**: 0.6.0（一括画像保存、外部ページ、署名付きリリース、配布リポジトリ）
-- **開発中の版**: 0.6.1（不具合修正と配布まわりの調整）
+- **最新の公開版**: 0.6.2
+- **配布元**: [PawKemo-Viewer/PawKemo-Viewer](https://github.com/PawKemo-Viewer/PawKemo-Viewer)
 
 ## 主な機能
 
@@ -79,7 +79,7 @@ DNS フィルタ（AdGuard など）で `pawchive.pw` が遮断される環境�
 - 設定、フォロー、お気に入り、既読、セッションキー、キャッシュは**端末内にのみ**保存されます。
 - 認証情報や検索語は、機能提供のため pawchive.pw への通信にのみ使用され、開発者のサーバーへ送信・保存されることはありません。
 - 詳細は[プライバシーポリシー](docs/legal/privacy.ja.md)を参照してください。
-- 不具合・要望は [GitHub Issues](https://github.com/nsmr0604/PawKemoViewer/issues)、権利侵害・削除依頼・プライバシーは GitHub Issues(メール: nsmr0604@users.noreply.github.com) へお願いします。
+- 不具合・要望は [GitHub Issues](https://github.com/PawKemo-Viewer/PawKemo-Viewer/issues)、権利侵害・削除依頼・プライバシーは GitHub Issues(メール: nsmr0604@users.noreply.github.com) へお願いします。
 
 ## ダウンロード
 
@@ -87,7 +87,7 @@ DNS フィルタ（AdGuard など）で `pawchive.pw` が遮断される環境�
 
 ### Obtainium / 自己ホスト F-Droid
 
-- **Obtainium**: `https://github.com/nsmr0604/PawKemoViewer` を追加すると、GitHub Releases の APK を追跡できます。
+- **Obtainium**: `https://github.com/PawKemo-Viewer/PawKemo-Viewer` を追加すると、GitHub Releases の APK を追跡できます。
 - **自己ホスト F-Droid**: リポジトリの追加手順と公開 URL は [自己ホスト F-Droid](docs/distribution/self-hosted-fdroid.md) を参照してください。
 - **apt / rpm**: Linux 向けリポジトリの追加方法は [apt / rpm リポジトリ](docs/distribution/linux-repositories.md) を参照してください。
 - **AltStore / LiveContainer**: iOS 向けソース URL は [AltStore / LiveContainer](docs/distribution/altstore-livecontainer.md) を参照してください。

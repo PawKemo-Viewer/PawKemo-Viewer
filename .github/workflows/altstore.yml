@@ -76,6 +76,7 @@ jobs:
             --ipa "dist-ios/${IPA_NAME}" \
             --url "$url" \
             --source dist-altstore/apps.json \
+            --repository "$GITHUB_REPOSITORY" \
             --date "$DATE" \
             --notes "Release ${TAG}"
 

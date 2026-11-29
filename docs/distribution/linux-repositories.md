@@ -5,11 +5,8 @@ GitHub Pages で公開する手順です。
 
 ## 公開 URL
 
-- apt: `https://nsmr0604.github.io/PawKemoViewer/repo`
-- rpm: `https://nsmr0604.github.io/PawKemoViewer/repo`
-
-GitHub Pages は `https://www.nsmr0604.geek.jp/PawKemoViewer/` へリダイレクトされます。
-リダイレクトを扱えないクライアントでは、`https://www.nsmr0604.geek.jp/PawKemoViewer/repo` を使用してください。
+- apt: `https://pawkemo-viewer.github.io/PawKemo-Viewer/repo`
+- rpm: `https://pawkemo-viewer.github.io/PawKemo-Viewer/repo`
 
 パッケージ名はどちらも `pawkemo-viewer` です。
 
@@ -63,10 +60,10 @@ LINUX_REPO_GPG_KEY_ID=<KEY_ID> \
 ## apt でのインストール
 
 ```bash
-curl -fsSL https://nsmr0604.github.io/PawKemoViewer/repo/public.key \
+curl -fsSL https://pawkemo-viewer.github.io/PawKemo-Viewer/repo/public.key \
   | sudo gpg --dearmor -o /usr/share/keyrings/pawkemoviewer.gpg
 
-echo "deb [signed-by=/usr/share/keyrings/pawkemoviewer.gpg] https://nsmr0604.github.io/PawKemoViewer/repo stable main" \
+echo "deb [signed-by=/usr/share/keyrings/pawkemoviewer.gpg] https://pawkemo-viewer.github.io/PawKemo-Viewer/repo stable main" \
   | sudo tee /etc/apt/sources.list.d/pawkemoviewer.list
 
 sudo apt update
@@ -76,16 +73,16 @@ sudo apt install pawkemo-viewer
 ## rpm でのインストール
 
 ```bash
-sudo rpm --import https://nsmr0604.github.io/PawKemoViewer/repo/RPM-GPG-KEY-pawkemoviewer
+sudo rpm --import https://pawkemo-viewer.github.io/PawKemo-Viewer/repo/RPM-GPG-KEY-pawkemoviewer
 
 sudo tee /etc/yum.repos.d/pawkemoviewer.repo >/dev/null <<'EOF'
 [pawkemoviewer]
 name=PawKemoViewer
-baseurl=https://nsmr0604.github.io/PawKemoViewer/repo
+baseurl=https://pawkemo-viewer.github.io/PawKemo-Viewer/repo
 enabled=1
 gpgcheck=0
 repo_gpgcheck=1
-gpgkey=https://nsmr0604.github.io/PawKemoViewer/repo/RPM-GPG-KEY-pawkemoviewer
+gpgkey=https://pawkemo-viewer.github.io/PawKemo-Viewer/repo/RPM-GPG-KEY-pawkemoviewer
 EOF
 
 sudo dnf install pawkemo-viewer

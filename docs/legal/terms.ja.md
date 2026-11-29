@@ -74,8 +74,8 @@
 
 本アプリに関する連絡は、次の窓口までお願いします。
 
-- 一般: https://github.com/nsmr0604/PawKemoViewer/issues
-- 権利侵害・削除依頼・プライバシー: GitHub Issues (https://github.com/nsmr0604/PawKemoViewer/issues) / nsmr0604@users.noreply.github.com
+- 一般: https://github.com/PawKemo-Viewer/PawKemo-Viewer/issues
+- 権利侵害・削除依頼・プライバシー: GitHub Issues (https://github.com/PawKemo-Viewer/PawKemo-Viewer/issues) / nsmr0604@users.noreply.github.com
 
 ---
 

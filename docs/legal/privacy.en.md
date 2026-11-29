@@ -64,8 +64,8 @@ The App is intended only for users aged 18 or older. Do not use it if you are un
 
 Because the developer does not store user information on a server, the information subject to such requests is generally limited to your device. Contact us with any questions:
 
-- General: https://github.com/nsmr0604/PawKemoViewer/issues
-- Privacy: GitHub Issues (https://github.com/nsmr0604/PawKemoViewer/issues) / nsmr0604@users.noreply.github.com
+- General: https://github.com/PawKemo-Viewer/PawKemo-Viewer/issues
+- Privacy: GitHub Issues (https://github.com/PawKemo-Viewer/PawKemo-Viewer/issues) / nsmr0604@users.noreply.github.com
 
 ## 10. Changes
 

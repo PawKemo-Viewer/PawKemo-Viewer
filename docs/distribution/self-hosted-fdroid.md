@@ -16,7 +16,7 @@ IzzyOnDroid / F-Droid 本体の審査を通さず、自分で APK を配布す�
 ```bash
 keytool -genkeypair -v -keystore release.jks -alias pawkemoviewer \
   -keyalg RSA -keysize 4096 -validity 10950 \
-  -dname "CN=PawKemoViewer, O=nsmr0604, C=JP"
+  -dname "CN=PawKemoViewer, O=PawKemo-Viewer, C=JP"
 ```
 
 GitHub の **Settings → Secrets and variables → Actions** に登録します。
@@ -42,10 +42,10 @@ F-Droid リポジトリの index を署名する鍵です。アプリの署名�
 mkdir -p fdroid && cd fdroid
 # テンプレートは gh-pages に公開しています
 curl -fsSL -o config.example.yml \
-  "https://nsmr0604.github.io/PawKemoViewer/fdroid/config.example.yml"
+  "https://pawkemo-viewer.github.io/PawKemo-Viewer/fdroid/config.example.yml"
 keytool -genkeypair -v -keystore keystore.p12 -alias pawkemoviewer-repo \
   -keyalg RSA -keysize 4096 -validity 10950 \
-  -dname "CN=PawKemoViewer Repo, O=nsmr0604, C=JP"
+  -dname "CN=PawKemoViewer Repo, O=PawKemo-Viewer, C=JP"
 cp config.example.yml config.yml
 ```
 
@@ -121,7 +121,7 @@ scripts/fdroid/build-repo.sh dist-apk
 公開 URL:
 
 ```
-https://nsmr0604.github.io/PawKemoViewer/repo
+https://pawkemo-viewer.github.io/PawKemo-Viewer/repo
 ```
 
 F-Droid クライアントでは「リポジトリを追加」からこの URL を登録します。
@@ -136,7 +136,7 @@ keytool -list -v -keystore fdroid/keystore.p12 -alias pawkemoviewer-repo
 Obtainium では GitHub リポジトリを追加するだけで、GitHub Releases の APK を追跡できます。
 
 1. Obtainium → Add App
-2. URL に `https://github.com/nsmr0604/PawKemoViewer` を入力
+2. URL に `https://github.com/PawKemo-Viewer/PawKemo-Viewer` を入力
 3. リリースの APK を選択
 
 APK の署名鍵が変わると更新できないため、リリース鍵を固定してください。

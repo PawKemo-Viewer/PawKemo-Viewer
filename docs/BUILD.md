@@ -202,9 +202,9 @@ CI は init / build 前に生成し、Android / iOS では init 後に dark を�
 
 ```bash
 $env:GITHUB_SERVER_URL = "https://github.com"
-$env:GITHUB_REPOSITORY = "nsmr0604/PawKemoViewer"
+$env:GITHUB_REPOSITORY = "PawKemo-Viewer/PawKemo-Viewer"
 $env:REPOSITORY_DEFAULT_BRANCH = "main"
-$env:PAGES_BASE_URL = "https://www.nsmr0604.geek.jp/PawKemoViewer"
+$env:PAGES_BASE_URL = "https://pawkemo-viewer.github.io/PawKemo-Viewer"
 node scripts/sync-wiki.mjs <出力先>
 ```
 
@@ -217,6 +217,20 @@ node scripts/sync-wiki.mjs <出力先>
 - draft / prerelease は除外し、5 プラットフォーム未揃いでも更新します。
 - 全体の version は見つかったプラットフォームのセマンティックバージョン最大値です。
 - `release.json` だけが自動更新対象です。サイト本文・スクリーンショットは `gh-pages` 側で管理します。
+
+## フォークからの配布
+
+`PawKemo-Viewer/PawKemo-Viewer` は上流のフォークです。配布元にする場合は、上流 `nsmr0604/PawKemoViewer` の `main` を更新してから GitHub の **Sync fork** で同期します。フォーク側には次の設定が必要です。
+
+1. **Settings → Actions → General → Workflow permissions** を **Read and write permissions** にする（gh-pages と Release への書き込み）。
+2. **Settings → Secrets and variables → Actions** に署名鍵を登録する。
+   - Android 正式版: `ANDROID_KEYSTORE_BASE64` / `ANDROID_KEYSTORE_PASSWORD` / `ANDROID_KEY_ALIAS` / `ANDROID_KEY_PASSWORD`
+   - F-Droid: `FDROID_KEYSTORE_BASE64` / `FDROID_KEYSTORE_PASSWORD` / `FDROID_KEY_PASSWORD`
+   - apt / rpm: `LINUX_REPO_GPG_PRIVATE_KEY` / `LINUX_REPO_GPG_PASSPHRASE`
+3. **Settings → Pages** の公開元を `gh-pages` ブランチにする。
+4. 同期後、Build Tauri / Android Build / iOS Build / macOS Build を `release=true` で実行する。デスクトップと Android は push でも開発ビルドが走る。
+
+フォークでは Release / Pages / F-Droid / AltStore の URL を実行元リポジトリから生成します。アプリ ID は `com.nsmr0604.pawkemoviewer` のままなので、上流版から更新するには同じ Android 署名鍵が必要です。
 
 ## 正式リリース手順
 
@@ -231,6 +245,6 @@ node scripts/sync-wiki.mjs <出力先>
 
 ## 既知の CI 障害
 
-- Maven Central 429 / Gradle プラグイン解決失敗: 一時障害。Rust まで成功していれば失敗ジョブを再実行。
+- Maven Central 429 / Gradle プラグイン解決失敗: 一時障害。Android の APK ビルドは `scripts/ci/retry-transient.sh` が 429 を検出して最大 3 回まで自動再試行する。それでも失敗した場合は失敗ジョブを再実行。
 - macOS runner cancelled: runner 起因のフレーク。再実行で解消することがある。
 - `scripts/dev-version.mjs` / `check-boundaries.mjs` / `set-locale-test-id.mjs` だけを変更した場合、現行 push paths に含まれないためビルドが発火しないことがある。

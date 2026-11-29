@@ -6,14 +6,7 @@ AltStore Classic と LiveContainer の両方で使える、AltStore 形式のソ
 ## ソース URL
 
 ```
-https://nsmr0604.github.io/PawKemoViewer/repo/apps.json
-```
-
-GitHub Pages は `https://www.nsmr0604.geek.jp/PawKemoViewer/` へリダイレクトされます。
-クライアントがリダイレクトを扱えない場合は、次の正規 URL を使用してください。
-
-```
-https://www.nsmr0604.geek.jp/PawKemoViewer/repo/apps.json
+https://pawkemo-viewer.github.io/PawKemo-Viewer/repo/apps.json
 ```
 
 ## 公開
@@ -48,7 +41,7 @@ JIT / entitlements の設定が必要な場合があります。
 ディープリンク:
 
 ```
-livecontainer://source?url=https%3A%2F%2Fnsmr0604.github.io%2FPawKemoViewer%2Frepo%2Fapps.json
+livecontainer://source?url=https%3A%2F%2Fpawkemo-viewer.github.io%2FPawKemo-Viewer%2Frepo%2Fapps.json
 ```
 
 ## バージョン更新

@@ -1,10 +1,10 @@
 import { getSettings } from "./api"
 
-/** 法務文書は 0.6.0 ブランチの docs/legal を正本とする。
- *  main へマージしたら LEGAL_BASE を main に切り替える。 */
-const LEGAL_BASE = "https://github.com/nsmr0604/PawKemoViewer/blob/0.6.0/docs/legal"
-const ISSUES_URL = "https://github.com/nsmr0604/PawKemoViewer/issues"
-const RIGHTS_CONTACT_URL = "https://github.com/nsmr0604/PawKemoViewer/issues"
+/** 法務文書は配布リポジトリの main ブランチ docs/legal を正本とする。 */
+const REPOSITORY_URL = "https://github.com/PawKemo-Viewer/PawKemo-Viewer"
+const LEGAL_BASE = `${REPOSITORY_URL}/blob/main/docs/legal`
+const ISSUES_URL = `${REPOSITORY_URL}/issues`
+const RIGHTS_CONTACT_URL = `${REPOSITORY_URL}/issues`
 
 function localeSuffix(): "ja" | "en" {
   return getSettings().locale === "ja" ? "ja" : "en"

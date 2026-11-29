@@ -16,8 +16,8 @@ PawKemoViewer の配布に必要な最低限の法務文書です。**法的助�
 `src/legal.ts` は **0.6.0 ブランチ**の次の URL を参照します(0.6.0 は公開済みのため、現在のリンクは有効です)。
 
 ```
-https://github.com/nsmr0604/PawKemoViewer/blob/0.6.0/docs/legal/terms.ja.md
-https://github.com/nsmr0604/PawKemoViewer/blob/0.6.0/docs/legal/privacy.ja.md
+https://github.com/PawKemo-Viewer/PawKemo-Viewer/blob/main/docs/legal/terms.ja.md
+https://github.com/PawKemo-Viewer/PawKemo-Viewer/blob/main/docs/legal/privacy.ja.md
 ```
 
 `main` へマージした後は、`src/legal.ts` の `LEGAL_BASE` を `main` に切り替えてください。

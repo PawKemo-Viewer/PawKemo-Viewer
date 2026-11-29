@@ -31,6 +31,41 @@ jobs:
           ref: gh-pages
           path: site
 
+      - name: 配布URLを現在のリポジトリに合わせる
+        # gh-pages の紹介サイトと配布メタデータは上流の URL で作られている。
+        # フォークで配信するときも実行元リポジトリを指すよう、公開前に置換する。
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          owner, repo = os.environ["REPOSITORY"].split("/", 1)
+          replacements = {
+              "https://nsmr0604.github.io/PawKemoViewer": f"https://{owner.lower()}.github.io/{repo}",
+              "https://github.com/nsmr0604/PawKemoViewer": f"https://github.com/{owner}/{repo}",
+              "https://raw.githubusercontent.com/nsmr0604/PawKemoViewer": f"https://raw.githubusercontent.com/{owner}/{repo}",
+              "AuthorName: nsmr0604": f"AuthorName: {owner}",
+              '"developerName": "nsmr0604"': f'"developerName": "{owner}"',
+          }
+          files = [
+              "ja/index.html",
+              "en/index.html",
+              "repo/apps.json",
+              "fdroid/config.example.yml",
+              "fdroid/metadata/com.nsmr0604.pawkemoviewer.yml",
+          ]
+          for name in files:
+              path = Path("site") / name
+              if not path.is_file():
+                  continue
+              text = path.read_text(encoding="utf-8")
+              for old, new in replacements.items():
+                  text = text.replace(old, new)
+              path.write_text(text, encoding="utf-8")
+          PY
+
       - name: プラットフォームごとの最新アセットを選択
         env:
           GH_TOKEN: ${{ github.token }}
@@ -124,7 +159,12 @@ jobs:
           set -e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add release.json
+          git add -A release.json
+          for path in ja en repo/apps.json fdroid; do
+            if [[ -e "$path" ]]; then
+              git add -A -- "$path"
+            fi
+          done
           if git diff --cached --quiet; then
             echo "release.json に変更はありません"
             exit 0

@@ -27,7 +27,7 @@ SIGNING_PASSWORD='...' node scripts/signing/generate-keys.mjs \
   --validity-days 10950 \
   --cn PawKemoViewer \
   --ou Development \
-  --o nsmr0604 \
+  --o PawKemo-Viewer \
   --l Tokyo \
   --st Tokyo \
   --c JP \

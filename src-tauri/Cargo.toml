@@ -2,7 +2,7 @@
 name = "pawkemoviewer"
 version = "0.6.2"
 description = "PawKemoViewer"
-authors = ["nsmr0604"]
+authors = ["PawKemo-Viewer"]
 license = "MIT"
 repository = ""
 edition = "2024"
