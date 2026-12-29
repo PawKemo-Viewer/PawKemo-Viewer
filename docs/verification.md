@@ -58,8 +58,18 @@ CI の実行方法、パッケージ名、検証モードは[ビルドガイド]
 - 320 / 390 / 768 / 1024 px のレイアウト
 - レイアウト切り替え後のフォーカス・入力・結果の保持
 - キーボードショートカットと戻る操作
+- ルート遷移後の `document.title` と `main#main-content` へのフォーカス、`?` で開くショートカット一覧のフォーカス循環と戻り先、`PostLightbox` の開閉
+- ログアウト、履歴消去、バックアップ読み込みのアプリ内確認ダイアログ（キャンセル / 続行）
 
-ブラウザーの成功はネイティブ IPC、OS のファイル選択、WebView のキー処理、実機の保存を保証しません。
+`tests/ui_layout_smoke.py` で上記のマトリクスを自動実行できます。ローカルに Playwright が無くても `uv` で一時環境を作れます。
+
+```powershell
+npm run dev -- --host 127.0.0.1 --port 5181 --strictPort
+$env:CHROMIUM_BIN = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+uv run --with playwright python tests/ui_layout_smoke.py
+```
+
+2026-12-29 に Edge で `PASS: adaptive UI, settings, account, mirrored links, external page, downloads, legacy storage and keyboard navigation` を確認済みです。ブラウザーの成功はネイティブ IPC、OS のファイル選択、WebView のキー処理、実機の保存を保証しません。
 
 ## 実機確認の記録
 
