@@ -46,6 +46,7 @@ export function PostPage({
 
   const [post, setPost] = useState<PawPost | null>(null)
   const [comments, setComments] = useState<PawComment[] | null>(null)
+  const [commentsError, setCommentsError] = useState<unknown>(null)
   const [revisions, setRevisions] = useState<PawRevision[] | null>(null)
   const [revisionsError, setRevisionsError] = useState<unknown>(null)
   const [selectedRevisionId, setSelectedRevisionId] = useState<number | null>(null)
@@ -168,6 +169,7 @@ export function PostPage({
     setPost(null)
     setError(null)
     setComments(null)
+    setCommentsError(null)
     setRevisions(null)
     setRevisionsError(null)
     setSelectedRevisionId(null)
@@ -182,7 +184,10 @@ export function PostPage({
       setRevisionsError(detail.revisionsError)
       setPost(detail.post)
       const result = await useCases.loadPostComments(context)
-      if (!signal.aborted) setComments(result)
+      if (!signal.aborted) {
+        setComments(result.comments)
+        setCommentsError(result.commentsError)
+      }
     } catch (error) {
       if (!signal.aborted) setError(error)
     }
@@ -820,8 +825,9 @@ export function PostPage({
 
       <div className="section">
         <h3>{tr("post.comments")}</h3>
-        {comments === null && <Spinner label={tr("post.commentsLoading")} />}
-        {comments && comments.length === 0 && <Empty text={tr("post.noComments")} />}
+        {commentsError !== null && commentsError !== undefined && <ErrorBox error={commentsError} />}
+        {commentsError === null && comments === null && <Spinner label={tr("post.commentsLoading")} />}
+        {commentsError === null && comments && comments.length === 0 && <Empty text={tr("post.noComments")} />}
         {comments && comments.length > 0 && (
           <ul className="comment-list">
             {comments.map((c) => (

@@ -56,10 +56,13 @@ export function createPostDetailUseCases(deps: Dependencies) {
     },
 
     async loadPostComments({ service, creatorId, postId }: PostContext) {
+      const label = `service=${service} creatorId=${creatorId} postId=${postId}`
       try {
-        return await deps.postComments(service, creatorId, postId)
-      } catch {
-        return []
+        const comments = await deps.postComments(service, creatorId, postId)
+        return { comments, commentsError: null }
+      } catch (error) {
+        deps.error(`コメント取得失敗 ${label}: ${error instanceof Error ? error.message : String(error)}`)
+        return { comments: [], commentsError: error }
       }
     },
   }

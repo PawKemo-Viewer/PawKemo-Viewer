@@ -107,7 +107,7 @@ test("post detail keeps the post on revision errors and cancels before starting 
   assert.deepEqual(await detail.loadPostDetail(postContext), { post, revisions: [], revisionsError: null })
   deps.postRevisions = async () => { throw failure }
   assert.deepEqual(await detail.loadPostDetail(postContext), { post, revisions: [], revisionsError: failure })
-  assert.deepEqual(await detail.loadPostComments(postContext), [])
+  assert.deepEqual(await detail.loadPostComments(postContext), { comments: [], commentsError: failure })
   const controller = new AbortController()
   deps.post = () => pending.promise
   deps.postRevisions = fetchRevisions
