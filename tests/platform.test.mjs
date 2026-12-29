@@ -429,3 +429,13 @@ test("confirm dialog replaces the pending request and resolves both promises", a
   settleConfirm(true)
   assert.equal(await fourth, true)
 })
+
+test("product log redaction hides response bodies and credentials", async () => {
+  const { redactProductMessage } = await server.ssrLoadModule("/src/log.ts")
+  assert.equal(
+    redactProductMessage('API_ERROR destination=https://example.test body={"secret":"x"}'),
+    "API_ERROR destination=https://example.test body=[redacted]",
+  )
+  assert.equal(redactProductMessage("failed sessionKey=abc&x=1"), "failed sessionKey=[redacted]&x=1")
+  assert.equal(redactProductMessage("cookie=token; other=1"), "cookie=[redacted]; other=1")
+})

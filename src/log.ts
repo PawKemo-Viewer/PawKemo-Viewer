@@ -39,6 +39,7 @@ export function logError(msg: string) {
 function push(level: LogEntry["level"], msg: string) {
   // Lite はエラーのみ保持する。info / warn は Full 専用。
   if (!DEBUG_DIAG && level !== "error") return
+  if (!DEBUG_DIAG) msg = redactProductMessage(msg)
   if (msg.length > MAX_MSG_LEN) msg = msg.slice(0, MAX_MSG_LEN) + "…"
   const entry: LogEntry = { ts: Date.now(), level, msg }
   entries.push(entry)
@@ -60,6 +61,13 @@ function formatEntry(e: LogEntry): string {
   return `[${t}] [${e.level}] ${e.msg}`
 }
 
+/** 製品版のログに API の応答本文や資格情報を残さない。 */
+export function redactProductMessage(message: string): string {
+  return message
+    .replace(/\b(BODY)=[\s\S]*/gi, (_, label: string) => `${label}=[redacted]`)
+    .replace(/\b(sessionKey|session|cookie)=([^\s&;]+)/gi, "$1=[redacted]")
+}
+
 /** API リクエスト失敗の記録 (source chain)。
  *  Full 開発診断を含むデバッグビルドでは詳細情報も記録する */
 export function logApiFailure(path: string, method: string, message: string) {
@@ -71,10 +79,12 @@ export function logApiFailure(path: string, method: string, message: string) {
     return
   }
 
-  // Lite は API の宛先とレスポンス本文だけを保持する。
-  const body = message.match(/BODY=([\s\S]*)/)?.[1]
+  // Lite は API の宛先とステータスだけを保持する。応答本文は秘密情報を含み得る。
+  const status = message.match(/STATUS=(\d+)/)?.[1]
   const destination = `https://pawchive.pw/api/v1/${path.replace(/^\//, "")}`
-  push("error", body !== undefined ? `API_ERROR destination=${destination} body=${body}` : `API_ERROR destination=${destination}`)
+  push("error", status
+    ? `API_ERROR destination=${destination} status=${status}`
+    : `API_ERROR destination=${destination}`)
 }
 
 /** 古い順の全エントリ */
