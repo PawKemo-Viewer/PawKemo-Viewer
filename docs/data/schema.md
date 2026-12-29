@@ -97,7 +97,7 @@ IndexedDB 自体は利用できますが、Tauri 以外では API が動かな�
 | `key` | string | ○ | `"<service>:<id>"`(主キー) |
 | `lastSeenPostId` | string | ○ | 最後に確認した最新投稿 ID(未確認は `""`) |
 | `checkedAt` | number | ○ | 新着チェック時刻(epoch ms)。クールダウン判定に使用 |
-| `newest` | object? | — | 最後に取得した最新投稿の要約 |
+| `newest` | object? | ― | 最後に取得した最新投稿の要約 |
 
 `newest` の内訳:
 
@@ -128,7 +128,7 @@ IndexedDB 自体は利用できますが、Tauri 以外では API が動かな�
   (8 フィールド・現行 v3)
 - `nameLower` 昇順、同値は `id` 昇順にソートして固定順を保証
 - 各フィールドは区切り文字を半角空白へ置換(`sanitizeField`)。それ以外の制御文字は残る
-- 例: `fanbox␟12345␟Example␟example␟example␟42␟1763000000000␟1763000000000`
+- 例: `fanbox|12345|Example|example|example|42|1763000000000|1763000000000`
 
 `decodePack` はフィールド数で形式を判別します。
 
@@ -274,7 +274,7 @@ API 待機中に「既読」が押されても上書きしません。行が無�
 | GET レスポンスキャッシュ | `src/api.ts` の `getCache` | 60 秒・最大 150 件 | TTL 超過、`clearApiCache`、session 変更 |
 | お気に入り投稿集合 | `src/post-favorites.ts` | 60 秒 | `loadFavoritePosts(true)` など |
 | ダウンロード進捗 | `src/downloads/status.ts` | アプリ起動中 | `resetDownloadStatus` |
-| API スケジューラ | `src/api.ts` | 起動中 | — |
+| API スケジューラ | `src/api.ts` | 起動中 | ― |
 
 `getCache` のキーは `"<generation>:<path>"` で、session 変更や手動更新で
 `cacheGeneration` を進め、旧世代の結果が新キャッシュへ戻らないようにしています。

@@ -6,16 +6,16 @@
 
 | ハッシュ | `route.path` | 画面 | `params` | `query` |
 |---|---|---|---|---|
-| （ハッシュなし）/ `#` / `#/` | `home` | `HomePage` | — | `q`, `focus` |
-| `#/search?q=...` | `search` | `HomePage` | — | `q` |
-| `#/creators` | `creators` | `CreatorsPage` | — | — |
+| （ハッシュなし）/ `#` / `#/` | `home` | `HomePage` | ― | `q`, `focus` |
+| `#/search?q=...` | `search` | `HomePage` | ― | `q` |
+| `#/creators` | `creators` | `CreatorsPage` | ― | ― |
 | `#/creator/{service}/{id}` | `creator` | `CreatorPage` | `service`, `id` | `tag` |
-| `#/post/{service}/{creatorId}/{postId}` | `post` | `PostPage` | `service`, `creator`, `id` | — |
-| 上記の検証に失敗した `#/post/...` | `invalid-post` | インラインの `ErrorBox` | — | — |
-| `#/favorites` | `favorites` | `FavoritesPage` | — | — |
-| `#/settings` | `settings` | `SettingsPage` | — | `section` |
-| `#/login` | `login` | `LoginPage` | — | `next` |
-| 上記以外 | 第 1 セグメントの文字列 | `HomePage`（`switch` の `default`） | — | 任意 |
+| `#/post/{service}/{creatorId}/{postId}` | `post` | `PostPage` | `service`, `creator`, `id` | ― |
+| 上記の検証に失敗した `#/post/...` | `invalid-post` | インラインの `ErrorBox` | ― | ― |
+| `#/favorites` | `favorites` | `FavoritesPage` | ― | ― |
+| `#/settings` | `settings` | `SettingsPage` | ― | `section` |
+| `#/login` | `login` | `LoginPage` | ― | `next` |
+| 上記以外 | 第 1 セグメントの文字列 | `HomePage`（`switch` の `default`） | ― | 任意 |
 
 `route.path` は `switch` のキー、`route.params` は画面 props、`route.query` は `URLSearchParams` です。クエリは `route.path` の決定には使わず、画面の切替も `switch (route.path)` だけで行います。
 
@@ -87,7 +87,7 @@ else navigate(fallback, true)
 
 ```
                     ┌──────────────────────────┐
-     起動 ─────────▶│ home  #/                 │
+     起動 ─────────>│ home  #/                 │
                     │ search #/search?q=       │
                     └───┬───────────┬──────────┘
         投稿カード(push)│           │ 検索送信(replace)
@@ -95,7 +95,7 @@ else navigate(fallback, true)
                         │      （search へ置換）
                         │
                     ┌───▼──────────────────────┐
-                    │ post #/post/s/c/p        │◀──┐
+                    │ post #/post/s/c/p        │<──┐
                     │ ・本文/添付/コメント/改訂 │   │ 前後移動
                     └───┬───────────┬──────────┘   │ (replace)
       クリエイターリンク │           │ タグチップ(push, ?tag=)
@@ -110,10 +110,10 @@ else navigate(fallback, true)
                     └──────────────────────────┘
 
   レール / ボトムナビ（常時・push）
-    ├─▶ home
-    ├─▶ creators
-    ├─▶ favorites #/favorites?tab=account ──(未ログイン時のボタン)──▶ login
-    └─▶ settings  #/settings   ──(アカウント欄)──────────▶ login?next=/settings?section=account
+    ├─> home
+    ├─> creators
+    ├─> favorites #/favorites?tab=account ──(未ログイン時のボタン)──> login
+    └─> settings  #/settings   ──(アカウント欄)──────────> login?next=/settings?section=account
 
   invalid-post は post からしか発生しない（ErrorBox のみ。戻る導線は AppShell）
 ```

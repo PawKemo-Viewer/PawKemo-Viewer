@@ -1,4 +1,4 @@
-# AGENTS.md — エージェント作業規約
+# AGENTS.md ― エージェント作業規約
 
 ## 引き継ぎの言語
 
@@ -15,7 +15,7 @@
 ## アーキテクチャ規約(最重要)
 
 - **Cloudflare 禁止**: Pages / Workers / Functions / Wrangler / Reverse Proxy は再提案しない
-  (pawchive 側が Cloudflare 由来の中継を検出し `Fake site` を返す — 実測済み)
+  (pawchive 側が Cloudflare 由来の中継を検出し `Fake site` を返す ― 実測済み)
 - 正式構成は **React + Tauri 2 + Rust + reqwest** 直叩きのみ
 - リファラー偽装が必要な外部 URL は `pkv://` カスタムプロトコル(`http://pkv.localhost`)経由
 - reqwest は `default-features = false` + `rustls-tls`(OpenSSL 不使用、Android 対応)
@@ -34,10 +34,12 @@
 - `notes/` は gitignore で除外済み(ローカル限定、コミットしない)
 - **開発上の発見・バグ・仕様・ノウハウは、気づいた時点で `notes/` にすべて記録する**
 - **記法は OKF (Open Knowledge Format) v0.2 の軽量サブセット**(仕様詳細: https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md)
+- **ナレッジ保存と文字コードの手順正本はスキル `okf-knowledge`** (`SKILL.md` + `AGENTS.md`) とする。ドキュメントは UTF-8 (BOMなし)、使用文字は Shift_JIS に収める (正本 `knowledge/doc-style.md`)。完了前に `charset.py check` で 0件を確認する
 
 ### notes/ バンドル構成
 
-- ナレッジバンドルの実体は **`V:\OpenCode\knowledge\`** (OpenCode 全体共通・全セッション参照)。
+- ナレッジバンドルの実体は **`V:\OpenKnowledge\`** (複数エージェント共有・全セッション参照)。
+  旧位置 (`V:\OpenCode\knowledge\`) は同実体へのジャンクション (互換用)。
   `notes/` は同実体へのジャンクションであり、記録・読み込みはどちらのパスでも同一バンドルを指す
 - **ルート = 複数プロジェクトで再利用する共通知見**、
   **`<プロジェクト名>/` サブディレクトリ = プロジェクト固有の知見・成果物**。
@@ -49,21 +51,21 @@ notes/
 ├─ log.md              # 更新履歴 (日付降順、YYYY-MM-DD 見出し)
 │
 │  # --- 共通 (ルート) ---
-├─ env.md              # type: Reference   — 開発マシン環境
-├─ github.md           # type: Reference   — GitHub / Actions 運用
-├─ android-testing.md  # type: Reference   — Android 実機テスト (adb 共通操作)
-├─ ui-reference.md     # type: Reference   — Android アプリ UI 参考
-├─ jhentai.md          # type: Reference   — JHenTai 実機確認知見
-├─ opencode.md         # type: Reference   — OpenCode 自体のノウハウ
-├─ sessions.md         # type: Session Note — 進捗・未解決事項
+├─ env.md              # type: Reference   ― 開発マシン環境
+├─ github.md           # type: Reference   ― GitHub / Actions 運用
+├─ android-testing.md  # type: Reference   ― Android 実機テスト (adb 共通操作)
+├─ ui-reference.md     # type: Reference   ― Android アプリ UI 参考
+├─ jhentai.md          # type: Reference   ― JHenTai 実機確認知見
+├─ opencode.md         # type: Reference   ― OpenCode 自体のノウハウ
+├─ sessions.md         # type: Session Note ― 進捗・未解決事項
 │
 │  # --- pawchive 固有 (pawchive/) ---
 ├─ pawchive/
-│   ├─ pawchive-api.md  # type: Reference   — pawchive 実測仕様
-│   ├─ tauri2.md        # type: Reference   — Tauri 2 の罠集
-│   ├─ bugs.md          # type: Incident Log — バグ履歴
-│   ├─ windows-testing.md # type: Reference — Windows テストマニュアル
-│   ├─ pawchive-handoff-2026-11-18.md # type: Session Note — 引き継ぎ
+│   ├─ pawchive-api.md  # type: Reference   ― pawchive 実測仕様
+│   ├─ tauri2.md        # type: Reference   ― Tauri 2 の罠集
+│   ├─ bugs.md          # type: Incident Log ― バグ履歴
+│   ├─ windows-testing.md # type: Reference ― Windows テストマニュアル
+│   ├─ pawchive-handoff-2026-11-18.md # type: Session Note ― 引き継ぎ
 │   └─ apk/             # 実測ログ・スクショ・旧 APK (成果物)
 │
 │  # --- pixiview 固有 (pixiview/) ---

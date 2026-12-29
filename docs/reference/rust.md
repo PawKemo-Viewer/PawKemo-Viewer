@@ -185,7 +185,7 @@ PawKemoViewer のネイティブ側 (`src-tauri/`) の全モジュール、Tauri
 | `take_external_page_images` | `async fn take_external_page_images(app) -> Result<Option<serde_json::Value>, String>` | JSON または `None` | 0.6.2 以前の `Documents/.external-download.json` を上限 1 MiB で読む互換経路。現在は書き出さない |
 | `external_page_diagnostic_events` | `async fn external_page_diagnostic_events(app) -> Result<serde_json::Value, String>` (iOS + `debug-diag`) | 診断 JSON | プラグインの `diagnosticEvents` を中継 |
 | `open_in_browser` | `async fn open_in_browser(_app, url) -> Result<(), String>` | `()` | モバイルはプラグイン、デスクトップは `explorer.exe` / `open` / `xdg-open` |
-| `run` | `pub fn run()` | — | プラグイン登録、pkv プロトコル登録、25 コマンド登録、`run(generate_context!())` |
+| `run` | `pub fn run()` | ― | プラグイン登録、pkv プロトコル登録、25 コマンド登録、`run(generate_context!())` |
 
 #### 構造体
 
@@ -373,7 +373,7 @@ PawKemoViewer のネイティブ側 (`src-tauri/`) の全モジュール、Tauri
 | `new_token` | `fn new_token() -> String`。`document.title` 経由の操作を受け付ける 128 bit トークン (getrandom) |
 | `MAX_PAGE_BYTES` | 16 MiB。Linux の初回取得の上限 |
 
-ウィンドウはタイトル `外部ページ — <host>`、初期サイズ 900×820、最小 360×480、リサイズ可です。`on_navigation` は `http` / `https` / `tauri` / `about` / `asset` / `ipc` のみ許可し、`file:` を弾きます。
+ウィンドウはタイトル `外部ページ ― <host>`、初期サイズ 900×820、最小 360×480、リサイズ可です。`on_navigation` は `http` / `https` / `tauri` / `about` / `asset` / `ipc` のみ許可し、`file:` を弾きます。
 
 失敗時: URL 不正は `invalid url`、scheme 不正は `unsupported scheme`。ウィンドウ生成失敗は `e.to_string()`。ナビゲーション失敗は `log::warn!` のみで、UI には専用のエラー表示がありません。Linux の取得失敗も `log::warn!` で終わり、空のウィンドウが残ります。
 

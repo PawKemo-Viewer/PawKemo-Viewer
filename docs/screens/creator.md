@@ -21,7 +21,7 @@
 │   CreatorHeader                                           │
 │     img.creator-banner（取得失敗で非表示）                 │
 │     [avatar.big] 名前                                     │
-│                   fanbox · 20352 · 更新日時                │
+│                   fanbox ・ 20352 ・ 更新日時                │
 │   div.creator-actions                                     │
 │     [フォロー / フォロー中] [サイトを開く] [fanbox で開く] │
 ├───────────────────────────────────────────────────────────┤
@@ -30,7 +30,7 @@
 │   [タグ 12][タグ 3] …                                     │
 ├───────────────────────────────────────────────────────────┤
 │ div.view-mode-bar                                         │
-│   creator.posts            [🔲 グリッド][☰ リスト]         │
+│   creator.posts            [ グリッド][≡ リスト]         │
 ├───────────────────────────────────────────────────────────┤
 │ （エラー）ErrorBox + 再試行                                │
 │ PostGrid（posts / loading / done / onEndReached）          │
@@ -85,11 +85,11 @@
 ## 関連コード
 
 - `src/pages/CreatorPage.tsx`
-- `src/components/CreatorHeader.tsx` — プロフィール、バナー
-- `src/components/CreatorAvatar.tsx` — アイコン
+- `src/components/CreatorHeader.tsx` ― プロフィール、バナー
+- `src/components/CreatorAvatar.tsx` ― アイコン
 - `src/components/FollowButton.tsx`
 - `src/components/PostGrid.tsx`
-- `src/application/post-pages.ts` — `POST_PAGE_SIZE`、`createCreatorPostUseCase`
+- `src/application/post-pages.ts` ― `POST_PAGE_SIZE`、`createCreatorPostUseCase`
 
 ## 既知の制約
 

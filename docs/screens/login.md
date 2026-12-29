@@ -8,7 +8,7 @@ pawchive.pw のアカウントでセッション Cookie を取得し、`sessionK
 
 | ルート | `route.path` | クエリ | 備考 |
 |---|---|---|---|
-| `#/login` | `login` | — | レール下部 / モバイルヘッダーのアカウント欄（未ログイン時） |
+| `#/login` | `login` | ― | レール下部 / モバイルヘッダーのアカウント欄（未ログイン時） |
 | `#/login?next={path}` | `login` | `next` | お気に入りタブ、設定のアカウント欄から |
 
 `next` の既定は `/` です。`activateAccount(next)` は `next` を `encodeURIComponent` して付けます。
@@ -20,7 +20,7 @@ pawchive.pw のアカウントでセッション Cookie を取得し、`sessionK
 │                    div.page.login-page                    │
 │      ┌───────────────────────────────────────────┐        │
 │      │ div.login-card                            │        │
-│      │   h1  🐾 login.title                      │        │
+│      │   h1  login.title                      │        │
 │      │   p.login-desc  login.desc                │        │
 │      │   form.login-form                         │        │
 │      │     label.field  ユーザー名 [input text]  │        │
@@ -95,9 +95,9 @@ pawchive.pw のアカウントでセッション Cookie を取得し、`sessionK
 ## 関連コード
 
 - `src/pages/LoginPage.tsx`
-- `src/account-action.ts` — ログイン / ログアウトの入口
-- `src/follows.ts` — ログイン直後の同期
-- `src/api.ts` — `getSettings` / `updateSettings`、`clearApiCache`
+- `src/account-action.ts` ― ログイン / ログアウトの入口
+- `src/follows.ts` ― ログイン直後の同期
+- `src/api.ts` ― `getSettings` / `updateSettings`、`clearApiCache`
 - `src-tauri/` の `login_request` コマンド（pawchive.pw `/account/login` への POST と Cookie 検証）
 
 ## 既知の制約

@@ -35,7 +35,7 @@ localStorage と sessionStorage に保存する全キーの一覧です。Indexe
 | `creator` | 画面表示用の文字列 |
 | `source` | `"post"` または `"external"` |
 | `result` | `"done"`、`"error"`、`"cancelled"` |
-| `saved` / `failed` | 安全な整数（絶対値が 2⁵³−1 以下） |
+| `saved` / `failed` | 安全な整数（絶対値が 2^53 - 1 以下） |
 
 中止を優先し、それ以外は失敗が 1 件以上なら `error`、0 件なら `done` です。形式不正の行を除いた先頭 100 件を読み込みます。有効な行に付いた追加フィールドは読み込み時に保持します。JSON が壊れているか最上位が配列以外の場合は空の履歴を表示します。履歴には投稿 ID や保存先パスを含めず、クリアでは履歴のキーを削除します。
 
@@ -244,7 +244,7 @@ session だけを保存した場合でも、再起動後に「アカウント不
 | `pawkemo-follows` | なし | 同上(ただし `follows.save` は例外を投げる) |
 | `pawkemo-search-history` | 20 件 | 末尾を切り捨て |
 | `pawkemo-download-history` | 100 件 | 末尾を切り捨て |
-| `pawkemo-scroll` | なし(画面ごとに 1 キー) | — |
+| `pawkemo-scroll` | なし(画面ごとに 1 キー) | ― |
 | バックアップ JSON | 5 MiB・follows / seen 各 100,000 件 | 読み書きを拒否 |
 
 ## バックアップ・消去の関係

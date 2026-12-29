@@ -37,7 +37,7 @@ Android では端末のファイル管理アプリから `Android/data` にア�
 
 ```json
 {
-  "locale.name": "Español",
+  "locale.name": "Espanol",
   "nav.home": "Inicio",
   "settings.backupOpenOther": "Abrir otra copia de seguridad",
   "settings.backupDefaultDesc": "Guarda la copia en Backups dentro de {{path}}."

@@ -26,7 +26,7 @@ OS 別のファイル操作は[プラットフォームとストレージ](../ar
 | macOS | Tauri の解決値(未実測) | `~/Documents` | `~/Downloads` |
 | Linux | Tauri の解決値(未実測) | XDG の Documents | XDG の Downloads |
 | Android | アプリ専用領域(未実測) | `Android/data/com.nsmr0604.pawkemoviewer/files/Documents` | 共有 `Download/`(MediaStore 経由、Android 10 以降) |
-| iOS / iPadOS | アプリ専用領域(未実測) | アプリの `Documents`(Files で表示) | — |
+| iOS / iPadOS | アプリ専用領域(未実測) | アプリの `Documents`(Files で表示) | ― |
 
 Windows の実測値では `icons` / `locales` / `logs` の 3 フォルダーが存在します。
 `backup` と `Downloads` は該当機能を使ったときに作られます。Windows の `Documents` は
@@ -113,7 +113,7 @@ OneDrive 等でリダイレクトされ得ます(解決は OS 依存)。
 | iOS 外部ページ診断 | `Documents/Logs` | `external-page-diagnostic.txt` | テキスト | 5 MiB(保存 API 共通) | なし |
 | 一括画像 | 上記の保存先 | `001_<name>.<ext>` | JPEG / PNG / WebP / GIF / AVIF など | 1 件 64 MiB・合計 512 MiB | なし |
 | 外部ページ受け渡し | `Documents` | `.external-download.json` | JSON | なし(読み取り上限なし) | なし(旧版のみ。現在は書き出さない) |
-| iOS 案内 | `Documents` | `PawKemoViewer-Files.txt` | テキスト(固定文) | — | なし |
+| iOS 案内 | `Documents` | `PawKemoViewer-Files.txt` | テキスト(固定文) | ― | なし |
 
 ### アイコン
 

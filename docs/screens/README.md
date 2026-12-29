@@ -102,7 +102,7 @@ PawKemoViewer の画面一覧、共通シェル、レイアウト切替、共通
 ```
 ┌───────────────────────────────────────┐
 │ top-bar (sticky)                      │
-│ 🐾  PawKemoViewer   画面名  [account] │
+│  PawKemoViewer   画面名  [account] │
 ├───────────────────────────────────────┤
 │ content                               │
 │   padding-bottom: 76px + safe-area    │
@@ -120,7 +120,7 @@ PawKemoViewer の画面一覧、共通シェル、レイアウト切替、共通
 
 ```
 ┌───────────────────────────────────────┐
-│ detail-bar:  ← 戻る   ⌂   [画面名]     │
+│ detail-bar:  ← 戻る   [HOME]   [画面名]     │
 ├───────────────────────────────────────┤
 │ content (app-reading)                 │
 │   下部ナビなし・下余白 24px + safe-area│

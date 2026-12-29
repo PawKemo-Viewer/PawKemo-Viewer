@@ -30,7 +30,7 @@
 │ div.creator-list                                          │
 │   div.creator-row                                         │
 │     [avatar] 名前 [NEW]                                   │
-│              fanbox · 最新 2026-11-20 · （取得エラー）      │
+│              fanbox ・ 最新 2026-11-20 ・ （取得エラー）      │
 │              最新投稿タイトル → post へ                    │
 │     [既読] [フォロー解除]                                  │
 ├───────────────────────────────────────────────────────────┤
@@ -105,9 +105,9 @@
 ## 関連コード
 
 - `src/pages/FavoritesPage.tsx`
-- `src/follows.ts` — フォローとアカウント同期
-- `src/db.ts` — 既読状態（IndexedDB）
-- `src/post-favorites.ts` — 投稿お気に入りのローカルマーク
+- `src/follows.ts` ― フォローとアカウント同期
+- `src/db.ts` ― 既読状態（IndexedDB）
+- `src/post-favorites.ts` ― 投稿お気に入りのローカルマーク
 - `src/components/PostGrid.tsx` / `src/components/CreatorAvatar.tsx`
 
 ## 既知の制約

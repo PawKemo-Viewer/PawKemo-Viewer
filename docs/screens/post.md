@@ -9,7 +9,7 @@
 | ルート | `route.path` | `params` | 備考 |
 |---|---|---|---|
 | `#/post/{service}/{creatorId}/{postId}` | `post` | `service`, `creator`, `id` | 一覧カード、お気に入り、投稿内リンクから |
-| 検証に失敗した `#/post/...` | `invalid-post` | — | `App` が `ErrorBox` だけを表示 |
+| 検証に失敗した `#/post/...` | `invalid-post` | ― | `App` が `ErrorBox` だけを表示 |
 
 `?` 以降のクエリは使いません。画面を開くと `sessionStorage` の `pawkemo-current-post-context` に `{ service, creatorId, postId, openedAt }` を保存します。
 
@@ -21,24 +21,24 @@
 │   h1.post-title  タイトル（空なら common.untitled）         │
 │   div.post-meta                                           │
 │     [avatar] クリエイター名 → creator へ                    │
-│     公開日 · 更新日 · 追加日 · 「最新版 / 旧版 i/n」        │
+│     公開日 ・ 更新日 ・ 追加日 ・ 「最新版 / 旧版 i/n」        │
 │   div.tag-chips  [タグ] → creator?tag=                     │
 │   div.creator-actions                                     │
 │     [フォロー] [☆] [前へ][次へ] [サイトを開く]              │
 │     [画像を一括保存] [fanbox で開く]                        │
 ├───────────────────────────────────────────────────────────┤
 │ （保存候補の選択中）div.download-picker                    │
-│   ☑ 本文の画像 (n) ☑ 添付 (n) ☑ 外部リンク (n)             │
+│   [x] 本文の画像 (n) [x] 添付 (n) [x] 外部リンク (n)             │
 │   [保存する] [閉じる]                                      │
 ├───────────────────────────────────────────────────────────┤
 │ div.post-content（サニタイズ済み HTML。リンクは横取り）     │
 │   （リンク解決中/失敗）div.hint-row                        │
 ├───────────────────────────────────────────────────────────┤
 │ （保存中）n/N + [中止] ／ （結果）メッセージ               │
-│ （失敗）ul.download-failures  host — reason（最大 5 件）    │
+│ （失敗）ul.download-failures  host ― reason（最大 5 件）    │
 ├───────────────────────────────────────────────────────────┤
 │ div.post-files（通常表示）                                 │
-│   n 件 · サムネイル/原画  [cover を除外] [原画を読み込む]   │
+│   n 件 ・ サムネイル/原画  [cover を除外] [原画を読み込む]   │
 │   figure.post-file  img または video                       │
 │     figcaption ファイル名（新しいタブ + download）          │
 ├───────────────────────────────────────────────────────────┤
@@ -154,12 +154,12 @@
 ## 関連コード
 
 - `src/pages/PostPage.tsx`
-- `src/application/post-detail.ts` — 本文・改訂・コメントのユースケース
-- `src/post-download.ts` / `src/post-image-urls.ts` — 候補収集
-- `src/post-content.ts` / `src/original-post-link.ts` / `src/original-post-navigation.ts` — 本文とリンク
-- `src/external-page.ts` — 外部ページビュー
-- `src/components/DownloadFab.tsx` — 右下の常時表示ボタン
-- `src/build-flags.ts` — `DEBUG_DIAG`（外部リンクのトレース）
+- `src/application/post-detail.ts` ― 本文・改訂・コメントのユースケース
+- `src/post-download.ts` / `src/post-image-urls.ts` ― 候補収集
+- `src/post-content.ts` / `src/original-post-link.ts` / `src/original-post-navigation.ts` ― 本文とリンク
+- `src/external-page.ts` ― 外部ページビュー
+- `src/components/DownloadFab.tsx` ― 右下の常時表示ボタン
+- `src/build-flags.ts` ― `DEBUG_DIAG`（外部リンクのトレース）
 
 ## 既知の制約
 

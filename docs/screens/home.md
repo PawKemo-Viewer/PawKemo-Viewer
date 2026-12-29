@@ -32,7 +32,7 @@
 │ div.view-mode-bar                                         │
 │   （q あり）結果ラベル + [クリア]                          │
 │   （q なし）h2.feed-title  home.latestTitle                │
-│   （画面右）[▦ グリッド][☰ リスト]                         │
+│   （画面右）[■ グリッド][≡ リスト]                         │
 ├───────────────────────────────────────────────────────────┤
 │ （エラー）ErrorBox + 再試行                                │
 │ PostGrid                                                  │
@@ -97,13 +97,13 @@
 
 ## 関連コード
 
-- `src/pages/HomePage.tsx` — 画面本体、`MIN_QUERY`
-- `src/components/PostGrid.tsx` — 一覧、無限スクロール、カード / 行
-- `src/components/Feedback.tsx` — `ErrorBox`
-- `src/hooks.ts` — `useScrollMemory`
-- `src/history.ts` — 検索履歴
-- `src/application/post-pages.ts` — ページングと `done` の判定
-- `src/api.ts` — `api.posts`、`getSettings` / `updateSettings`
+- `src/pages/HomePage.tsx` ― 画面本体、`MIN_QUERY`
+- `src/components/PostGrid.tsx` ― 一覧、無限スクロール、カード / 行
+- `src/components/Feedback.tsx` ― `ErrorBox`
+- `src/hooks.ts` ― `useScrollMemory`
+- `src/history.ts` ― 検索履歴
+- `src/application/post-pages.ts` ― ページングと `done` の判定
+- `src/api.ts` ― `api.posts`、`getSettings` / `updateSettings`
 
 ## 既知の制約
 

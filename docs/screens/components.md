@@ -77,10 +77,10 @@ navigationItems(currentPath: string, followCount: number)
 
 | path | label | active 条件 | badge |
 |---|---|---|---|
-| `/` | `nav.home` | `home` / `search` | — |
-| `/creators` | `nav.creators` | `creators` / `creator` | — |
+| `/` | `nav.home` | `home` / `search` | ― |
+| `/creators` | `nav.creators` | `creators` / `creator` | ― |
 | `/favorites` | `nav.library` | `favorites` | `followCount` |
-| `/settings` | `nav.settings` | `settings` | — |
+| `/settings` | `nav.settings` | `settings` | ― |
 
 ## PostGrid
 
@@ -106,7 +106,7 @@ interface PostGridProps {
 - クリック / Enter / Space で `navigate`。遷移先は `postPath(post)` が `isValidPostContext` を通ったときだけ生成し、不正なら `logWarn` して遷移しません。
 - サムネイルは `listPostFiles(post)[0]` を `PostThumbnail` に渡す。
 - `usePostMarks(service, user, id)` が `isFavoritePost` / `isFollowed` を読み、`FAVORITE_POSTS_CHANGED_EVENT` と `pawkemo-follows-changed` を購読して全カードを同期。
-- バッジ: `isNew` → `NEW`、画像 2 枚以上 → `🖼n`、お気に入り → `★`、フォロー中 → `follow.following`。
+- バッジ: `isNew` → `NEW`、画像 2 枚以上 → `n`、お気に入り → `★`、フォロー中 → `follow.following`。
 - `PostRow` は `newIds` をタイトル横のインライン NEW として表示。
 
 ## PostThumbnail
@@ -117,7 +117,7 @@ interface PostGridProps {
 
 | 段階 | 条件 | 表示 |
 |---|---|---|
-| ファイル無し | `file?.path` が空 | `div.thumb.thumb-fallback` に `🖼️` |
+| ファイル無し | `file?.path` が空 | `div.thumb.thumb-fallback` に `` |
 | 初期 `loading` | ネイティブ実行、または `noImageMode` | プレースホルダ（`noImageMode` は `common.dataSaving` 付き） |
 | 初期 `thumb` | Web 実行（キャッシュ問い合わせ前） | `thumbUrl(file)` を即表示 |
 | `cached` | IndexedDB / ディスクキャッシュ、または取得に成功 | `URL.createObjectURL` の画像 |
@@ -136,7 +136,7 @@ interface PostGridProps {
 - `createPortal(..., document.body)`。位置は `right: 16px`、`bottom: 84px + safe-area`（768px 以上は `24px`）、`z-index: 60`。
 - `hashchange` で開いているパネルを閉じる。
 - `done` / `error` は 20 秒後に `resetDownloadStatus()`（`updatedAt` が変わっていなければ）。
-- ボタン表示: 実行中は `done/total`、完了は ✓、失敗は失敗件数。待機時はダウンロードアイコン。
+- ボタン表示: 実行中は `done/total`、完了は ○、失敗は失敗件数。待機時はダウンロードアイコン。
 - パネルには状態見出し、型付きの保存結果から生成した文言、実行中の中止ボタン、閉じるボタンを表示します。
 
 ## Feedback（Spinner / ErrorBox / Empty）
@@ -178,7 +178,7 @@ interface PostGridProps {
 
 - `getApplication().loadCreatorProfile(service, id)` でプロフィールを取得。
 - 取得中は `Spinner`（`creators.profileLoading`）、失敗は `div.creator-head.error-box` に `creators.profileError`（再試行なし。再表示はページ遷移）。
-- 成功時は `img.creator-banner`（`creatorBannerUrl`、失敗で非表示 + `logError`）、`CreatorAvatar`（`big`）、名前、`service · id · 更新日時`。
+- 成功時は `img.creator-banner`（`creatorBannerUrl`、失敗で非表示 + `logError`）、`CreatorAvatar`（`big`）、名前、`service ・ id ・ 更新日時`。
 
 ## CreatorAvatar
 

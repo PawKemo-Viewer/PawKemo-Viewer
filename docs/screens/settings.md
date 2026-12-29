@@ -8,7 +8,7 @@
 
 | ルート | `route.path` | `query` | 備考 |
 |---|---|---|---|
-| `#/settings` | `settings` | — | レール / ボトムナビの「設定」 |
+| `#/settings` | `settings` | ― | レール / ボトムナビの「設定」 |
 | `#/settings?section={id}` | `settings` | `section` | セクション直リンク。アカウント欄からも |
 
 `activeSection` の決め方:
@@ -104,17 +104,17 @@
 
 | 操作 | 成功時 | 失敗時 |
 |---|---|---|
-| テーマ / レイアウト / 表示形式 | 即時反映（結果メッセージなし） | — |
+| テーマ / レイアウト / 表示形式 | 即時反映（結果メッセージなし） | ― |
 | 言語変更 | 選択が反映 | `ja` にフォールバックして保存 |
 | 言語フォルダー同期 | `localeFolderResult` に成功文 | `settings.failedMsg` |
-| UA 変更 | 即時反映 | — |
-| proxy 画像 | 300ms 後にリロード | — |
+| UA 変更 | 即時反映 | ― |
+| proxy 画像 | 300ms 後にリロード | ― |
 | バックアップ書き出し | `settings.exported` / `backupSaved`（+ `clipCopied`） | `settings.exportFailed` |
 | バックアップ読み込み | `settings.imported` → 900ms 後にリロード | `settings.importFailed` / `backupTooLarge` / `backupMissing` |
 | ログ表示 | `pre.log-view` に全文 | 空なら `settings.noLog` |
 | ログ保存 | `settings.exported` / `logSaved` | `settings.exportFailed` |
-| ログ消去 | `settings.logCleared` | — |
-| キャッシュ消去 | 件数・バイトが 0 に更新 | — |
+| ログ消去 | `settings.logCleared` | ― |
+| キャッシュ消去 | 件数・バイトが 0 に更新 | ― |
 
 ファイル操作中は `filePickerBusy` が立ち、対象ボタンが disabled になります。
 
@@ -155,9 +155,9 @@
 - `src/pages/SettingsPage.tsx`
 - `src/components/Toggle.tsx`
 - `src/components/DeveloperDiagnostics.tsx` / `DeveloperFullDiagnostics.tsx` / `DeveloperLocaleDiagnostics.tsx`
-- `src/api.ts` — 設定の保存と読み込み
+- `src/api.ts` ― 設定の保存と読み込み
 - `src/backup.ts`、`src/log.ts`、`src/icons.ts`、`src/post-thumbnail-cache.ts`
-- `src/i18n.ts` — 言語一覧とフォルダー
+- `src/i18n.ts` ― 言語一覧とフォルダー
 
 ## 既知の制約
 

@@ -17,7 +17,7 @@
 │ h1.page-title  nav.creators                               │
 ├───────────────────────────────────────────────────────────┤
 │ （クリップボードに URL）div.clipboard-banner               │
-│   📋 creators.clipboard  fanbox / tateha                  │
+│    creators.clipboard  fanbox / tateha                  │
 │                         [クリップボードを使う] [×]          │
 ├───────────────────────────────────────────────────────────┤
 │ div.discovery-panel.creator-discovery                     │
@@ -35,10 +35,10 @@
 │ （エラー）ErrorBox + 再試行                                │
 │ （ready かつ 0 件）Empty                                   │
 │ div.hint-row （投稿 URL を検出）div.clipboard-banner       │
-│     🔗 creators.postLink  「…」 [この投稿を開く]            │
+│     creators.postLink  「…」 [この投稿を開く]            │
 │ div.creator-list                                          │
 │   div.creator-row  [avatar] [フォロー中] 名前              │
-│                              fanbox · 20352 · publicId     │
+│                              fanbox ・ 20352 ・ publicId     │
 │   …                                                       │
 │ [さらに表示 (n)]                                           │
 └───────────────────────────────────────────────────────────┘
@@ -108,10 +108,10 @@
 ## 関連コード
 
 - `src/pages/CreatorsPage.tsx`
-- `src/application/creator-index-repository.ts` — `CreatorRow`
-- `src/components/CreatorAvatar.tsx` — 行のアイコン
-- `src/platform/environment.ts` — `readClipboardTextSafe`、`extractCreatorFromText`
-- `src/follows.ts` — `isFollowed`
+- `src/application/creator-index-repository.ts` ― `CreatorRow`
+- `src/components/CreatorAvatar.tsx` ― 行のアイコン
+- `src/platform/environment.ts` ― `readClipboardTextSafe`、`extractCreatorFromText`
+- `src/follows.ts` ― `isFollowed`
 
 ## 既知の制約
 

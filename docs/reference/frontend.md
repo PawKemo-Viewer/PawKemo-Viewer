@@ -22,10 +22,10 @@
 main.tsx / App.tsx / pages / components
         │  application/composition 経由でユースケースを取得
         ▼
-   application  ──────►  domain
+   application  ──────>  domain
         ▲
         │ 契約を実装
-   infrastructure ─────►  api.ts / db.ts / icons.ts / i18n.ts
+   infrastructure ─────>  api.ts / db.ts / icons.ts / i18n.ts
         │
         ▼
    platform(contracts → families/desktop | mobile | web → Tauri invoke / Web API)
@@ -130,8 +130,8 @@ main.tsx / App.tsx / pages / components
 | 名前 | シグネチャ | 戻り値 | 説明 | 副作用 |
 |---|---|---|---|---|
 | `MAX_LOCALE_BYTES` | `const = 1024 * 1024` | `number` | 言語ファイルの上限(1 MiB) | なし |
-| `LocaleDict` | `type = Record<string, string>` | — | 平坦キーの辞書 | なし |
-| `LocaleIssue` | `{ kind: "json" \| "size" \| "empty" } \| { kind: "value" \| "unknown" \| "missing" \| "variables"; key: string }` | — | 検証で返す問題の種別 | なし |
+| `LocaleDict` | `type = Record<string, string>` | ― | 平坦キーの辞書 | なし |
+| `LocaleIssue` | `{ kind: "json" \| "size" \| "empty" } \| { kind: "value" \| "unknown" \| "missing" \| "variables"; key: string }` | ― | 検証で返す問題の種別 | なし |
 | `validateLocale` | `(text: string, reference?: LocaleDict, complete = false)` | `{ dictionary: LocaleDict; issues: [] } \| { dictionary: null; issues: LocaleIssue[] }` | JSON を検証し、問題が無ければ辞書を返す | なし |
 
 - 内部: `variables(text)` は `{{ name }}` 形式の補間名を整列した JSON 文字列にし、参照辞書との一致比較に使います。`exceedsUtf8Limit(text)` はコードポイントから UTF-8 バイト数を概算します。型 `Validation` は非公開
@@ -142,9 +142,9 @@ main.tsx / App.tsx / pages / components
 
 | 名前 | シグネチャ | 戻り値 | 説明 | 副作用 |
 |---|---|---|---|---|
-| `PostContext` | `interface { service: string; creatorId: string; postId: string }` | — | 投稿を指す最小の文脈 | なし |
+| `PostContext` | `interface { service: string; creatorId: string; postId: string }` | ― | 投稿を指す最小の文脈 | なし |
 | `isValidPostContext` | `(context: PostContext)` | `boolean` | `service` が `fanbox`/`patreon` かつ ID が非空・`undefined`/`null` 文字列でない・`/` を含まない | なし |
-| `InvalidPostContextError` | `class extends Error`、`constructor(message: string)`、`readonly code = "invalid-post-context"` | — | 不正な識別子を表す例外 | なし |
+| `InvalidPostContextError` | `class extends Error`、`constructor(message: string)`、`readonly code = "invalid-post-context"` | ― | 不正な識別子を表す例外 | なし |
 
 - 内部: `isValidId(value)` が ID 単体の判定を行います
 - 失敗時: 判定関数は throw せず boolean を返します。`InvalidPostContextError` は生成側(`api.postRevisions`、`application/post-detail`)が throw します
@@ -192,7 +192,7 @@ Composition Root。プラットフォームサービスと API をユースケ�
 
 | 名前 | シグネチャ | 戻り値 | 説明 | 副作用 |
 |---|---|---|---|---|
-| `CreatorRow` | `interface { key: string; id: string; service: string; name: string; nameLower: string; publicId?: string; publicIdLower?: string; favorited?: number; updated?: number; indexed?: number }` | — | 索引 1 行。`key` は `service:id` | なし |
+| `CreatorRow` | `interface { key: string; id: string; service: string; name: string; nameLower: string; publicId?: string; publicIdLower?: string; favorited?: number; updated?: number; indexed?: number }` | ― | 索引 1 行。`key` は `service:id` | なし |
 | `CreatorIndexRepository` | `interface` で `count()` / `isCurrent()` / `search(query, limit)` / `legacyRows()` / `fetchRows()` / `save(rows)` / `resetIndex()` / `clearApiCache()` | 各 `Promise` | 索引の保存・検索・移行元取得の契約 | 宣言のみ |
 
 ### src/application/creators.ts
@@ -201,11 +201,11 @@ Composition Root。プラットフォームサービスと API をユースケ�
 | 名前 | シグネチャ | 戻り値 | 説明 | 副作用 |
 |---|---|---|---|---|
 | `createCreatorUseCases` | `(repository: CreatorIndexRepository)` | `{ countCreators; searchCreatorIndex; needsCreatorIndexBuild; buildCreatorIndex; refreshCreatorIndex }` | 索引ユースケースを組み立てる | なし |
-| ↳ `countCreators` | `repository.count` | `Promise<number>` | 索引件数 | IndexedDB 読み取り |
-| ↳ `searchCreatorIndex` | `(value: string)` | `Promise<{ rows: CreatorRow[]; postLink: { service; creatorId; postId; name } \| null }>` | 上限 100000 件で検索し、投稿 URL 入力時は先頭行から投稿リンクを構成 | IndexedDB 読み取り |
-| ↳ `needsCreatorIndexBuild` | `(count: number)` | `Promise<boolean>` | 件数 0 または索引バージョン不一致で true | IndexedDB 読み取り |
-| ↳ `buildCreatorIndex` | `(count: number, signal?: AbortSignal)` | `Promise<number>` | 旧行が slug / updated を全て持てばパック再保存、無ければ API から取得 | HTTP, IndexedDB 書き込み |
-| ↳ `refreshCreatorIndex` | `(signal?: AbortSignal)` | `Promise<number>` | API キャッシュと索引を捨てて再取得 | HTTP, IndexedDB 書き込み, GET キャッシュ消去 |
+| └ `countCreators` | `repository.count` | `Promise<number>` | 索引件数 | IndexedDB 読み取り |
+| └ `searchCreatorIndex` | `(value: string)` | `Promise<{ rows: CreatorRow[]; postLink: { service; creatorId; postId; name } \| null }>` | 上限 100000 件で検索し、投稿 URL 入力時は先頭行から投稿リンクを構成 | IndexedDB 読み取り |
+| └ `needsCreatorIndexBuild` | `(count: number)` | `Promise<boolean>` | 件数 0 または索引バージョン不一致で true | IndexedDB 読み取り |
+| └ `buildCreatorIndex` | `(count: number, signal?: AbortSignal)` | `Promise<number>` | 旧行が slug / updated を全て持てばパック再保存、無ければ API から取得 | HTTP, IndexedDB 書き込み |
+| └ `refreshCreatorIndex` | `(signal?: AbortSignal)` | `Promise<number>` | API キャッシュと索引を捨てて再取得 | HTTP, IndexedDB 書き込み, GET キャッシュ消去 |
 
 - 内部: `downloadIndex(signal)` が `fetchRows()` → `save()` を行い件数を返します
 - 失敗時: リポジトリの例外をそのまま伝播します(握りつぶしなし)。中断時は `AbortError` を throw
@@ -215,7 +215,7 @@ Composition Root。プラットフォームサービスと API をユースケ�
 
 | 名前 | シグネチャ | 戻り値 | 説明 | 副作用 |
 |---|---|---|---|---|
-| `LocaleCatalogue` | `interface { dir: string; files: { code; json }[]; invalid: string[] }` | — | 走査結果(有効ファイルと不正ファイル名) | なし |
+| `LocaleCatalogue` | `interface { dir: string; files: { code; json }[]; invalid: string[] }` | ― | 走査結果(有効ファイルと不正ファイル名) | なし |
 | `LocaleRepository` | `interface`(`listPrivate`、任意で `listSecondary` / `exportToFolder` / `writePrivate` / `writeSecondary` / `deletePrivate`) | 各 `Promise` | 言語ファイルの読み書き契約。任意メソッドは対応環境のみ | 宣言のみ |
 | `LocaleFileSelection` | `interface { open(); save(code, json); saveToAppDirectory?(code, json) }` | `JsonOpenResult` / `FileSaveResult` | ピッカー契約 | 宣言のみ |
 
@@ -226,13 +226,13 @@ Composition Root。プラットフォームサービスと API をユースケ�
 |---|---|---|---|---|
 | `exportPrivateLocaleToFolder` | `(repository: LocaleRepository \| undefined, code: string, validate: (json: string) => LocaleIssue[])` | `Promise<boolean>` | アプリ専用辞書を追加フォルダーへ書き出す。未対応・不正なら false | ファイル書き込み |
 | `createLocaleUseCases` | `(repository: LocaleRepository \| undefined, validate, picker?: LocaleFileSelection)` | 下記メソッド束 | 言語ユースケースを組み立てる | なし |
-| ↳ `addLocale` | `(rawCode: string, json: string)` | `Promise<{kind:"saved";code} \| {kind:"invalid-code"} \| {kind:"invalid-json";issues}>` | コード検証 → JSON 検証 → アプリ専用へ書き込み | ファイル書き込み |
-| ↳ `importLocaleFiles` | `(files: Iterable<Pick<File,"name"\|"size"\|"text">>, target: "private" \| "secondary")` | `Promise<{kind:"completed";imported:number;failures:ImportFailure[]} \| {kind:"unavailable"}>` | 1 件ずつ検証し、成功・失敗を集計 | ファイル読み書き |
-| ↳ `canPickLocale` | `boolean` | `boolean` | ピッカー有無 | なし |
-| ↳ `canSaveLocaleToAppDirectory` | `boolean` | `boolean` | アプリ専用保存の可否 | なし |
-| ↳ `pickLocale` | `()` | `Promise<{kind:"cancelled"} \| {kind:"invalid-code"} \| {kind:"invalid-json";issues} \| {kind:"conflict";code;json} \| {kind:"saved";code}>` | ファイル選択 → 検証 → 同名衝突判定 → 書き込み | ファイル読み書き |
-| ↳ `exportPrivateLocale` | `(code: string, destination: "picker" \| "app" = "picker")` | `Promise<{kind:"missing"} \| {kind:"invalid-json";issues} \| FileSaveResult>` | 既存辞書を別名保存 | ファイル書き込み |
-| ↳ `deleteLocale` | `(code: string)` | `Promise<boolean>` | アプリ専用辞書を削除 | ファイル削除 |
+| └ `addLocale` | `(rawCode: string, json: string)` | `Promise<{kind:"saved";code} \| {kind:"invalid-code"} \| {kind:"invalid-json";issues}>` | コード検証 → JSON 検証 → アプリ専用へ書き込み | ファイル書き込み |
+| └ `importLocaleFiles` | `(files: Iterable<Pick<File,"name"\|"size"\|"text">>, target: "private" \| "secondary")` | `Promise<{kind:"completed";imported:number;failures:ImportFailure[]} \| {kind:"unavailable"}>` | 1 件ずつ検証し、成功・失敗を集計 | ファイル読み書き |
+| └ `canPickLocale` | `boolean` | `boolean` | ピッカー有無 | なし |
+| └ `canSaveLocaleToAppDirectory` | `boolean` | `boolean` | アプリ専用保存の可否 | なし |
+| └ `pickLocale` | `()` | `Promise<{kind:"cancelled"} \| {kind:"invalid-code"} \| {kind:"invalid-json";issues} \| {kind:"conflict";code;json} \| {kind:"saved";code}>` | ファイル選択 → 検証 → 同名衝突判定 → 書き込み | ファイル読み書き |
+| └ `exportPrivateLocale` | `(code: string, destination: "picker" \| "app" = "picker")` | `Promise<{kind:"missing"} \| {kind:"invalid-json";issues} \| FileSaveResult>` | 既存辞書を別名保存 | ファイル書き込み |
+| └ `deleteLocale` | `(code: string)` | `Promise<boolean>` | アプリ専用辞書を削除 | ファイル削除 |
 
 - 内部: `LOCALE_CODE = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}$/`、型 `LocaleFile` / `ImportFailure`
 - 失敗時: サービス未対応は `throw new Error("Locale service unavailable")` 等。`importLocaleFiles` は `write` の例外を `{reason:"write"}` として集計し、全体は throw しません。`pickLocale` は既存確認が取れない場合のみ throw
@@ -243,8 +243,8 @@ Composition Root。プラットフォームサービスと API をユースケ�
 | 名前 | シグネチャ | 戻り値 | 説明 | 副作用 |
 |---|---|---|---|---|
 | `createPostDetailUseCases` | `(deps: Dependencies)` | `{ loadPostDetail; loadPostComments }` | `Dependencies` は `post` / `postRevisions` / `postComments` / `status` / `info` / `warn` / `error` | なし |
-| ↳ `loadPostDetail` | `(context: PostContext, signal?: AbortSignal)` | `Promise<{ post: PawPost; revisions: PawRevision[]; revisionsError: unknown }>` | 識別子検証 → 詳細取得 → 応答識別子の照合ログ → 改訂履歴を新しい順に整列 | HTTP, ログ出力 |
-| ↳ `loadPostComments` | `({ service, creatorId, postId }: PostContext)` | `Promise<PawComment[]>` | コメント取得。失敗は空配列 | HTTP |
+| └ `loadPostDetail` | `(context: PostContext, signal?: AbortSignal)` | `Promise<{ post: PawPost; revisions: PawRevision[]; revisionsError: unknown }>` | 識別子検証 → 詳細取得 → 応答識別子の照合ログ → 改訂履歴を新しい順に整列 | HTTP, ログ出力 |
+| └ `loadPostComments` | `({ service, creatorId, postId }: PostContext)` | `Promise<PawComment[]>` | コメント取得。失敗は空配列 | HTTP |
 
 - 失敗時: 識別子不正は `logError` のうえ `InvalidPostContextError` を throw。改訂履歴は 404 を「改訂なし」(`revisions: []`, `revisionsError: null`)として扱い、それ以外は `revisionsError` に載せて返します(throw しない)。コメントは全失敗を空配列に握りつぶします
 
@@ -267,7 +267,7 @@ Composition Root。プラットフォームサービスと API をユースケ�
 
 | 名前 | シグネチャ | 戻り値 | 説明 | 副作用 |
 |---|---|---|---|---|
-| `CreatorIndexDto` | `interface { service: string; id: string; name: string; public_id?: string; favorited?: number; updated?: number \| string; indexed?: number \| string }` | — | API 応答 1 件 | なし |
+| `CreatorIndexDto` | `interface { service: string; id: string; name: string; public_id?: string; favorited?: number; updated?: number \| string; indexed?: number \| string }` | ― | API 応答 1 件 | なし |
 | `toCreatorIndexRows` | `(creators: CreatorIndexDto[])` | `CreatorRow[]` | slug を小文字化して `publicIdLower` を付与。日時は比較用数値へ | なし |
 
 - 内部: `toTimestamp(value)` は数値優先、失敗時 `Date.parse`、最終的に 0。`toRow(c)` が 1 件変換
@@ -294,16 +294,16 @@ OS 実装を差し替えるための契約型。実装は `families/*` が注入
 
 | 名前 | シグネチャ | 戻り値 | 説明 | 副作用 |
 |---|---|---|---|---|
-| `PlatformFamily` | `type = "desktop" \| "mobile" \| "web"` | — | アダプター系統 | なし |
-| `PlatformDescriptor` | `interface { family: PlatformFamily; os: PlatformType; isNative: boolean }` | — | 実行環境の記述 | なし |
+| `PlatformFamily` | `type = "desktop" \| "mobile" \| "web"` | ― | アダプター系統 | なし |
+| `PlatformDescriptor` | `interface { family: PlatformFamily; os: PlatformType; isNative: boolean }` | ― | 実行環境の記述 | なし |
 | `KeyValueStorage` | `interface { get; set; remove }` | `string \| null` など | localStorage 抽象 | 宣言のみ |
-| `StorageArea` | `type = "primary-private" \| "secondary-accessible"` | — | 保存領域の種別 | なし |
+| `StorageArea` | `type = "primary-private" \| "secondary-accessible"` | ― | 保存領域の種別 | なし |
 | `StorageLocationService` | `interface { resolve(area, purpose) }` | `Promise<string \| null>` | ネイティブ側のパス解決 | 宣言のみ |
-| `LocaleFileSet` | `interface { dir: string; files: { code; json }[]; invalid: string[] }` | — | 言語ファイル走査結果 | なし |
+| `LocaleFileSet` | `interface { dir: string; files: { code; json }[]; invalid: string[] }` | ― | 言語ファイル走査結果 | なし |
 | `LocaleService` | `interface`(`listExternal`、任意で `listSecondary` / `writeSecondary` / `exportToFolder` / `write` / `delete`) | 各 `Promise` | 言語ファイルサービス | 宣言のみ |
-| `JsonPurpose` | `type = "locale" \| "backup"` | — | JSON ピッカーの用途 | なし |
-| `JsonOpenResult` | `{ kind: "cancelled" } \| { kind: "selected"; name: string; json: string }` | — | ファイル選択結果 | なし |
-| `FileSaveResult` | `{ kind: "cancelled" } \| { kind: "saved"; path?: string }` | — | 保存結果 | なし |
+| `JsonPurpose` | `type = "locale" \| "backup"` | ― | JSON ピッカーの用途 | なし |
+| `JsonOpenResult` | `{ kind: "cancelled" } \| { kind: "selected"; name: string; json: string }` | ― | ファイル選択結果 | なし |
+| `FileSaveResult` | `{ kind: "cancelled" } \| { kind: "saved"; path?: string }` | ― | 保存結果 | なし |
 | `UserFilePicker` | `interface { open(purpose); save(purpose, filename, text); appDirectory? }` | 上記結果型 | OS のファイルピッカー | 宣言のみ |
 | `LocalePicker` | `interface { open(); save(code, json); saveToAppDirectory? }` | 上記結果型 | 言語専用ピッカー | 宣言のみ |
 | `FileExportService` | `interface { exportText(filename, content) }` | `Promise<string>` | Web のダウンロード代替 | 宣言のみ |
@@ -312,27 +312,27 @@ OS 実装を差し替えるための契約型。実装は `families/*` が注入
 | `LoggingService` | `interface { append(line: string): void }` | `void` | ファイルログ追記 | 宣言のみ |
 | `PermissionService` | `interface { request(permission: string) }` | `Promise<boolean>` | 権限要求(現状未使用) | 宣言のみ |
 | `IndexedDatabaseService` | `interface { open(name, version, upgrade) }` | `Promise<IDBDatabase>` | IndexedDB を差し替え可能にする | 宣言のみ |
-| `PawchiveApiRequest` | `interface { path; method; sessionKey: string \| null; timeoutSecs: number \| null }` | — | API transport の入力 | なし |
+| `PawchiveApiRequest` | `interface { path; method; sessionKey: string \| null; timeoutSecs: number \| null }` | ― | API transport の入力 | なし |
 | `PawchiveApiTransport` | `interface { request(request) }` | `Promise<string>` | API transport 契約 | 宣言のみ |
-| `SessionStorageService` | `interface { get; set; remove }` | — | sessionStorage 抽象 | 宣言のみ |
-| `PlatformServices` | `interface`(すべて optional: `indexedDatabase` / `sessionStorage` / `storage` / `storageLocations` / `network` / `logging` / `files` / `locale` / `userFiles` / `localePicker` / `clipboard` / `lifecycle` / `permissions`) | — | サービス束 | なし |
-| `PlatformRuntime` | `interface { descriptor: PlatformDescriptor; services: PlatformServices }` | — | 実行時コンテキスト | なし |
+| `SessionStorageService` | `interface { get; set; remove }` | ― | sessionStorage 抽象 | 宣言のみ |
+| `PlatformServices` | `interface`(すべて optional: `indexedDatabase` / `sessionStorage` / `storage` / `storageLocations` / `network` / `logging` / `files` / `locale` / `userFiles` / `localePicker` / `clipboard` / `lifecycle` / `permissions`) | ― | サービス束 | なし |
+| `PlatformRuntime` | `interface { descriptor: PlatformDescriptor; services: PlatformServices }` | ― | 実行時コンテキスト | なし |
 
 ### src/platform/environment.ts
 UA からの環境判定、レイアウト解決、クリップボード読み取り、テキストからのクリエイター抽出。DOM 以外に依存しません。
 
 | 名前 | シグネチャ | 戻り値 | 説明 | 副作用 |
 |---|---|---|---|---|
-| `PlatformType` | `type = "android" \| "windows" \| "macos" \| "linux" \| "ios" \| "unknown"` | — | OS 種別 | なし |
-| `LayoutMode` | `type = "auto" \| "desktop" \| "mobile"` | — | 設定値 | なし |
-| `ResolvedLayout` | `type = "desktop" \| "mobile"` | — | 実際に適用するレイアウト | なし |
+| `PlatformType` | `type = "android" \| "windows" \| "macos" \| "linux" \| "ios" \| "unknown"` | ― | OS 種別 | なし |
+| `LayoutMode` | `type = "auto" \| "desktop" \| "mobile"` | ― | 設定値 | なし |
+| `ResolvedLayout` | `type = "desktop" \| "mobile"` | ― | 実際に適用するレイアウト | なし |
 | `getPlatform` | `()` | `PlatformType` | `navigator.userAgent` から判定。iPadOS は Macintosh + maxTouchPoints>1 で iOS | なし |
 | `isMobile` | `()` | `boolean` | android / ios 判定 | なし |
 | `isDesktop` | `()` | `boolean` | `!isMobile()` | なし |
 | `getPlatformName` | `()` | `string` | 表示名(`Web / Unknown` を含む) | なし |
 | `resolveLayout` | `(mode: LayoutMode, windowWidth: number)` | `ResolvedLayout` | 明示指定を優先。`auto` は幅 768 以上かつデスクトップで desktop | なし |
 | `readClipboardTextSafe` | `()` | `Promise<string \| null>` | 前後空白を除いた文字列。不可・拒否は null | クリップボード読み取り |
-| `ExtractedCreator` | `interface { service: "fanbox" \| "patreon"; idOrSlug: string; originalUrl: string }` | — | 抽出結果 | なし |
+| `ExtractedCreator` | `interface { service: "fanbox" \| "patreon"; idOrSlug: string; originalUrl: string }` | ― | 抽出結果 | なし |
 | `extractCreatorFromText` | `(text: string)` | `ExtractedCreator \| null` | FANBOX サブドメイン / `@slug`、Patreon `user?u=` / slug、pawchive クリエイター URL を抽出 | なし |
 
 - 失敗時: `readClipboardTextSafe` は権限拒否・非対応を握りつぶして null。`extractCreatorFromText` は非該当・空入力で null を返し throw しません
@@ -343,8 +343,8 @@ UA からの環境判定、レイアウト解決、クリップボード読み�
 | 名前 | シグネチャ | 戻り値 | 説明 | 副作用 |
 |---|---|---|---|---|
 | `browserStorage` | `(name: "localStorage" \| "sessionStorage")` | `KeyValueStorage \| undefined` | `getItem`/`setItem`/`removeItem` を包む。Storage 取得自体の例外は undefined | localStorage / sessionStorage |
-| `indexedDatabase` | `const: IndexedDatabaseService` | — | `open(name, version, upgrade)` を Promise 化。`onblocked` は reject | IndexedDB |
-| `clipboard` | `const: ClipboardService` | — | `readText` / `writeText`。失敗は null / false | クリップボード |
+| `indexedDatabase` | `const: IndexedDatabaseService` | ― | `open(name, version, upgrade)` を Promise 化。`onblocked` は reject | IndexedDB |
+| `clipboard` | `const: ClipboardService` | ― | `readText` / `writeText`。失敗は null / false | クリップボード |
 
 - 失敗時: いずれも throw せず `undefined` / reject(`IndexedDB unavailable`、`IndexedDB upgrade blocked`)で表現します
 
@@ -429,7 +429,7 @@ pawchive API クライアント。同時実行 3・開始間隔 250ms のスケ�
 
 | 名前 | シグネチャ | 戻り値 | 説明 | 副作用 |
 |---|---|---|---|---|
-| `Settings` | `interface`(sessionKey / accountId / theme / layoutMode / noImageMode / thumbnailCacheLimit / postViewMode / timeoutSecs / proxyImages / postFileListMode / userAgentMode / excludeFanboxCover / excludeAiPosts / developerToolsEnabled / locale) | — | アプリ設定。既定値は `defaultSettings()` | なし |
+| `Settings` | `interface`(sessionKey / accountId / theme / layoutMode / noImageMode / thumbnailCacheLimit / postViewMode / timeoutSecs / proxyImages / postFileListMode / userAgentMode / excludeFanboxCover / excludeAiPosts / developerToolsEnabled / locale) | ― | アプリ設定。既定値は `defaultSettings()` | なし |
 | `SETTINGS_CHANGED_EVENT` | `const = "pawkemo-settings-changed"` | `string` | 設定変更通知のイベント名 | なし |
 | `loadSettings` | `()` | `Settings` | `pawkemo-settings` を読み、既定値にマージ | localStorage 読み取り |
 | `saveSettings` | `(s: Settings)` | `void` | 設定を JSON で保存 | localStorage 書き込み |
@@ -437,26 +437,26 @@ pawchive API クライアント。同時実行 3・開始間隔 250ms のスケ�
 | `getSettings` | `()` | `Settings` | モジュール変数の設定を返す | なし |
 | `updateSettings` | `(patch: Partial<Settings>)` | `void` | マージして保存。`sessionKey` 変更時は `accountId` を patch 値 → session の `account_id` → `""` の順で決め、`clearApiCache()` | localStorage 書き込み, GET キャッシュ消去, イベント発火 |
 | `clearApiCache` | `()` | `void` | 世代番号を進めて GET キャッシュを全消去 | キャッシュ消去 |
-| `ApiError` | `class extends Error`、`constructor(status: number, message: string)`、`status: number` | — | IPC 失敗を包む例外。Rust は常に `STATUS=...` 文字列を返すため `status` は 500 | なし |
+| `ApiError` | `class extends Error`、`constructor(status: number, message: string)`、`status: number` | ― | IPC 失敗を包む例外。Rust は常に `STATUS=...` 文字列を返すため `status` は 500 | なし |
 | `apiStatus` | `(err: unknown)` | `number \| null` | メッセージの `STATUS=(\d+)` から実ステータスを復元 | なし |
 | `api` | `const`(オブジェクト) | 下記メソッド | エンドポイント束 | 下記 |
-| ↳ `api.posts` | `(opts: { q?: string; o?: number } = {})` | `Promise<PawPost[]>` | `/posts`。`excludeAiPosts` 時は `hide=(ai)` | HTTP(GET キャッシュ) |
-| ↳ `api.creators` | `()` | `Promise<CreatorIndexDto[]>` | `/creators` | HTTP(GET キャッシュ) |
-| ↳ `api.creatorPosts` | `(service: string, creatorId: string, opts: { q?: string; tag?: string[]; o?: number } = {})` | `Promise<PawPost[]>` | `/{service}/user/{id}`。`tag` は複数付与 | HTTP(GET キャッシュ) |
-| ↳ `api.creatorProfile` | `(service: string, creatorId: string)` | `Promise<PawCreator>` | `/profile` | HTTP |
-| ↳ `api.creatorTags` | `(service: string, creatorId: string)` | `Promise<PawTag[]>` | `/tags` | HTTP |
-| ↳ `api.creatorAnnouncements` | `(service: string, creatorId: string)` | `Promise<PawAnnouncement[]>` | `/announcements` | HTTP |
-| ↳ `api.post` | `(service: string, creatorId: string, postId: string)` | `Promise<PawPost>` | 投稿詳細 | HTTP |
-| ↳ `api.postRevisions` | `(service, creatorId, postId)` | `Promise<PawRevision[]>` | 改訂履歴。識別子不正は reject | HTTP |
-| ↳ `api.postComments` | `(service, creatorId, postId)` | `Promise<PawComment[]>` | コメント | HTTP |
-| ↳ `api.searchHash` | `(hash: string)` | `Promise<HashLookupResult>` | `/search_hash/{hash}` | HTTP |
-| ↳ `api.accountFavorites` | `(type: "post" \| "artist", sessionKey = getSettings().sessionKey, useCache = sessionKey === getSettings().sessionKey)` | `Promise<AccountFavorite[]>` | 認証必須。未保存の session で疎通確認も可 | HTTP |
-| ↳ `api.favPostAdd` / `favPostRemove` | `(service, creatorId, postId)` | `Promise<void>` | `/favorites/post/...` の POST / DELETE | HTTP |
-| ↳ `api.favCreatorAdd` / `favCreatorRemove` | `(service, creatorId)` | `Promise<void>` | `/favorites/creator/...` の POST / DELETE | HTTP |
-| ↳ `api.flagPost` | `(service, creatorId, postId)` | `Promise<void>` | re-import 申請の POST | HTTP |
-| ↳ `api.version` | `()` | `Promise<string>` | `/app_version` | HTTP |
-| ↳ `api.originalPostUrl` | `(service, creatorId, postId)` | `Promise<string \| null>` | 元サービス投稿 URL。fanbox は索引の slug が必要 | IndexedDB 読み取り |
-| ↳ `api.originalCreatorUrl` | `(service, creatorId)` | `Promise<string \| null>` | 元サービスのクリエイターページ URL | IndexedDB 読み取り |
+| └ `api.posts` | `(opts: { q?: string; o?: number } = {})` | `Promise<PawPost[]>` | `/posts`。`excludeAiPosts` 時は `hide=(ai)` | HTTP(GET キャッシュ) |
+| └ `api.creators` | `()` | `Promise<CreatorIndexDto[]>` | `/creators` | HTTP(GET キャッシュ) |
+| └ `api.creatorPosts` | `(service: string, creatorId: string, opts: { q?: string; tag?: string[]; o?: number } = {})` | `Promise<PawPost[]>` | `/{service}/user/{id}`。`tag` は複数付与 | HTTP(GET キャッシュ) |
+| └ `api.creatorProfile` | `(service: string, creatorId: string)` | `Promise<PawCreator>` | `/profile` | HTTP |
+| └ `api.creatorTags` | `(service: string, creatorId: string)` | `Promise<PawTag[]>` | `/tags` | HTTP |
+| └ `api.creatorAnnouncements` | `(service: string, creatorId: string)` | `Promise<PawAnnouncement[]>` | `/announcements` | HTTP |
+| └ `api.post` | `(service: string, creatorId: string, postId: string)` | `Promise<PawPost>` | 投稿詳細 | HTTP |
+| └ `api.postRevisions` | `(service, creatorId, postId)` | `Promise<PawRevision[]>` | 改訂履歴。識別子不正は reject | HTTP |
+| └ `api.postComments` | `(service, creatorId, postId)` | `Promise<PawComment[]>` | コメント | HTTP |
+| └ `api.searchHash` | `(hash: string)` | `Promise<HashLookupResult>` | `/search_hash/{hash}` | HTTP |
+| └ `api.accountFavorites` | `(type: "post" \| "artist", sessionKey = getSettings().sessionKey, useCache = sessionKey === getSettings().sessionKey)` | `Promise<AccountFavorite[]>` | 認証必須。未保存の session で疎通確認も可 | HTTP |
+| └ `api.favPostAdd` / `favPostRemove` | `(service, creatorId, postId)` | `Promise<void>` | `/favorites/post/...` の POST / DELETE | HTTP |
+| └ `api.favCreatorAdd` / `favCreatorRemove` | `(service, creatorId)` | `Promise<void>` | `/favorites/creator/...` の POST / DELETE | HTTP |
+| └ `api.flagPost` | `(service, creatorId, postId)` | `Promise<void>` | re-import 申請の POST | HTTP |
+| └ `api.version` | `()` | `Promise<string>` | `/app_version` | HTTP |
+| └ `api.originalPostUrl` | `(service, creatorId, postId)` | `Promise<string \| null>` | 元サービス投稿 URL。fanbox は索引の slug が必要 | IndexedDB 読み取り |
+| └ `api.originalCreatorUrl` | `(service, creatorId)` | `Promise<string \| null>` | 元サービスのクリエイターページ URL | IndexedDB 読み取り |
 | `normalizeTags` | `(v: unknown)` | `string[]` | 配列 / JSON 文字列 / PostgreSQL 配列リテラルを配列化 | なし |
 | `directFileUrl` | `(f: PawFile \| undefined)` | `string` | プロキシ変換前の URL。`temp_download_url` 優先、`server` 既定 `https://n1.pawchive.pw` | なし |
 | `fileUrl` | `(f: PawFile \| undefined, service?: string, postId?: string, refererUrl?: string)` | `string` | `proxyFileUrl(directFileUrl(f), ...)` | 設定読み取り |
@@ -476,7 +476,7 @@ pawchive API クライアント。同時実行 3・開始間隔 250ms のスケ�
 
 | 名前 | シグネチャ | 戻り値 | 説明 | 副作用 |
 |---|---|---|---|---|
-| `AppIconTheme` | `type = "light" \| "dark"` | — | アイコンのテーマ | なし |
+| `AppIconTheme` | `type = "light" \| "dark"` | ― | アイコンのテーマ | なし |
 | `syncAppIcon` | `(theme: AppIconTheme)` | `Promise<void>` | 非ネイティブは何もしない。Android は `set_android_launcher_icon`、他は app-icon プラグインの `is_supported` → `get_name` → `change` / `reset` | IPC |
 
 - 内部: 直列化用の `pending` プロミスチェーン
@@ -489,7 +489,7 @@ pawchive API クライアント。同時実行 3・開始間隔 250ms のスケ�
 |---|---|---|---|---|
 | `BACKUP_TYPE` | `const = "pawkemoviewer-backup"` | `string` | 形式識別子 | なし |
 | `MAX_BACKUP_BYTES` | `const = 5 * 1024 * 1024` | `number` | 上限 5 MiB | なし |
-| `BackupData` | `interface { type; version; exportedAt; settings: Settings; follows: FollowEntry[]; seen: SeenEntry[] }` | — | バックアップ構造 | なし |
+| `BackupData` | `interface { type; version; exportedAt; settings: Settings; follows: FollowEntry[]; seen: SeenEntry[] }` | ― | バックアップ構造 | なし |
 | `buildBackup` | `()` | `Promise<string>` | 現在の設定・フォロー・既読を整形 JSON 化 | IndexedDB 読み取り |
 | `parseBackup` | `(text: string)` | `BackupData` | サイズ・型・バージョン(1〜1)・配列長(10 万)・settings の型を検証 | なし |
 | `applyBackup` | `(text: string)` | `Promise<{ follows: number; seen: number; settings: boolean }>` | 既読を先に一括置換し、成功後にフォローと設定を適用 | IndexedDB 書き込み, localStorage 書き込み, 設定イベント, サムネイル整理 |
@@ -509,7 +509,7 @@ IndexedDB(`pawkemoviewer` v1、stores: `creators` / `seen` / `meta`)のヘルパ
 
 | 名前 | シグネチャ | 戻り値 | 説明 | 副作用 |
 |---|---|---|---|---|
-| `CreatorRow`(再エクスポート) | `export type { CreatorRow }` | — | Application の行型を再輸出 | なし |
+| `CreatorRow`(再エクスポート) | `export type { CreatorRow }` | ― | Application の行型を再輸出 | なし |
 | `SEARCH_INDEX_VERSION` | `const = 3` | `number` | 索引フォーマット版。現行は 8 フィールド | なし |
 | `kanaToRomaji` | `(s: string)` | `string` | クエリのかなをローマ字へ(促音・拗音対応)。漢字・英数はそのまま | なし |
 | `invalidateCreatorIndex` | `()` | `void` | メモリ索引を破棄 | メモリ状態 |
@@ -519,12 +519,12 @@ IndexedDB(`pawkemoviewer` v1、stores: `creators` / `seen` / `meta`)のヘルパ
 | `saveCreators` | `(rows: CreatorRow[])` | `Promise<void>` | パック文字列とメタ(件数・バイト数・版・取得時刻)を保存し、旧ストアを clear | IndexedDB 書き込み |
 | `creatorsCount` | `()` | `Promise<number>` | メタ件数。無ければパック長、最後に旧ストア count | IndexedDB 読み取り |
 | `getCreatorRow` | `(key: string)` | `Promise<CreatorRow \| undefined>` | メモリ索引 → 旧ストアの順で 1 行取得 | IndexedDB 読み取り |
-| `CreatorCacheInfo` | `interface { count: number; bytes: number; fetchedAt?: number }` | — | 設定画面のキャッシュ表示用 | なし |
+| `CreatorCacheInfo` | `interface { count: number; bytes: number; fetchedAt?: number }` | ― | 設定画面のキャッシュ表示用 | なし |
 | `creatorCacheInfo` | `()` | `Promise<CreatorCacheInfo>` | 件数・バイト数(メタが無ければ Blob サイズ)・取得時刻 | IndexedDB 読み取り |
 | `clearCreatorCache` | `()` | `Promise<void>` | パック・メタ・旧ストアを全消去 | IndexedDB 書き込み |
 | `setMeta` | `(key: string, value: unknown)` | `Promise<void>` | meta ストアへ put | IndexedDB 書き込み |
 | `getMeta<T>` | `(key: string)` | `Promise<T \| undefined>` | meta ストアから get | IndexedDB 読み取り |
-| `SeenEntry` | `interface { key: string; lastSeenPostId: string; checkedAt: number; newest?: { id; title?; published? } }` | — | 既読・新着状態 | なし |
+| `SeenEntry` | `interface { key: string; lastSeenPostId: string; checkedAt: number; newest?: { id; title?; published? } }` | ― | 既読・新着状態 | なし |
 | `setSeen` | `(key: string, lastSeenPostId: string, newest?: { id; title?; published? })` | `Promise<void>` | 既読 ID と新着情報を保存 | IndexedDB 書き込み |
 | `updateSeenCheck` | `(key: string, newest?: { id; title?; published? })` | `Promise<SeenEntry>` | 既読 ID を保持したままチェック時刻と新着だけ更新 | IndexedDB 書き込み |
 | `getSeen` | `(key: string)` | `Promise<SeenEntry \| undefined>` | 1 件取得 | IndexedDB 読み取り |
@@ -547,8 +547,8 @@ IndexedDB(`pawkemoviewer` v1、stores: `creators` / `seen` / `meta`)のヘルパ
 
 | 名前 | シグネチャ | 戻り値 | 説明 | 副作用 |
 |---|---|---|---|---|
-| `DownloadPhase` | `type = "idle" \| "running" \| "done" \| "error"` | — | 保存の段階 | なし |
-| `DownloadStatus` | `interface { phase; done; total; saved; failed; outcome; updatedAt }` | — | 進捗と型付きの結果 | なし |
+| `DownloadPhase` | `type = "idle" \| "running" \| "done" \| "error"` | ― | 保存の段階 | なし |
+| `DownloadStatus` | `interface { phase; done; total; saved; failed; outcome; updatedAt }` | ― | 進捗と型付きの結果 | なし |
 | `getDownloadStatus` | `()` | `DownloadStatus` | 現在値 | なし |
 | `subscribeDownloadStatus` | `(listener: () => void)` | `() => void` | 購読と解除関数 | リスナー登録 |
 | `startDownload` | `(total: number, source: { creator; source })` | `boolean` | 実行中のタスクがなければ開始 | リスナー通知 |
@@ -577,8 +577,8 @@ IndexedDB(`pawkemoviewer` v1、stores: `creators` / `seen` / `meta`)のヘルパ
 
 | 名前 | シグネチャ | 戻り値 | 説明 | 副作用 |
 |---|---|---|---|---|
-| `ExternalPageDownload` | `interface { creatorName?; service?; creatorId?; postId?; referer?; pageUrl?; images: string[] }` | — | 外部ページから引き渡される保存対象 | なし |
-| `ExternalPageContext` | `interface { creatorName: string; service: string; creatorId: string; postId: string }` | — | 保存先の文脈 | なし |
+| `ExternalPageDownload` | `interface { creatorName?; service?; creatorId?; postId?; referer?; pageUrl?; images: string[] }` | ― | 外部ページから引き渡される保存対象 | なし |
+| `ExternalPageContext` | `interface { creatorName: string; service: string; creatorId: string; postId: string }` | ― | 保存先の文脈 | なし |
 | `canOpenExternalPage` | `()` | `boolean` | ネイティブかつ OS 判明時のみ true | なし |
 | `openExternalPage` | `(url: string, referer: string, context?: ExternalPageContext)` | `Promise<void>` | `open_external_page` を呼ぶ。`DEBUG_DIAG` 時は開始・保留・完了をトレース | IPC |
 | `takeExternalPageImages` | `()` | `Promise<ExternalPageDownload \| null>` | `take_external_page_images` の結果。空・非対応・失敗は null | IPC |
@@ -590,7 +590,7 @@ IndexedDB(`pawkemoviewer` v1、stores: `creators` / `seen` / `meta`)のヘルパ
 
 | 名前 | シグネチャ | 戻り値 | 説明 | 副作用 |
 |---|---|---|---|---|
-| `FollowEntry` | `interface { service: string; id: string; name: string }` | — | フォロー 1 件 | なし |
+| `FollowEntry` | `interface { service: string; id: string; name: string }` | ― | フォロー 1 件 | なし |
 | `loadFollows` | `()` | `FollowEntry[]` | 保存済み一覧。不正・失敗は空配列 | localStorage 読み取り |
 | `isFollowed` | `(service: string, id: string)` | `boolean` | 一覧を線形検索 | localStorage 読み取り |
 | `follow` | `(f: FollowEntry)` | `void` | 重複が無ければ先頭に追加 | localStorage 書き込み, イベント発火 |
@@ -641,7 +641,7 @@ ISO 日時を `YYYY-MM-DD` に整形します。
 
 | 名前 | シグネチャ | 戻り値 | 説明 | 副作用 |
 |---|---|---|---|---|
-| `UserAgentMode` | `type = "device" \| "app" \| "desktop"` | — | 設定値 | なし |
+| `UserAgentMode` | `type = "device" \| "app" \| "desktop"` | ― | 設定値 | なし |
 | `deviceUserAgent` | `()` | `string` | `navigator.userAgent`。無ければ固定 Chrome UA | なし |
 | `appUserAgent` | `()` | `Promise<string>` | `PawKemoViewer/{version} ({platform})`。version 取得失敗は `0` | Tauri app API |
 | `selectedUserAgent` | `()` | `Promise<string>` | 設定に応じて上記を選択 | 設定読み取り |
@@ -655,9 +655,9 @@ i18next の初期化、同梱辞書(ja 静的 / en 遅延)、外部辞書の走�
 
 | 名前 | シグネチャ | 戻り値 | 説明 | 副作用 |
 |---|---|---|---|---|
-| `Locale` | `type = string` | — | 言語コード | なし |
-| `LocaleInfo` | `interface { code: string; name: string; external: boolean }` | — | 選択肢 | なし |
-| `TranslationKey` | `type = keyof typeof ja` | — | 同梱日本語のキー | なし |
+| `Locale` | `type = string` | ― | 言語コード | なし |
+| `LocaleInfo` | `interface { code: string; name: string; external: boolean }` | ― | 選択肢 | なし |
+| `TranslationKey` | `type = keyof typeof ja` | ― | 同梱日本語のキー | なし |
 | `validateExternalLocale` | `(text: string)` | `{ dictionary; issues }` | 同梱 ja を参照辞書に `validateLocale` | なし |
 | `refreshLocales` | `(repository: LocaleRepository \| undefined)` | `Promise<void>` | アプリ専用 → 追加フォルダーの順に走査し、検証済み辞書を重ねる。外部 ja も反映 | ファイル読み取り, 辞書キャッシュ, ログ |
 | `availableLocales` | `()` | `LocaleInfo[]` | 同梱 + 外部 + 追加フォルダーの一覧(ja 先頭) | なし |
@@ -666,7 +666,7 @@ i18next の初期化、同梱辞書(ja 静的 / en 遅延)、外部辞書の走�
 | `loadLocale` | `(code: Locale)` | `Promise<Locale>` | 辞書を合成して反映。未知・失敗は ja | i18next リソース更新 |
 | `t` | `(key: TranslationKey, vars?: Record<string, string \| number>)` | `string` | 翻訳取得 | なし |
 | `formatLocaleIssues` | `(issues: LocaleIssue[])` | `string` | 先頭 3 件 + 「他 n 件」の翻訳文 | なし |
-| `default` | `i18n` インスタンス | — | 直接利用用 | なし |
+| `default` | `i18n` インスタンス | ― | 直接利用用 | なし |
 
 - 内部: `BASE_JA`、`BUNDLED_LOADERS`(en)、`BUNDLED_NAMES`、`external` / `secondary` マップ、`secondaryDir`、`invalidFiles`、`dictionaryFor()`、`replaceDictionary()`、`translate`
 - 失敗時: `refreshLocales` は `Promise.allSettled` で個別失敗を無視し、不正ファイルは `invalidFiles` と `logWarn` に残します。`loadLocale` は未知コード・読込失敗で `ja` にフォールバックして `"ja"` を返します(throw しない)
@@ -689,7 +689,7 @@ i18next の初期化、同梱辞書(ja 静的 / en 遅延)、外部辞書の走�
 
 | 名前 | シグネチャ | 戻り値 | 説明 | 副作用 |
 |---|---|---|---|---|
-| `LogEntry` | `interface { ts: number; level: "info" \| "warn" \| "error"; msg: string }` | — | 1 エントリ | なし |
+| `LogEntry` | `interface { ts: number; level: "info" \| "warn" \| "error"; msg: string }` | ― | 1 エントリ | なし |
 | `logInfo` | `(msg: string)` | `void` | info 追加(DEBUG_DIAG のみ) | リングバッファ, ファイルログ |
 | `logWarn` | `(msg: string)` | `void` | warn 追加(DEBUG_DIAG のみ) | 同上 |
 | `logError` | `(msg: string)` | `void` | error 追加(常時) | 同上 |
@@ -723,7 +723,7 @@ FANBOX / Patreon の投稿 URL を解析します。
 
 | 名前 | シグネチャ | 戻り値 | 説明 | 副作用 |
 |---|---|---|---|---|
-| `OriginalPostLink` | `interface { service: "fanbox" \| "patreon"; postId: string; creatorSlug?: string; titleQuery?: string }` | — | 解析結果 | なし |
+| `OriginalPostLink` | `interface { service: "fanbox" \| "patreon"; postId: string; creatorSlug?: string; titleQuery?: string }` | ― | 解析結果 | なし |
 | `parseOriginalPostLink` | `(href: string)` | `OriginalPostLink \| null` | `//` 始まりは https 補完。認証情報・ポート付きは拒否。fanbox の `@slug` / ベア ID / サブドメイン、patreon の `@slug/posts/title-id` を解釈 | なし |
 
 - 失敗時: `new URL` 失敗・非 http(s)・対象外ホスト・パターン不一致は null
@@ -761,10 +761,10 @@ Full 診断専用の pkv 疎通テスト。
 
 | 名前 | シグネチャ | 戻り値 | 説明 | 副作用 |
 |---|---|---|---|---|
-| `DownloadImage` | `interface { url: string; name?: string }` | — | 保存対象 | なし |
-| `DownloadFailure` | `interface { url: string; reason: string }` | — | 失敗 1 件 | なし |
-| `DownloadSummary` | `interface { directory: string; saved: number; skipped: number; cancelled: boolean; failed: DownloadFailure[] }` | — | Rust の戻り値 | なし |
-| `isImageFileName` / `isThumbnailUrl` / `resolveImageUrl`(再エクスポート) | `post-image-urls.ts` の同名関数 | — | 選別ユーティリティ | なし |
+| `DownloadImage` | `interface { url: string; name?: string }` | ― | 保存対象 | なし |
+| `DownloadFailure` | `interface { url: string; reason: string }` | ― | 失敗 1 件 | なし |
+| `DownloadSummary` | `interface { directory: string; saved: number; skipped: number; cancelled: boolean; failed: DownloadFailure[] }` | ― | Rust の戻り値 | なし |
+| `isImageFileName` / `isThumbnailUrl` / `resolveImageUrl`(再エクスポート) | `post-image-urls.ts` の同名関数 | ― | 選別ユーティリティ | なし |
 | `collectArticleImages` | `(html: string, baseUrl?: string)` | `DownloadImage[]` | 本文の `img[src]` と画像直リンク `a[href]` を収集 | なし |
 | `collectExternalPages` | `(html: string, baseUrl?: string)` | `string[]` | 外部ページ URL(画像リンクは除外、最大 10 件) | なし |
 | `collectAttachmentImages` | `(files: { url: string; name?: string }[])` | `DownloadImage[]` | 添付を URL で重複除去 | なし |
@@ -827,7 +827,7 @@ Full 診断専用の pkv 疎通テスト。
 
 | 名前 | シグネチャ | 戻り値 | 説明 | 副作用 |
 |---|---|---|---|---|
-| `Route` | `interface { path: string; params: Record<string, string>; query: URLSearchParams }` | — | 解析結果 | なし |
+| `Route` | `interface { path: string; params: Record<string, string>; query: URLSearchParams }` | ― | 解析結果 | なし |
 | `parseHash` | `()` | `Route` | `#/creator/{service}/{id}`、`#/post/{service}/{creatorId}/{postId}`(4 要素・service 検証必須)、それ以外は先頭セグメント | なし |
 | `useRoute` | `()` | `Route` | `hashchange` を購読して再解析 | イベント購読 |
 | `navigate` | `(to: string, replace = false)` | `void` | push/replace 後に `HashChangeEvent` を手動発火 | 履歴操作, イベント発火 |
@@ -848,17 +848,17 @@ pawchive API と画面の共有型。実行時コードはありません。
 
 | 名前 | シグネチャ | 戻り値 | 説明 | 副作用 |
 |---|---|---|---|---|
-| `Service` | `type = "patreon" \| "fanbox"` | — | サービス | なし |
-| `PawFile` | `interface { name; path; server?; deferred?; temp_url?; temp_download_url?; temp_expires? }` | — | ファイル。`deferred` は署名付き一時 URL | なし |
-| `PawEmbed` | `interface { [key: string]: unknown }` | — | embed の生データ | なし |
-| `PawPost` | `interface`(id / user / service / title / content / embed / shared_file / added / published / edited / file / attachments / next? / prev? / tags? / origin? / preview_state? / has_full? / detail_fetched? / substring?) | — | 投稿。`substring` は一覧のみ | なし |
-| `PawRevision` | `interface extends PawPost { revision_id: number }` | — | 改訂 | なし |
-| `PawCreator` | `interface { favorited?; id; indexed; name; public_id?; service; updated }` | — | クリエイター | なし |
-| `PawTag` | `interface { tag: string; post_count: number }` | — | タグ | なし |
-| `PawAnnouncement` | `interface { service; user_id; hash; content; added }` | — | 告知 | なし |
-| `PawComment` | `interface { id; parent_id; commenter; commenter_name?; content; published; revisions }` | — | コメント | なし |
-| `HashLookupResult` | `interface { id; hash; mime; ext; size; added; posts; discord_posts }` | — | ハッシュ検索結果 | なし |
-| `AccountFavorite` | `interface extends Partial<PawPost> { faved_seq?; id; indexed?; last_imported?; name?; service?; updated? }` | — | `/account/favorites`。type=post は PawPost 全フィールド + `faved_seq` | なし |
+| `Service` | `type = "patreon" \| "fanbox"` | ― | サービス | なし |
+| `PawFile` | `interface { name; path; server?; deferred?; temp_url?; temp_download_url?; temp_expires? }` | ― | ファイル。`deferred` は署名付き一時 URL | なし |
+| `PawEmbed` | `interface { [key: string]: unknown }` | ― | embed の生データ | なし |
+| `PawPost` | `interface`(id / user / service / title / content / embed / shared_file / added / published / edited / file / attachments / next? / prev? / tags? / origin? / preview_state? / has_full? / detail_fetched? / substring?) | ― | 投稿。`substring` は一覧のみ | なし |
+| `PawRevision` | `interface extends PawPost { revision_id: number }` | ― | 改訂 | なし |
+| `PawCreator` | `interface { favorited?; id; indexed; name; public_id?; service; updated }` | ― | クリエイター | なし |
+| `PawTag` | `interface { tag: string; post_count: number }` | ― | タグ | なし |
+| `PawAnnouncement` | `interface { service; user_id; hash; content; added }` | ― | 告知 | なし |
+| `PawComment` | `interface { id; parent_id; commenter; commenter_name?; content; published; revisions }` | ― | コメント | なし |
+| `HashLookupResult` | `interface { id; hash; mime; ext; size; added; posts; discord_posts }` | ― | ハッシュ検索結果 | なし |
+| `AccountFavorite` | `interface extends Partial<PawPost> { faved_seq?; id; indexed?; last_imported?; name?; service?; updated? }` | ― | `/account/favorites`。type=post は PawPost 全フィールド + `faved_seq` | なし |
 
 ### src/version.ts
 アプリ版表示。`VITE_BUILD_COMMIT` の短縮 SHA を併記します。
@@ -1054,9 +1054,9 @@ Full 診断。ログフォルダー、バックアップ dump、pkv 疎通、iOS
 
 | 名前 | シグネチャ | 戻り値 | 説明 | 副作用 |
 |---|---|---|---|---|
-| `NavIconName` | `type = "home" \| "creators" \| "favorites" \| "settings" \| "account"` | — | アイコン名 | なし |
+| `NavIconName` | `type = "home" \| "creators" \| "favorites" \| "settings" \| "account"` | ― | アイコン名 | なし |
 | `NavIcon` | `({ name }: { name: NavIconName })` | `JSX.Element` | 20×20 のインライン SVG | なし |
-| `NavigationRailProps` | `interface { currentPath; followCount; hasSession; accountLabel }` | — | レールの props | なし |
+| `NavigationRailProps` | `interface { currentPath; followCount; hasSession; accountLabel }` | ― | レールの props | なし |
 | `NavigationRail` | `(props: NavigationRailProps)` | `JSX.Element` | ブランド・項目・アカウント・ショートカット表示 | 遷移, アカウント操作 |
 
 ### src/components/PostGrid.tsx
