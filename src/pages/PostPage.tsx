@@ -9,9 +9,9 @@ import { BrowserLink } from "../components/BrowserLink"
 import { getCreatorRow } from "../db"
 import { isFanboxCoverFile } from "../post-files"
 import type { PawComment, PawPost, PawRevision, PawFile } from "../types"
-import { Spinner, ErrorBox, Empty } from "../components/Feedback"
+import { Spinner, ErrorBox } from "../components/Feedback"
 import { formatDate } from "../format-date"
-import { sanitizePostContent, looksLikeHtml } from "../post-content"
+import { sanitizePostContent } from "../post-content"
 import { navigate } from "../router"
 import { FollowButton } from "../components/FollowButton"
 import { logError, logInfo, logWarn } from "../log"
@@ -24,6 +24,8 @@ import { collectArticleImages, collectAttachmentImages, collectExternalPages, is
 import type { DownloadImage, DownloadOutcome } from "../domain/download"
 import { PostDownloadFeedback } from "../components/PostDownloadFeedback"
 import { PostLightbox } from "../components/PostLightbox"
+import { PostComments } from "../components/PostComments"
+import { PostRevisions } from "../components/PostRevisions"
 import { parseOriginalPostLink } from "../original-post-link"
 import { resolveOriginalPost } from "../original-post-navigation"
 import { DEBUG_DIAG } from "../build-flags"
@@ -824,65 +826,24 @@ export function PostPage({
         </div>
       </div>
 
-      <div className="section">
-        <h3>{tr("post.comments")}</h3>
-        {commentsError !== null && commentsError !== undefined && <ErrorBox error={commentsError} />}
-        {commentsError === null && comments === null && <Spinner label={tr("post.commentsLoading")} />}
-        {commentsError === null && comments && comments.length === 0 && <Empty text={tr("post.noComments")} />}
-        {comments && comments.length > 0 && (
-          <ul className="comment-list">
-            {comments.map((c) => (
-              <li key={c.id} className="comment">
-                <div className="comment-head">
-                  <b>{c.commenter_name || c.commenter}</b> · {formatDate(c.published)}
-                </div>
-                <div
-                  className="comment-body"
-                  onClick={openExternalLink}
-                  {...(looksLikeHtml(c.content)
-                    ? { dangerouslySetInnerHTML: { __html: sanitizePostContent(c.content, postContext.service, postContext.postId, proxyReferer) } }
-                    : { children: c.content })}
-                />
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <PostComments
+        comments={comments}
+        error={commentsError}
+        service={postContext.service}
+        postId={postContext.postId}
+        proxyReferer={proxyReferer}
+        onOpenExternalLink={openExternalLink}
+      />
 
-      <div className="section">
-        <div className="section-row">
-          <h3>{tr("post.revisions")}{revisions && revisions.length > 0 ? ` (${revisions.length})` : ""}</h3>
-          {revisions && revisions.length > 0 && (
-            <label className="revision-selector-label">
-              <span className="small">{tr("post.revisionSelect")}</span>
-              <select
-                className="revision-selector"
-                value={String(activeRevision?.revision_id ?? "latest")}
-                onChange={(e) => {
-                  const nextId = e.target.value === "latest" ? null : Number(e.target.value)
-                  setSelectedRevisionId(nextId === null || !Number.isFinite(nextId) ? null : nextId)
-                  setLightboxIndex(null)
-                }}
-              >
-                <option value="latest">{tr("post.latestOption")}</option>
-                {revisions.map((r, index) => (
-                  <option key={r.revision_id} value={String(r.revision_id)}>
-                    {tr("post.oldOption", { i: index + 1 })} · {formatDate(r.added)} · {r.title || tr("common.untitled")}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-        </div>
-        {revisions === null && <Spinner label={tr("post.revisionsLoading")} />}
-        {revisionsError !== null && revisionsError !== undefined && <ErrorBox error={revisionsError} />}
-        {revisions && revisions.length === 0 && !revisionsError && (
-          <Empty text={tr("post.noRevisions")} />
-        )}
-        {revisions && revisions.length > 0 && (
-          <p className="small revision-hint">{tr("post.revisionHint")}</p>
-        )}
-      </div>
+      <PostRevisions
+        revisions={revisions}
+        error={revisionsError}
+        selectedRevisionId={selectedRevisionId}
+        onSelect={(revisionId) => {
+          setSelectedRevisionId(revisionId)
+          setLightboxIndex(null)
+        }}
+      />
 
       {lightboxIndex !== null && allFiles[lightboxIndex] && (
         <PostLightbox

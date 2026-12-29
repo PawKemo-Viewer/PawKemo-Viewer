@@ -9,6 +9,8 @@
 | `BottomNavigation` | `src/components/BottomNavigation.tsx` | モバイルの一覧画面 |
 | `navigationItems` | `src/components/navigation-items.ts` | レール / ボトムナビ |
 | `PostGrid` / `PostCard` / `PostRow` | `src/components/PostGrid.tsx` | ホーム、クリエイター、お気に入り |
+| `PostLightbox` | `src/components/PostLightbox.tsx` | 投稿詳細の画像 / 動画ビューア |
+| `PostComments` / `PostRevisions` | `src/components/PostComments.tsx` / `PostRevisions.tsx` | 投稿詳細のコメントと改訂 |
 | `PostThumbnail` | `src/components/PostThumbnail.tsx` | 投稿カード、行 |
 | `DownloadFab` | `src/components/DownloadFab.tsx` | 全画面（右下） |
 | `Spinner` / `ErrorBox` / `Empty` | `src/components/Feedback.tsx` | 全画面 |
