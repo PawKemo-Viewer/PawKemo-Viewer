@@ -21,7 +21,7 @@ function fail(message) {
   errors.push(message);
 }
 
-const front = design.match(/^---\n([\s\S]*?)\n---\n/);
+const front = design.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/);
 if (!front) {
   console.error("DESIGN check failed: DESIGN.md に YAML front matter がありません");
   process.exit(1);
@@ -88,8 +88,8 @@ function declarations(block) {
   return map;
 }
 
-const darkRoot = extractBlock(/(?:^|\n):root\s*\{([\s\S]*?)\n\}/);
-const lightRoot = extractBlock(/(?:^|\n):root\[data-theme="light"\]\s*\{([\s\S]*?)\n\}/);
+const darkRoot = extractBlock(/(?:^|\r?\n):root\s*\{([\s\S]*?)\r?\n\}/);
+const lightRoot = extractBlock(/(?:^|\r?\n):root\[data-theme="light"\]\s*\{([\s\S]*?)\r?\n\}/);
 if (!darkRoot) fail("src/styles/ に :root ブロックがありません");
 
 const darkCss = declarations(darkRoot);
