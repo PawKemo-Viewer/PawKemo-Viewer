@@ -54,7 +54,8 @@ src/
   platform/                実行環境、契約、desktop / mobile / web アダプター
   components/              共有 UI、ナビ、投稿カード、診断、DownloadFab
   pages/                   Home / Creators / Creator / Post / Favorites / Login / Settings
-  db.ts                    クリエイター索引と既読の IndexedDB
+  db.ts                    クリエイター索引・既読・メタの再エクスポート (ファサード)
+  db/                      core / creator-index / meta / seen の IndexedDB 実装
   icons.ts                 クリエイターアイコンの多段キャッシュ
   post-thumbnail-cache.ts  投稿サムネイルの IndexedDB キャッシュ
   follows.ts               pawchive を正とするフォロー同期

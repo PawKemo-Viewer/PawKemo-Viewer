@@ -70,7 +70,7 @@ main.tsx / App.tsx / pages / components
 | `src/app-icon.ts` | テーマに応じたランチャーアイコン同期 | platform/runtime, Tauri core |
 | `src/backup.ts` | バックアップの生成・検証・復元 | api, follows, db, platform, post-thumbnail-cache |
 | `src/build-flags.ts` | `VITE_DEBUG_DIAG` のビルド時定数 | なし |
-| `src/db.ts` | クリエイター索引・既読・メタの IndexedDB ヘルパー | application(型), platform/runtime |
+| `src/db.ts` | クリエイター索引・既読・メタのファサード。実装は `src/db/` の core / creator-index / meta / seen | application(型), platform/runtime |
 | `src/debug-log.ts` | 詳細ログの分割(Full 診断専用) | なし |
 | `src/downloads/status.ts` | 一括保存の進捗共有ストア | domain/download-history, downloads/history |
 | `src/external-page-diagnostics.ts` | 外部ページ起動の診断トレースと iOS レポート保存 | platform/runtime, version, Tauri |
@@ -500,13 +500,12 @@ pawchive API クライアントのファサードです。実装は `src/api/set
 | `DEBUG_DIAG` | `const = import.meta.env.VITE_DEBUG_DIAG === "1"` | `boolean` | Full 診断の有効化 | なし |
 
 ### src/db.ts
-IndexedDB(`pawkemoviewer` v1、stores: `creators` / `seen` / `meta`)のヘルパー。クリエイター索引は 1 レコードのパック文字列、既読は `service:id` キーで保存します。
+IndexedDB(`pawkemoviewer` v1、stores: `creators` / `seen` / `meta`)のファサードです。実装は `src/db/core.ts` (接続とトランザクション)、`src/db/creator-index.ts` (パック索引・検索)、`src/db/meta.ts`、`src/db/seen.ts` に分かれています。クリエイター索引は 1 レコードのパック文字列、既読は `service:id` キーで保存します。
 
 | 名前 | シグネチャ | 戻り値 | 説明 | 副作用 |
 |---|---|---|---|---|
 | `CreatorRow`(再エクスポート) | `export type { CreatorRow }` | ― | Application の行型を再輸出 | なし |
 | `SEARCH_INDEX_VERSION` | `const = 3` | `number` | 索引フォーマット版。現行は 8 フィールド | なし |
-| `kanaToRomaji` | `(s: string)` | `string` | クエリのかなをローマ字へ(促音・拗音対応)。漢字・英数はそのまま | なし |
 | `invalidateCreatorIndex` | `()` | `void` | メモリ索引を破棄 | メモリ状態 |
 | `getAllCreatorRows` | `()` | `Promise<CreatorRow[]>` | 旧 per-row ストアの全行(移行元) | IndexedDB 読み取り |
 | `normalizeCreatorQuery` | `(raw: string)` | `{ q: string; service?: string; postId?: string }` | URL 貼り付けから slug / ID / service / postId を抽出 | なし |
@@ -517,7 +516,6 @@ IndexedDB(`pawkemoviewer` v1、stores: `creators` / `seen` / `meta`)のヘルパ
 | `CreatorCacheInfo` | `interface { count: number; bytes: number; fetchedAt?: number }` | ― | 設定画面のキャッシュ表示用 | なし |
 | `creatorCacheInfo` | `()` | `Promise<CreatorCacheInfo>` | 件数・バイト数(メタが無ければ Blob サイズ)・取得時刻 | IndexedDB 読み取り |
 | `clearCreatorCache` | `()` | `Promise<void>` | パック・メタ・旧ストアを全消去 | IndexedDB 書き込み |
-| `setMeta` | `(key: string, value: unknown)` | `Promise<void>` | meta ストアへ put | IndexedDB 書き込み |
 | `getMeta<T>` | `(key: string)` | `Promise<T \| undefined>` | meta ストアから get | IndexedDB 読み取り |
 | `SeenEntry` | `interface { key: string; lastSeenPostId: string; checkedAt: number; newest?: { id; title?; published? } }` | ― | 既読・新着状態 | なし |
 | `setSeen` | `(key: string, lastSeenPostId: string, newest?: { id; title?; published? })` | `Promise<void>` | 既読 ID と新着情報を保存 | IndexedDB 書き込み |
