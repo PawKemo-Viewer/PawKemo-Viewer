@@ -152,7 +152,8 @@
 
 ## 関連コード
 
-- `src/pages/SettingsPage.tsx`
+- `src/pages/SettingsPage.tsx` ― 状態管理とハンドラ
+- `src/components/settings/` ― セクション別の表示コンポーネント（`AccountSection` / `DisplaySection` / `LanguageSection` / `PostSection` / `ConnectionSection` / `DataSection` / `CacheSection` / `InfoSection` / `DiagnosticsSection` / `SettingsSection` / `format.ts`）
 - `src/components/Toggle.tsx`
 - `src/components/DeveloperDiagnostics.tsx` / `DeveloperFullDiagnostics.tsx` / `DeveloperLocaleDiagnostics.tsx`
 - `src/api.ts` ― 設定の保存と読み込み

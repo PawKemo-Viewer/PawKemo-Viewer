@@ -220,3 +220,24 @@ Pick<AnchorHTMLAttributes<HTMLAnchorElement>, "className" | "title" | "children"
 | `DeveloperLocaleDiagnostics` | `DEBUG_DIAG` かつ診断セクション表示中 | 言語ファイルの取り込み・書き出し・追加・置換・削除、追加フォルダーへのコピー、検証結果の表示 |
 
 `DeveloperLocaleDiagnostics` は `locale` / `localeList` / `reloadLocales` / `filePickerBusy` / `setFilePickerBusy` を props で受け取ります。
+
+## SettingsSection と各セクション（`src/components/settings/`）
+
+設定画面の各セクションは `SettingsSection` で囲み、`id` / `active` / `title` から `div.settings-section` と `h2.section-label` を生成します。`hidden` 属性で表示を切り替えます。
+
+| コンポーネント | ファイル | props の要点 |
+|---|---|---|
+| `SettingsSection` | `src/components/settings/SettingsSection.tsx` | `id: string`, `active: boolean`, `title: string`, `children: ReactNode` |
+| `AccountSection` | `src/components/settings/AccountSection.tsx` | `sessionKey`, `accountId`, `loginStatus` |
+| `DisplaySection` | `src/components/settings/DisplaySection.tsx` | `theme`, `layoutMode`, `onTheme`, `onLayoutMode` |
+| `LanguageSection` | `src/components/settings/LanguageSection.tsx` | `locale`, `localeList`, `folderLabel`, `filePickerBusy`, `result`, `onLocale`, `onSyncFolder` |
+| `PostSection` | `src/components/settings/PostSection.tsx` | `postViewMode`, `postFileListMode`, `excludeAiPosts`, `excludeFanboxCover` と各 `on*` |
+| `ConnectionSection` | `src/components/settings/ConnectionSection.tsx` | `noImageMode`, `proxyImages`, `userAgentMode`, `timeoutSecs` と各 `on*` |
+| `DataSection` | `src/components/settings/DataSection.tsx` | `appDirectory`, `mobileFolderLabel`, `hasUserFiles`, `filePickerBusy`, `backupResult`, `backupPaste`, `showBackupPaste` と各ハンドラ |
+| `CacheSection` | `src/components/settings/CacheSection.tsx` | `thumbnailCacheLimit`, `locale`, `cache`, `iconCache` と各ハンドラ |
+| `InfoSection` | `src/components/settings/InfoSection.tsx` | `version`, `appVersion`, `developerToolsEnabled`, `onShowVersion`, `onDeveloperToolsChange`, `onResetAge` |
+| `DiagnosticsSection` | `src/components/settings/DiagnosticsSection.tsx` | `logText`, `logResult`, `logCount`, `locale`, `localeList`, `filePickerBusy`, `setFilePickerBusy`, `reloadLocales` と各ログハンドラ |
+| `fmtBytes` / `fmtTs` | `src/components/settings/format.ts` | キャッシュ情報のバイト数・日時表示 |
+
+- 各セクションは props だけを受け取る表示コンポーネントで、設定の読み書きや副作用は `SettingsPage` 側のハンドラに集約します。
+- `DiagnosticsSection` は `DeveloperSessionTools` を常時 `lazy` 読み込みし、`DeveloperFullDiagnostics` / `DeveloperLocaleDiagnostics` は `DEBUG_DIAG` のときだけ参照します。

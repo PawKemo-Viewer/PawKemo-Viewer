@@ -1,9 +1,9 @@
 import { getApplication } from "../application/composition"
 import { confirmAction } from "../confirm"
-import { lazy, Suspense, useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { getSettings, updateSettings, api, apiStatus, SETTINGS_CHANGED_EVENT } from "../api"
-import { getThumbnailCacheLimit, THUMBNAIL_CACHE_LIMITS, trimThumbnailCache } from "../post-thumbnail-cache"
-import { clearCreatorCache, creatorCacheInfo, CreatorCacheInfo } from "../db"
+import { getThumbnailCacheLimit, trimThumbnailCache } from "../post-thumbnail-cache"
+import { clearCreatorCache, creatorCacheInfo, type CreatorCacheInfo } from "../db"
 import {
   getLogEntries,
   clearLog,
@@ -12,13 +12,8 @@ import {
 } from "../log"
 import { DEBUG_DIAG } from "../build-flags"
 import { navigate, goBack } from "../router"
-import { activateAccount } from "../account-action"
-import type { ResolvedLayout } from "../platform/environment"
+import type { LayoutMode, ResolvedLayout } from "../platform/environment"
 import { getSettingsGroups, SettingsNavigation } from "../components/SettingsNavigation"
-import { Toggle } from "../components/Toggle"
-import { BrowserLink } from "../components/BrowserLink"
-import { contactUrl, privacyUrl, rightsContactUrl, termsUrl } from "../legal"
-import { getPlatformName, type LayoutMode } from "../platform/environment"
 import { applyBackup, buildBackup, MAX_BACKUP_BYTES } from "../backup"
 import { stripSessionFromBackup } from "../domain/backup-secrets"
 import { clearIconCache, creatorIconInfo } from "../icons"
@@ -27,32 +22,20 @@ import {
   loadLocale,
   availableLocales,
   secondaryLocaleFolder,
-  invalidLocaleFiles,
   type Locale,
   type LocaleInfo,
 } from "../i18n"
-import { displayAppVersion } from "../version"
 import { getPlatformRuntime } from "../platform/runtime"
 import { applyHttpUserAgent, type UserAgentMode } from "../http-user-agent"
-const DeveloperLocaleDiagnostics = DEBUG_DIAG ? lazy(() => import("../components/DeveloperLocaleDiagnostics").then((module) => ({ default: module.DeveloperLocaleDiagnostics }))) : null
-const DeveloperFullDiagnostics = DEBUG_DIAG ? lazy(() => import("../components/DeveloperFullDiagnostics").then((module) => ({ default: module.DeveloperFullDiagnostics }))) : null
-
-const DeveloperSessionTools = lazy(() => import("../components/DeveloperDiagnostics").then((module) => ({ default: module.DeveloperDiagnostics })))
-function fmtBytes(n: number): string {
-  if (n >= 1024 * 1024) return `${(n / 1024 / 1024).toFixed(2)} MB`
-  if (n >= 1024) return `${(n / 1024).toFixed(1)} KB`
-  return `${n} B`
-}
-
-function fmtTs(ms: number | undefined): string {
-  if (!ms) return "-"
-  const d = new Date(ms)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
-    d.getDate(),
-  ).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(
-    d.getMinutes(),
-  ).padStart(2, "0")}`
-}
+import { AccountSection, type LoginStatus } from "../components/settings/AccountSection"
+import { DisplaySection } from "../components/settings/DisplaySection"
+import { LanguageSection } from "../components/settings/LanguageSection"
+import { PostSection } from "../components/settings/PostSection"
+import { ConnectionSection } from "../components/settings/ConnectionSection"
+import { DataSection } from "../components/settings/DataSection"
+import { CacheSection } from "../components/settings/CacheSection"
+import { InfoSection } from "../components/settings/InfoSection"
+import { DiagnosticsSection } from "../components/settings/DiagnosticsSection"
 
 export function SettingsPage({ layout, section }: { layout: ResolvedLayout; section: string | null }) {
   const s = getSettings()
@@ -66,7 +49,7 @@ export function SettingsPage({ layout, section }: { layout: ResolvedLayout; sect
     : secondaryFolder.replace(/^.*\/(Android\/data\/)/, "$1")
 
   const [theme, setTheme] = useState<"dark" | "light">(s.theme)
-  const [layoutMode, setLayoutModeState] = useState<LayoutMode>(s.layoutMode || "auto")
+  const [layoutMode, setLayoutModeState] = useState(s.layoutMode || "auto")
   const [noImageMode, setNoImageModeState] = useState<boolean>(s.noImageMode || false)
   const [proxyImages, setProxyImagesState] = useState<boolean>(s.proxyImages || false)
   const [postFileListMode, setPostFileListModeState] = useState<boolean>(s.postFileListMode || false)
@@ -75,7 +58,7 @@ export function SettingsPage({ layout, section }: { layout: ResolvedLayout; sect
   const [locale, setLocaleState] = useState<Locale>(s.locale || "ja")
   const [iconCache, setIconCache] = useState<{ count: number; bytes: number } | null>(null)
   const [postViewMode, setPostViewModeState] = useState<"grid" | "list">(s.postViewMode || "grid")
-  const [loginStatus, setLoginStatus] = useState<"checking" | "loggedIn" | "loggedOut" | "unknown">(s.sessionKey ? "checking" : "loggedOut")
+  const [loginStatus, setLoginStatus] = useState<LoginStatus>(s.sessionKey ? "checking" : "loggedOut")
   const [developerToolsEnabled, setDeveloperToolsEnabled] = useState(s.developerToolsEnabled || false)
   const [version, setVersion] = useState<string>("")
   const [appVersion, setAppVersion] = useState<string>("")
@@ -223,6 +206,21 @@ export function SettingsPage({ layout, section }: { layout: ResolvedLayout; sect
     void applyHttpUserAgent()
   }
 
+  const applyThumbnailCacheLimit = (limit: number) => {
+    updateSettings({ thumbnailCacheLimit: limit })
+    setThumbnailCacheLimit(limit)
+    void trimThumbnailCache()
+  }
+
+  const applyDeveloperTools = (next: boolean) => {
+    setDeveloperToolsEnabled(next)
+    updateSettings({ developerToolsEnabled: next })
+    if (!next) {
+      setLogText(null)
+      setLogResult(null)
+    }
+  }
+
   const describeExportPath = (path: string, inAppFolder: boolean) => {
     if (!inAppFolder) return path
     return platform.os === "ios" ? `${mobileFolderLabel} / ${path}` : path.replace(/^.*\/(Android\/data\/)/, "$1")
@@ -313,6 +311,12 @@ export function SettingsPage({ layout, section }: { layout: ResolvedLayout; sect
     }
   }
 
+  const doImportPaste = () => {
+    void doImport(backupPaste)
+    setShowBackupPaste(false)
+    setBackupPaste("")
+  }
+
   const doClearCache = async () => {
     await clearCreatorCache()
     setCache({ count: 0, bytes: 0, fetchedAt: undefined })
@@ -320,6 +324,12 @@ export function SettingsPage({ layout, section }: { layout: ResolvedLayout; sect
   }
 
   const showLog = () => setLogText(formatLog() || t("settings.noLog"))
+
+  const clearLogView = () => {
+    clearLog()
+    setLogText(null)
+    setLogResult(t("settings.logCleared"))
+  }
 
   const exportLog = async (chooseLocation = false) => {
     if (filePickerBusy) return
@@ -388,561 +398,104 @@ export function SettingsPage({ layout, section }: { layout: ResolvedLayout; sect
           }} />
         )}
         <div className="settings-panels" hidden={!activeSection}>
-      {/* ------------------------------------------------ アカウント */}
-      <div id="settings-account" className="settings-section" tabIndex={-1} hidden={activeSection !== "account"}>
-        <h2 className="section-label">{t("settings.accountTitle")}</h2>
-
-        <div className="settings-account-summary">
-          <div className="setting-text">
-            <strong>{s.sessionKey ? s.accountId || t("nav.accountIdUnknown") : t("settings.loginStatus.loggedOut")}</strong>
-            {!s.sessionKey && <small>{t("settings.loginHint")}</small>}
-          </div>
-          <button className={s.sessionKey ? "btn" : "btn btn-primary"} onClick={() => activateAccount("/settings?section=account")}>
-            {t(s.sessionKey ? "settings.signOut" : "settings.loginButton")}
-          </button>
-        </div>
-
-        <div className="setting-item">
-          <div className="setting-text">
-            <span>{t("settings.loginStatus")}</span>
-            <small>{t("settings.loginStatusDesc")}</small>
-          </div>
-          <span className={loginStatus === "loggedIn" ? "ok" : "small"} role="status" aria-live="polite">
-            {loginStatus === "checking" ? t("settings.loginStatus.checking") : loginStatus === "loggedIn" ? t("settings.loginStatus.loggedIn") : loginStatus === "loggedOut" ? t("settings.loginStatus.loggedOut") : t("settings.loginStatus.unknown")}
-          </span>
-        </div>
-
-      </div>
-
-      {/* ------------------------------------------------ 表示 */}
-      <div id="settings-display" className="settings-section" tabIndex={-1} hidden={activeSection !== "display"}>
-        <h2 className="section-label">{t("settings.displayTitle")}</h2>
-
-        <div className="setting-item">
-          <div className="setting-text">
-            <span>{t("settings.theme")}</span>
-            <small>{t("settings.themeDesc")}</small>
-          </div>
-          <div className="segmented">
-            <button
-              className={`seg ${theme === "dark" ? "seg-active" : ""}`}
-              aria-pressed={theme === "dark"}
-              onClick={() => applyTheme("dark")}
-            >
-              {t("settings.themeDark")}
-            </button>
-            <button
-              className={`seg ${theme === "light" ? "seg-active" : ""}`}
-              aria-pressed={theme === "light"}
-              onClick={() => applyTheme("light")}
-            >
-              {t("settings.themeLight")}
-            </button>
-          </div>
-        </div>
-
-        <div className="setting-item">
-          <div className="setting-text">
-            <span>{t("settings.layout")}</span>
-            <small>{t("settings.layoutDesc")}</small>
-          </div>
-          <div className="segmented">
-            <button
-              className={`seg ${layoutMode === "auto" ? "seg-active" : ""}`}
-              aria-pressed={layoutMode === "auto"}
-              onClick={() => applyLayoutMode("auto")}
-            >
-              {t("settings.layoutAuto")}
-            </button>
-            <button
-              className={`seg ${layoutMode === "desktop" ? "seg-active" : ""}`}
-              aria-pressed={layoutMode === "desktop"}
-              onClick={() => applyLayoutMode("desktop")}
-            >
-              {t("settings.layoutDesktop")}
-            </button>
-            <button
-              className={`seg ${layoutMode === "mobile" ? "seg-active" : ""}`}
-              aria-pressed={layoutMode === "mobile"}
-              onClick={() => applyLayoutMode("mobile")}
-            >
-              {t("settings.layoutMobile")}
-            </button>
-          </div>
-        </div>
-
-      </div>
-
-      <div id="settings-language" className="settings-section" tabIndex={-1} hidden={activeSection !== "language"}>
-        <h2 className="section-label">{t("settings.languageTitle")}</h2>
-
-        <div className="setting-item">
-          <div className="setting-text">
-            <span>{t("settings.language")}</span>
-            <small>{t("settings.languageDesc")}</small>
-          </div>
-          <select
-            aria-label={t("settings.language")}
-            className="locale-select"
-            value={locale}
-            onChange={(e) => void applyLocale(e.target.value)}
-          >
-            {localeList.map((l) => (
-              <option key={l.code} value={l.code}>
-                {l.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="setting-item">
-          <div className="setting-text">
-            <span>{t("settings.localeFolder")}</span>
-            <small>{folderLabel || t("settings.localeFolderUnavailable")}</small>
-            {folderLabel && <small>{t("settings.localeFolderSyncDesc")}</small>}
-            {invalidLocaleFiles().length > 0 && (
-              <small>{t("settings.localeInvalid", { files: invalidLocaleFiles().join(", ") })}</small>
-            )}
-          </div>
-          {folderLabel && (
-            <button className="btn" disabled={filePickerBusy} onClick={() => void syncLocaleFolder()}>
-              {t("settings.localeFolderSync")}
-            </button>
-          )}
-        </div>
-        {localeFolderResult && <span className="small" role="status">{localeFolderResult}</span>}
-      </div>
-
-      {/* ------------------------------------------------ 投稿表示 (省データ) */}
-      <div id="settings-post" className="settings-section" tabIndex={-1} hidden={activeSection !== "post"}>
-        <h2 className="section-label">{t("settings.postTitle")}</h2>
-
-        <div className="setting-item">
-          <div className="setting-text">
-            <span>{t("settings.postView")}</span>
-            <small>{t("settings.postViewDesc")}</small>
-          </div>
-          <div className="segmented">
-            <button
-              className={`seg ${postViewMode === "grid" ? "seg-active" : ""}`}
-              aria-pressed={postViewMode === "grid"}
-              onClick={() => applyPostViewMode("grid")}
-            >
-              {t("settings.gridBtn")}
-            </button>
-            <button
-              className={`seg ${postViewMode === "list" ? "seg-active" : ""}`}
-              aria-pressed={postViewMode === "list"}
-              onClick={() => applyPostViewMode("list")}
-            >
-              {t("settings.listBtn")}
-            </button>
-          </div>
-        </div>
-
-        <div className="setting-item">
-          <div className="setting-text">
-            <span>{t("settings.fileList")}</span>
-            <small>{t("settings.fileListDesc")}</small>
-          </div>
-          <Toggle
-            checked={postFileListMode}
-            onChange={togglePostFileListMode}
-            label={t("settings.fileList")}
-            onLabel={t("settings.fileListOn")}
-            offLabel={t("settings.fileListOff")}
+          <AccountSection
+            active={activeSection === "account"}
+            sessionKey={s.sessionKey}
+            accountId={s.accountId}
+            loginStatus={loginStatus}
           />
-        </div>
-
-        <div className="setting-item">
-          <div className="setting-text">
-            <span>{t("settings.excludeAiTitle")}</span>
-            <small>{t("settings.excludeAiDesc")}</small>
-          </div>
-          <Toggle
-            checked={excludeAiPosts}
-            onChange={toggleExcludeAiPosts}
-            label={t("settings.excludeAiTitle")}
-            onLabel={t("settings.excludeAiOn")}
-            offLabel={t("settings.excludeAiOff")}
+          <DisplaySection
+            active={activeSection === "display"}
+            theme={theme}
+            layoutMode={layoutMode}
+            onTheme={applyTheme}
+            onLayoutMode={applyLayoutMode}
           />
-        </div>
-
-        <div className="setting-item">
-          <div className="setting-text">
-            <span>{t("settings.coverTitle")}</span>
-            <small>{t("settings.coverDesc")}</small>
-          </div>
-          <Toggle
-            checked={excludeFanboxCover}
-            onChange={toggleExcludeFanboxCover}
-            label={t("settings.coverTitle")}
-            onLabel={t("settings.coverOn")}
-            offLabel={t("settings.coverOff")}
+          <LanguageSection
+            active={activeSection === "language"}
+            locale={locale}
+            localeList={localeList}
+            folderLabel={folderLabel}
+            filePickerBusy={filePickerBusy}
+            result={localeFolderResult}
+            onLocale={(value) => void applyLocale(value)}
+            onSyncFolder={() => void syncLocaleFolder()}
           />
-        </div>
-      </div>
-
-      {/* ------------------------------------------------ 接続 */}
-      <div id="settings-connection" className="settings-section" tabIndex={-1} hidden={activeSection !== "connection"}>
-        <h2 className="section-label">{t("settings.navConnection")}</h2>
-
-        <div className="setting-item">
-          <div className="setting-text">
-            <span>{t("settings.noImage")}</span>
-            <small>{t("settings.noImageDesc")}</small>
-          </div>
-          <Toggle
-            checked={noImageMode}
-            onChange={toggleNoImageMode}
-            label={t("settings.noImage")}
-            onLabel={t("settings.noImageOn")}
-            offLabel={t("settings.noImageOff")}
+          <PostSection
+            active={activeSection === "post"}
+            postViewMode={postViewMode}
+            postFileListMode={postFileListMode}
+            excludeAiPosts={excludeAiPosts}
+            excludeFanboxCover={excludeFanboxCover}
+            onPostViewMode={applyPostViewMode}
+            onPostFileListMode={togglePostFileListMode}
+            onExcludeAiPosts={toggleExcludeAiPosts}
+            onExcludeFanboxCover={toggleExcludeFanboxCover}
           />
-        </div>
-
-        <div className="setting-item">
-          <div className="setting-text">
-            <span>{t("settings.proxy")}</span>
-            <small>{t("settings.proxyDesc")}</small>
-          </div>
-          <Toggle
-            checked={proxyImages}
-            onChange={toggleProxyImages}
-            label={t("settings.proxy")}
-            onLabel={t("settings.proxyOn")}
-            offLabel={t("settings.proxyOff")}
+          <ConnectionSection
+            active={activeSection === "connection"}
+            noImageMode={noImageMode}
+            proxyImages={proxyImages}
+            userAgentMode={userAgentMode}
+            timeoutSecs={timeoutSecs}
+            onNoImageMode={toggleNoImageMode}
+            onProxyImages={toggleProxyImages}
+            onUserAgentMode={applyUserAgentMode}
+            onTimeoutSecs={applyTimeoutSecs}
           />
-        </div>
-
-
-        <div className="setting-item">
-          <div className="setting-text">
-            <span>{t("settings.userAgent")}</span>
-            <small>{t("settings.userAgentDesc")}</small>
-          </div>
-          <div className="segmented">
-            {(["device", "app", "desktop"] as const).map((mode) => (
-              <button
-                key={mode}
-                className={`seg ${userAgentMode === mode ? "seg-active" : ""}`}
-                onClick={() => applyUserAgentMode(mode)}
-              >
-                {t(`settings.userAgent_${mode}`)}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="setting-item">
-          <div className="setting-text">
-            <span>{t("settings.timeout")}</span>
-            <small>{t("settings.timeoutDesc")}</small>
-          </div>
-          <div className="segmented">
-            {[10, 30, 60, 120].map((v) => (
-              <button
-                key={v}
-                className={`seg ${timeoutSecs === v ? "seg-active" : ""}`}
-                onClick={() => applyTimeoutSecs(v)}
-              >
-                {t("settings.seconds", { n: v })}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* ------------------------------------------------ データ (バックアップ) */}
-      <div id="settings-data" className="settings-section" tabIndex={-1} hidden={activeSection !== "data"}>
-        <h2 className="section-label">{t("settings.backupSection")}</h2>
-
-        <div className="setting-item">
-          <div className="setting-text">
-            <span>{t("settings.exportTitle")}</span>
-            <small>{appDirectory ? t("settings.backupDefaultDesc", { path: mobileFolderLabel }) : t("settings.exportDesc")}</small>
-          </div>
-          <div className="settings-actions">
-            {appDirectory && (
-              <button className="btn" disabled={filePickerBusy} onClick={() => void doExportBackup()}>
-                {t("settings.backupDefaultSave")}
-              </button>
-            )}
-            <button className="btn" disabled={filePickerBusy} onClick={() => void doExportBackup(true)}>
-              {t(appDirectory ? "settings.chooseOtherDestination" : "settings.backupSave")}
-            </button>
-          </div>
-        </div>
-
-        <div className="setting-item">
-          <div className="setting-text">
-            <span>{t("settings.importTitle")}</span>
-            <small>{t("settings.importDesc")}</small>
-          </div>
-          <div className="settings-actions">
-            {appDirectory && (
-              <button className="btn" disabled={filePickerBusy} onClick={() => void doImportBackupFile(undefined, true)}>
-                {t("settings.backupOpenDefault")}
-              </button>
-            )}
-            {services.userFiles ? (
-              <button className="btn" disabled={filePickerBusy} onClick={() => void doImportBackupFile()}>
-                {t(appDirectory ? "settings.backupOpenOther" : "settings.backupOpen")}
-              </button>
-            ) : (
-              <label className="field">
-                <span>{t("settings.backupOpen")}</span>
-                <input
-                  type="file"
-                  accept=".json,application/json"
-                  disabled={filePickerBusy}
-                  onChange={(event) => {
-                    const file = event.currentTarget.files?.[0]
-                    event.currentTarget.value = ""
-                    if (file) void doImportBackupFile(file)
-                  }}
-                />
-              </label>
-            )}
-            <button className="btn" onClick={doImportFromClipboard}>
-              {t("settings.importClipboard")}
-            </button>
-            <button className="btn" onClick={() => setShowBackupPaste((v) => !v)}>
-              {t("settings.importPaste")}
-            </button>
-          </div>
-        </div>
-
-        {showBackupPaste && (
-          <label className="field">
-            <span>{t("settings.backupJson")}</span>
-            <textarea
-              rows={5}
-              value={backupPaste}
-              onChange={(e) => setBackupPaste(e.target.value)}
-              placeholder={t("settings.pastePlaceholder")}
-              className="mono"
+          <DataSection
+            active={activeSection === "data"}
+            appDirectory={appDirectory}
+            mobileFolderLabel={mobileFolderLabel}
+            hasUserFiles={Boolean(services.userFiles)}
+            filePickerBusy={filePickerBusy}
+            backupResult={backupResult}
+            backupPaste={backupPaste}
+            showBackupPaste={showBackupPaste}
+            onExportBackup={(chooseLocation) => void doExportBackup(chooseLocation)}
+            onImportBackupFile={(file, fromAppFolder) => void doImportBackupFile(file, fromAppFolder)}
+            onImportFromClipboard={() => void doImportFromClipboard()}
+            onTogglePaste={() => setShowBackupPaste((v) => !v)}
+            onChangePaste={setBackupPaste}
+            onImportPaste={doImportPaste}
+          />
+          <CacheSection
+            active={activeSection === "cache"}
+            thumbnailCacheLimit={thumbnailCacheLimit}
+            locale={locale}
+            cache={cache}
+            iconCache={iconCache}
+            onThumbnailCacheLimit={applyThumbnailCacheLimit}
+            onClearCache={() => void doClearCache()}
+            onClearIconCache={() => void doClearIconCache()}
+          />
+          <InfoSection
+            active={activeSection === "info"}
+            version={version}
+            appVersion={appVersion}
+            developerToolsEnabled={developerToolsEnabled}
+            onShowVersion={() => void showVersion()}
+            onDeveloperToolsChange={applyDeveloperTools}
+            onResetAge={() => updateSettings({ ageVerified: false })}
+          />
+          {showDiagnostics && (
+            <DiagnosticsSection
+              active={activeSection === "diagnostics"}
+              logText={logText}
+              logResult={logResult}
+              logCount={logCount}
+              appDirectory={appDirectory}
+              mobileFolderLabel={mobileFolderLabel}
+              filePickerBusy={filePickerBusy}
+              locale={locale}
+              localeList={localeList}
+              onShowLog={showLog}
+              onExportLog={(chooseLocation) => void exportLog(chooseLocation)}
+              onClearLog={clearLogView}
+              reloadLocales={reloadLocales}
+              setFilePickerBusy={setFilePickerBusy}
             />
-            <button
-              className="btn"
-              disabled={!backupPaste.trim()}
-              onClick={() => {
-                doImport(backupPaste)
-                setShowBackupPaste(false)
-                setBackupPaste("")
-              }}
-            >
-              {t("settings.importThis")}
-            </button>
-          </label>
-        )}
-
-        {backupResult && <span className="small">{backupResult}</span>}
-      </div>
-
-      {/* ------------------------------------------------ キャッシュ */}
-      <div id="settings-cache" className="settings-section" tabIndex={-1} hidden={activeSection !== "cache"}>
-        <h2 className="section-label">{t("settings.storageTitle")}</h2>
-
-        <label className="setting-item">
-          <span className="setting-text">
-            <span>{t("settings.thumbnailCacheLimit")}</span>
-            <small>{t("settings.thumbnailCacheLimitDesc")}</small>
-          </span>
-          <select className="locale-select" value={thumbnailCacheLimit} onChange={(event) => {
-            const limit = Number(event.target.value)
-            updateSettings({ thumbnailCacheLimit: limit })
-            setThumbnailCacheLimit(limit)
-            void trimThumbnailCache()
-          }}>
-            {THUMBNAIL_CACHE_LIMITS.map((limit) =>
-              <option key={limit} value={limit}>{limit.toLocaleString(locale)}</option>)}
-          </select>
-        </label>
-
-        <div className="setting-item">
-          <div className="setting-text">
-            <span>{t("settings.creatorIndex")}</span>
-            <small>
-              {cache
-                ? `${cache.count.toLocaleString()} 件 · ${fmtBytes(cache.bytes)} · ${t("settings.lastFetched")} ${fmtTs(cache.fetchedAt)}`
-                : t("common.loading")}
-            </small>
-          </div>
-          <button className="btn" onClick={doClearCache}>
-            {t("settings.clear")}
-          </button>
-        </div>
-        <div className="setting-subsection">
-        <div className="section-label">{t("settings.iconTitle")}</div>
-
-        <div className="setting-item">
-          <div className="setting-text">
-            <span>{t("settings.creatorIcon")}</span>
-            <small>
-              {iconCache
-                ? t("settings.iconInfo", { count: iconCache.count.toLocaleString(), size: fmtBytes(iconCache.bytes) })
-                : t("common.loading")}
-            </small>
-          </div>
-          <button className="btn" onClick={doClearIconCache}>
-            {t("settings.clear")}
-          </button>
-        </div>
-      </div>
-      </div>
-
-      {/* ------------------------------------------------ 情報 */}
-      <div id="settings-info" className="settings-section" tabIndex={-1} hidden={activeSection !== "info"}>
-        <h2 className="section-label">{t("settings.info")}</h2>
-
-        <div className="setting-item">
-          <div className="setting-text">
-            <span>{t("settings.serverVersion")}</span>
-          </div>
-          <div className="settings-actions">
-            <button className="btn" onClick={showVersion}>
-              {t("settings.check")}
-            </button>
-            {version && <code className="small">{version}</code>}
-          </div>
-        </div>
-
-        <div className="setting-item">
-          <div className="setting-text">
-            <span>{t("settings.platform")}</span>
-          </div>
-          <code className="small">{getPlatformName()}</code>
-        </div>
-
-        <div className="setting-item">
-          <div className="setting-text">
-            <span>{t("settings.appVersion")}</span>
-          </div>
-          <code className="small">{appVersion ? displayAppVersion(appVersion) : "…"}</code>
-        </div>
-
-        {!DEBUG_DIAG && (
-          <div className="setting-item">
-            <div className="setting-text">
-              <span>{t("settings.developerTools")}</span>
-              <small>{t("settings.developerToolsDesc")}</small>
-            </div>
-            <Toggle
-              checked={developerToolsEnabled}
-              onChange={(next) => {
-                setDeveloperToolsEnabled(next)
-                updateSettings({ developerToolsEnabled: next })
-                if (!next) {
-                  setLogText(null)
-                  setLogResult(null)
-                }
-              }}
-              label={t("settings.developerTools")}
-              onLabel={t("settings.developerToolsOn")}
-              offLabel={t("settings.developerToolsOff")}
-            />
-          </div>
-        )}
-
-        <p className="small">
-          {t("settings.aboutNote")}
-        </p>
-
-        <div className="setting-item">
-          <div className="setting-text">
-            <span>{t("legal.section")}</span>
-            <small>{t("legal.unofficial")}</small>
-          </div>
-          <div className="settings-actions">
-            <BrowserLink className="btn" href={termsUrl()}>
-              {t("legal.terms")}
-            </BrowserLink>
-            <BrowserLink className="btn" href={privacyUrl()}>
-              {t("legal.privacy")}
-            </BrowserLink>
-            <BrowserLink className="btn" href={contactUrl()}>
-              {t("legal.contact")}
-            </BrowserLink>
-            <BrowserLink className="btn" href={rightsContactUrl()}>
-              {t("legal.report")}
-            </BrowserLink>
-          </div>
-        </div>
-
-        <div className="setting-item">
-          <div className="setting-text">
-            <span>{t("legal.age")}</span>
-            <small>{t("legal.ageVerified")}</small>
-          </div>
-          <button
-            className="btn"
-            type="button"
-            onClick={() => updateSettings({ ageVerified: false })}
-          >
-            {t("legal.resetAge")}
-          </button>
-        </div>
-      </div>
-      {showDiagnostics && (
-        <div id="settings-diagnostics" className="settings-section" tabIndex={-1} hidden={activeSection !== "diagnostics"}>
-          <h2 className="section-label">{t("settings.diagnostics")}</h2>
-
-          <div className="setting-item">
-            <div className="setting-text">
-              <span>{t("settings.logTitle")}</span>
-              <small>{t("settings.logDesc", { count: logCount })}</small>
-              <small>{appDirectory ? t("settings.logDefaultDesc", { path: mobileFolderLabel }) : t("settings.logSaveDesc")}</small>
-            </div>
-            <div className="settings-actions">
-              <button className="btn" onClick={showLog}>
-                {t("settings.show")}
-              </button>
-              {appDirectory && (
-                <button className="btn" disabled={filePickerBusy} onClick={() => void exportLog()}>
-                  {t("settings.logDefaultSave")}
-                </button>
-              )}
-              <button className="btn" disabled={filePickerBusy} onClick={() => void exportLog(true)}>
-                {t(appDirectory ? "settings.chooseOtherDestination" : "settings.logSave")}
-              </button>
-              <button
-                className="btn"
-                onClick={() => {
-                  clearLog()
-                  setLogText(null)
-                  setLogResult(t("settings.logCleared"))
-                }}
-              >
-                {t("settings.clear")}
-              </button>
-            </div>
-          </div>
-
-          {logResult && <span className="small">{logResult}</span>}
-
-          {logText !== null && (
-            <pre className="log-view mono">
-              {logText}
-            </pre>
           )}
-
-          <Suspense fallback={<span className="small">{t("common.loading")}</span>}>
-            <DeveloperSessionTools />
-          </Suspense>
-
-          {DEBUG_DIAG && DeveloperFullDiagnostics && (
-            <Suspense fallback={<span className="small">{t("common.loading")}</span>}>
-              <DeveloperFullDiagnostics />
-            </Suspense>
-          )}
-          {DEBUG_DIAG && DeveloperLocaleDiagnostics && activeSection === "diagnostics" && (
-            <Suspense fallback={null}>
-              <DeveloperLocaleDiagnostics {...{ locale, localeList, reloadLocales, filePickerBusy, setFilePickerBusy }} />
-            </Suspense>
-          )}
-        </div>
-      )}
         </div>
       </div>
     </div>
