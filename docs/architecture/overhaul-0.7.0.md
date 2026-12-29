@@ -6,6 +6,10 @@
 
 Cloudflare 系の中継、pawchive API 以外のサーバー経由、OpenSSL 依存は導入しない。pawchive API は `pawchive.pw/api/v1` への直接通信を維持し、Referer 偽装が必要な外部 URL は `pkv://` を使う。
 
+## デザインシステム
+
+視覚規則の正本はリポジトリ直下の `DESIGN.md` とする。AI エージェントと開発者が同じトークンと規則を読めるよう、Google の design.md 形式 (YAML front matter + Markdown) を採用した。`colors.dark` / `colors.light` / `rounded` は `src/styles.css` の CSS 変数と一致させ、`npm run check:design` (`scripts/check-design.mjs`) が差分を検出する。フォントは DM Sans を同梱し、外部フォントや CDN は使わない。
+
 ## 刷新する領域
 
 | 領域 | 0.7.0 の狙い | 確認方法 |
@@ -34,6 +38,9 @@ Cloudflare 系の中継、pawchive API 以外のサーバー経由、OpenSSL 依
 - 0.7.0 作業ブランチを `main`（0.6.3）から作成し、バージョン表記を 0.7.0 に更新した。
 - M1 としてフロントエンドと Tauri の依存関係を現行化する。変更は機能追加と混ぜず、ビルド・テストが通る単位でコミットする。
 - M0 の基準は 0.6.3 の `docs/STATUS.md`、`docs/architecture/`、`tests/`、`docs/verification.md` とする。
+- M2 として確認ダイアログを共通化し、設定検証をドメインへ集約した。
+- M2 のデザインシステム刷新として `DESIGN.md` を追加し、ダーク / ライトのトークンを陶土色のアクセントと温かいニュートラルへ統一した。カード、ボタン、入力、タブ、ナビゲーション、ダイアログの見た目を更新し、DM Sans を同梱した。`npm run check:design` をビルドに組み込んだ。
+- M3 として投稿コメント取得の失敗を空表示と区別し、製品版ログから応答本文と資格情報を除去した。
 
 ## 維持する契約
 

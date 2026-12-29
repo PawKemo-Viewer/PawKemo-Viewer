@@ -15,7 +15,8 @@
     "test:domain": "node --test tests/domain.test.mjs",
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "check:locales": "node scripts/check-locales.mjs",
-    "build": "npm run check:boundaries && npm run check:locales && tsc -b && vite build",
+    "check:design": "node scripts/check-design.mjs",
+    "build": "npm run check:boundaries && npm run check:locales && npm run check:design && tsc -b && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
     "icons:generate": "node scripts/generate-icons.mjs",
@@ -24,7 +25,7 @@
     "tauri:dev": "npm run icons:generate && tauri dev --features debug-diag",
     "tauri:build": "npm run icons:generate && tauri build",
     "tauri:android:dev": "npm run icons:generate && tauri android dev --features debug-diag",
-    "build:debug": "npm run check:boundaries && npm run check:locales && tsc -b && vite build --mode development",
+    "build:debug": "npm run check:boundaries && npm run check:locales && npm run check:design && tsc -b && vite build --mode development",
     "sync:version": "node scripts/sync-version.mjs",
     "postversion": "node scripts/sync-version.mjs"
   },

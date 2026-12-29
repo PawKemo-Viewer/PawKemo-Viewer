@@ -12,7 +12,7 @@
 | 最新の公開版 | **`pawkemoviewer-v0.6.2`**（Latest、2026-11-27、9 アセット）。0.6.3 のリリースビルドを 2026-12-29 に実行中 |
 | 0.6.2 | `029cc86b`（0.6.2）のビルド。APK はリリース鍵で署名済み |
 | 0.6.3 | `9b941131`（main）。画面刷新、保存コントローラー、外部ビューのイベント受け渡し。2026-12-29 に公開手続き中 |
-| 0.7.0 | 開発中。React + Tauri を維持した全面刷新。基盤依存の現行化から開始 |
+| 0.7.0 | 開発中。React + Tauri を維持した全面刷新。基盤依存の現行化とデザインシステム刷新 (`DESIGN.md`) を実施 |
 | 開発版 | **0.7.0**。`package.json` と `src-tauri/Cargo.toml` に設定 |
 | 開発ビルド | `debug-latest` プレリリース。プラットフォームごとに最新の更新時刻が異なる |
 | 開発ブランチ | `0.7.0`。番号ブランチへの push で Windows / Linux / Android の開発ビルドを実行 |
@@ -48,16 +48,17 @@
 | iOS / iPadOS | iPadOS 16.5 + TrollStore で外部ページ、診断ログ、投稿リンクの表示と復帰 | 一括画像保存、iPhone、署名配布 |
 | Web / ブラウザー | モック IPC による画面とレイアウト確認 | 製品配布対象ではない。ネイティブ機能の代替にはならない |
 
-## 4. 自動検証（2026-11-26）
+## 4. 自動検証（2026-12-29）
 
 | 確認 | 結果 |
 |---|---|
-| `npm run test:domain` | 10 件成功 |
+| `npm run test:domain` | 12 件成功 |
 | `npm run test:application` | 17 件成功 |
-| `npm run test:platform` | 18 件成功 |
+| `npm run test:platform` | 20 件成功 |
 | `node --test tests/post-download.test.mjs` | 7 件成功（通常の npm test スクリプトには未含む） |
 | `npm run check:boundaries` | 成功 |
 | `npm run check:locales` | 成功 |
+| `npm run check:design` | 成功 |
 | `npm run build` | 成功 |
 | `npm run build:debug` | 成功 |
 | `cargo test --lib --manifest-path src-tauri/Cargo.toml` | 16 件成功 |

@@ -10,6 +10,14 @@ Copyright (c) 2026 nsmr0604
 
 全文はリポジトリの [LICENSE](../LICENSE) にあります。内部の `locale-picker` / `external-view` プラグインと `scripts/app-icon/` もこのプロジェクトの一部です。
 
+## 同梱フォント
+
+| フォント | 版 | ライセンス | 同梱先 |
+|---|---|---|---|
+| DM Sans (latin variable) | Google Fonts 配信の woff2 | SIL Open Font License 1.1 | `src/assets/fonts/dm-sans-latin.woff2` |
+
+ライセンス全文は `src/assets/fonts/OFL.txt` に置いています。Copyright 2014 The DM Sans Project Authors。
+
 ## フロントエンド runtime
 
 製品バンドルに含まれる直接依存:

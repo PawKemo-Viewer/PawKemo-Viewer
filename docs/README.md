@@ -16,6 +16,7 @@ PawKemoViewer の利用者向け情報、開発者向け仕様、設計、検証
 | コード構成、実装規約、テスト | [開発ガイド](DEVELOPMENT.md) |
 | pawchive API、Tauri コマンド、pkv | [API 仕様](API.md) |
 | 画面一覧、画面遷移、各画面の仕様 | [画面設計](screens/README.md) |
+| デザインシステムのトークンと規則 | [DESIGN.md](../DESIGN.md) |
 | データベース（IndexedDB）、Web Storage、ファイル配置 | [データ設計](data/schema.md) |
 | フロントエンドの全モジュールと関数 | [フロントエンドリファレンス](reference/frontend.md) |
 | Rust のコマンド・関数・資源制約 | [Rust リファレンス](reference/rust.md) |
