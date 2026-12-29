@@ -154,6 +154,8 @@
 ## 関連コード
 
 - `src/pages/PostPage.tsx`
+- `src/components/PostFiles.tsx` ― `PostFileGallery` / `PostFileList`
+- `src/components/DownloadPicker.tsx` ― 一括保存候補の選択
 - `src/application/post-detail.ts` ― 本文・改訂・コメントのユースケース
 - `src/post-download.ts` / `src/post-image-urls.ts` ― 候補収集
 - `src/post-content.ts` / `src/original-post-link.ts` / `src/original-post-navigation.ts` ― 本文とリンク

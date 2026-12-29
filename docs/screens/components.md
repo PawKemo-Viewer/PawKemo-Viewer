@@ -11,6 +11,8 @@
 | `PostGrid` / `PostCard` / `PostRow` | `src/components/PostGrid.tsx` | ホーム、クリエイター、お気に入り |
 | `PostLightbox` | `src/components/PostLightbox.tsx` | 投稿詳細の画像 / 動画ビューア |
 | `PostComments` / `PostRevisions` | `src/components/PostComments.tsx` / `PostRevisions.tsx` | 投稿詳細のコメントと改訂 |
+| `PostFileGallery` / `PostFileList` | `src/components/PostFiles.tsx` | 投稿詳細のファイル表示（通常 / リスト） |
+| `DownloadPicker` | `src/components/DownloadPicker.tsx` | 投稿詳細の一括保存候補選択 |
 | `PostThumbnail` | `src/components/PostThumbnail.tsx` | 投稿カード、行 |
 | `DownloadFab` | `src/components/DownloadFab.tsx` | 全画面（右下） |
 | `Spinner` / `ErrorBox` / `Empty` | `src/components/Feedback.tsx` | 全画面 |
@@ -158,6 +160,62 @@ interface PostGridProps {
 - `?` キー、レール下部の「ショートカット」ボタン、モバイル上部のヘルプボタンで開くモーダルです。
 - 移動 / 投稿 / 画像ビューアの 3 グループで、`/`、`Ctrl/Cmd + K`、`H`、`C`、`F`、`S`、`?`、`Esc`、`Enter`、`Space`、`←`、`→` を一覧表示します。
 - `role="dialog"`、`aria-modal="true"`、背景クリック、`Esc` / `?` で閉じる、フォーカスを閉じるボタンへ移し、閉じた後に元の要素へ戻します。開いている間は `App` のグローバルショートカットを停止します。
+
+## PostFileGallery / PostFileList
+
+```ts
+interface PostFileGalleryProps {
+  files: PawFile[]
+  service: string
+  creatorId: string
+  postId: string
+  proxyReferer?: string
+  loadOriginalImages: boolean
+  excludeFanboxCover: boolean
+  onToggleOriginal: () => void
+  onToggleExcludeCover: (value: boolean) => void
+  onOpenLightbox: (index: number) => void
+}
+
+interface PostFileListProps {
+  files: PawFile[]
+  service: string
+  postId: string
+  proxyReferer?: string
+  loadOriginalImages: boolean
+  excludeFanboxCover: boolean
+  loadedFiles: Set<number>
+  onLoadAll: () => void
+  onLoadFile: (index: number) => void
+  onToggleOriginal: () => void
+  onToggleExcludeCover: (value: boolean) => void
+}
+```
+
+- `PostFileGallery` は `div.post-files`。動画は `video`、画像はサムネイル（`loadOriginalImages` で本体 URL に切替）で、クリックでライトボックスを開きます。
+- 画像の `onError` はサムネイル失敗時に本体 URL へ差し替え、それも失敗したら `display: none` にします（ログはコンポーネント内で `logWarn` / `logError`）。
+- `PostFileList` は `div.post-file-list-wrap`。各行は名前・種別・読み込み / 保存の操作を持ち、`loadedFiles` で読み込み済みインデックスを管理します。元画像切替時の一括読み込みは親（`PostPage`）側のハンドラが行います。
+
+## DownloadPicker
+
+```ts
+interface DownloadPickerData {
+  article: DownloadImage[]
+  attachments: DownloadImage[]
+  pages: string[]
+}
+
+interface DownloadPickerProps {
+  picker: DownloadPickerData
+  sources: DownloadSources
+  setSources: Dispatch<SetStateAction<DownloadSources>>
+  onStart: () => void
+  onCancel: () => void
+}
+```
+
+- `div.download-picker` に記事 / 添付 / 外部ページのチェックボックスと実行・閉じるボタンを表示します。
+- 各候補が 0 件のチェックボックスは disabled になります。開始 / 終了の処理は `PostPage` のハンドラに委譲します。
 
 ## Toggle
 

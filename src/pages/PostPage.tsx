@@ -2,7 +2,7 @@ import { getApplication } from "../application/composition"
 import { isValidPostContext } from "../domain/post-identity"
 import { normalizeFanboxSlug, originalPostReferer } from "../domain/post-referer"
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react"
-import { api, apiStatus, getSettings, updateSettings, clearApiCache, normalizeTags, fileUrl, directFileUrl, postUrl, thumbUrl, isVideoFile } from "../api"
+import { api, apiStatus, getSettings, updateSettings, clearApiCache, normalizeTags, directFileUrl, postUrl, isVideoFile } from "../api"
 import { setFavoritePost } from "../post-favorites"
 import { CreatorAvatar } from "../components/CreatorAvatar"
 import { BrowserLink } from "../components/BrowserLink"
@@ -14,7 +14,7 @@ import { formatDate } from "../format-date"
 import { sanitizePostContent } from "../post-content"
 import { navigate } from "../router"
 import { FollowButton } from "../components/FollowButton"
-import { logError, logInfo, logWarn } from "../log"
+import { logError, logInfo } from "../log"
 import { t as tr } from "../i18n"
 import { getPlatformRuntime } from "../platform/runtime"
 import { canOpenExternalPage, isAllowedExternalPageUrl, openExternalPage, takeExternalPageImages } from "../external-page"
@@ -23,6 +23,8 @@ import { saveImages } from "../downloads/controller"
 import { collectArticleImages, collectAttachmentImages, collectExternalPages, isImageFileName } from "../post-download"
 import type { DownloadImage, DownloadOutcome } from "../domain/download"
 import { PostDownloadFeedback } from "../components/PostDownloadFeedback"
+import { DownloadPicker } from "../components/DownloadPicker"
+import { PostFileGallery, PostFileList } from "../components/PostFiles"
 import { PostLightbox } from "../components/PostLightbox"
 import { PostComments } from "../components/PostComments"
 import { PostRevisions } from "../components/PostRevisions"
@@ -628,44 +630,13 @@ export function PostPage({
       </header>
 
       {downloadPicker && !isDownloading && (
-        <div className="download-picker" role="group" aria-label={tr("post.downloadPickTitle")}>
-          <p className="small">{tr("post.downloadPickTitle")}</p>
-          <label>
-            <input
-              type="checkbox"
-              checked={downloadSources.article}
-              disabled={downloadPicker.article.length === 0}
-              onChange={(e) => setDownloadSources((current) => ({ ...current, article: e.target.checked }))}
-            />
-            {tr("post.downloadSourceArticle", { n: downloadPicker.article.length })}
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              checked={downloadSources.attachments}
-              disabled={downloadPicker.attachments.length === 0}
-              onChange={(e) => setDownloadSources((current) => ({ ...current, attachments: e.target.checked }))}
-            />
-            {tr("post.downloadSourceAttachments", { n: downloadPicker.attachments.length })}
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              checked={downloadSources.external}
-              disabled={downloadPicker.pages.length === 0}
-              onChange={(e) => setDownloadSources((current) => ({ ...current, external: e.target.checked }))}
-            />
-            {tr("post.downloadSourceExternal", { n: downloadPicker.pages.length })}
-          </label>
-          <div className="creator-actions">
-            <button className="btn" onClick={() => void startImageDownload()}>
-              {tr("post.downloadStart")}
-            </button>
-            <button className="btn btn-ghost" onClick={() => setDownloadPicker(null)}>
-              {tr("common.close")}
-            </button>
-          </div>
-        </div>
+        <DownloadPicker
+          picker={downloadPicker}
+          sources={downloadSources}
+          setSources={setDownloadSources}
+          onStart={() => void startImageDownload()}
+          onCancel={() => setDownloadPicker(null)}
+        />
       )}
 
       {displayPost.content && (
@@ -685,123 +656,41 @@ export function PostPage({
       <PostDownloadFeedback progress={downloadProgress} result={downloadResult} />
 
       {sourceFiles.length > 0 && !listMode && (
-        <div className="post-files">
-          <div className="section-row">
-            <span className="small">{tr("post.filesCount", { n: allFiles.length })} · {tr(loadOriginalImages ? "post.originalImage" : "post.thumbnail")}</span>
-            {postContext.service === "fanbox" && (
-              <label className="small">
-                <input
-                  type="checkbox"
-                  checked={excludeFanboxCover}
-                  onChange={(e) => toggleFanboxCover(e.target.checked)}
-                />
-                {tr("post.excludeCover")}
-              </label>
-            )}
-            <button className="btn btn-sm" onClick={() => setLoadOriginalImages((current) => !current)}>
-              {tr(loadOriginalImages ? "post.backToThumbnail" : "post.loadOriginals")}
-            </button>
-          </div>
-          {allFiles.length === 0 && <p className="small">{tr("post.noFiles")}</p>}
-          {allFiles.map((f, i) => (
-            <figure key={i} className="post-file">
-              {isVideoFile(f) ? (
-                <video
-                  src={fileUrl(f, postContext.service, postContext.postId, proxyReferer)}
-                  controls
-                  preload="metadata"
-                  playsInline
-                  onClick={(e) => e.stopPropagation()}
-                />
-              ) : (
-                <img
-                  loading="lazy"
-                  src={loadOriginalImages ? fileUrl(f, postContext.service, postContext.postId, proxyReferer) : thumbUrl(f)}
-                  alt={f.name}
-                  onClick={() => setLightboxIndex(i)}
-                  onError={(e) => {
-                    const el = e.currentTarget
-                    const full = fileUrl(f, postContext.service, postContext.postId, proxyReferer)
-                    const src = el.getAttribute("src") || ""
-                    if (src !== full) {
-                      logWarn(`投稿画像サムネイル取得失敗 service=${postContext.service} creatorId=${postContext.creatorId} postId=${postContext.postId} file=${f.path}; full URL で再試行`)
-                      el.setAttribute("src", full)
-                    } else {
-                      logError(`投稿画像取得失敗 service=${postContext.service} creatorId=${postContext.creatorId} postId=${postContext.postId} file=${f.path}`)
-                      el.style.display = "none"
-                    }
-                  }}
-                />
-              )}
-              <figcaption>
-                <a href={fileUrl(f, postContext.service, postContext.postId, proxyReferer)} target="_blank" rel="noreferrer" download>
-                  {f.name}
-                </a>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
+        <PostFileGallery
+          files={allFiles}
+          service={postContext.service}
+          creatorId={postContext.creatorId}
+          postId={postContext.postId}
+          proxyReferer={proxyReferer}
+          loadOriginalImages={loadOriginalImages}
+          excludeFanboxCover={excludeFanboxCover}
+          onToggleOriginal={() => setLoadOriginalImages((current) => !current)}
+          onToggleExcludeCover={toggleFanboxCover}
+          onOpenLightbox={setLightboxIndex}
+        />
       )}
 
       {sourceFiles.length > 0 && listMode && (
-        <div className="post-file-list-wrap">
-          <div className="section-row">
-            <span className="small">{tr("post.listModeFiles", { n: allFiles.length })}</span>
-            <div className="creator-actions">
-              {postContext.service === "fanbox" && (
-                <label className="small">
-                  <input
-                    type="checkbox"
-                    checked={excludeFanboxCover}
-                    onChange={(e) => toggleFanboxCover(e.target.checked)}
-                  />
-                  {tr("post.excludeCover")}
-                </label>
-              )}
-              <button className="btn btn-sm" onClick={() => setLoadedFiles(new Set(allFiles.map((_, i) => i)))}>
-                {tr("post.loadAll")}
-              </button>
-              <button
-                className="btn btn-sm"
-                onClick={() => {
-                  if (loadOriginalImages) {
-                    setLoadOriginalImages(false)
-                  } else {
-                    setLoadedFiles(new Set(allFiles.map((_, i) => i)))
-                    setLoadOriginalImages(true)
-                  }
-                }}
-              >
-                {tr(loadOriginalImages ? "post.backToThumbnail" : "post.loadOriginals")}
-              </button>
-            </div>
-          </div>
-          <ul className="post-file-list">
-            {allFiles.map((f, i) => (
-              <li key={i} className="post-file-row">
-                <div className="post-file-head">
-                  <span className="post-file-name">{f.name || tr("post.unnamed")}</span>
-                  <span className="small">{tr(isVideoFile(f) ? "post.video" : "post.image")}</span>
-                  {loadedFiles.has(i) ? (
-                    <a href={fileUrl(f, postContext.service, postContext.postId, proxyReferer)} target="_blank" rel="noreferrer" download>
-                      {tr("post.save")}
-                    </a>
-                  ) : (
-                    <button className="btn btn-sm" onClick={() => setLoadedFiles((prev) => new Set(prev).add(i))}>
-                      {tr("post.load")}
-                    </button>
-                  )}
-                </div>
-                {loadedFiles.has(i) &&
-                  (isVideoFile(f) ? (
-                    <video src={fileUrl(f, postContext.service, postContext.postId, proxyReferer)} controls preload="metadata" playsInline />
-                  ) : (
-                    <img loading="lazy" decoding="async" src={loadOriginalImages ? fileUrl(f, postContext.service, postContext.postId, proxyReferer) : thumbUrl(f)} alt={f.name} />
-                  ))}
-              </li>
-            ))}
-          </ul>
-        </div>
+        <PostFileList
+          files={allFiles}
+          service={postContext.service}
+          postId={postContext.postId}
+          proxyReferer={proxyReferer}
+          loadOriginalImages={loadOriginalImages}
+          excludeFanboxCover={excludeFanboxCover}
+          loadedFiles={loadedFiles}
+          onLoadAll={() => setLoadedFiles(new Set(allFiles.map((_, i) => i)))}
+          onLoadFile={(i) => setLoadedFiles((prev) => new Set(prev).add(i))}
+          onToggleOriginal={() => {
+            if (loadOriginalImages) {
+              setLoadOriginalImages(false)
+            } else {
+              setLoadedFiles(new Set(allFiles.map((_, i) => i)))
+              setLoadOriginalImages(true)
+            }
+          }}
+          onToggleExcludeCover={toggleFanboxCover}
+        />
       )}
 
       {Object.keys(displayPost.embed || {}).length > 0 && (
