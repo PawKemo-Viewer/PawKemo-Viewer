@@ -39,4 +39,15 @@ const before = readFileSync(cargoPath, "utf8")
 const after = before.replace(/^version = "[^"]+"/m, `version = "${next}"`)
 if (after !== before) writeFileSync(cargoPath, after)
 
+// Cargo.lock も揃えないと version:check と cargo test --locked が失敗する
+const cargoLockPath = join(root, "src-tauri", "Cargo.lock")
+try {
+  const lockBefore = readFileSync(cargoLockPath, "utf8")
+  const packagePattern = /(\[\[package\]\]\r?\nname = "pawkemoviewer"\r?\nversion = ")[^"]+(")/
+  const lockAfter = lockBefore.replace(packagePattern, `$1${next}$2`)
+  if (lockAfter !== lockBefore) writeFileSync(cargoLockPath, lockAfter)
+} catch {
+  // Cargo.lock が無い環境では何もしない
+}
+
 console.log(`dev version -> ${next} (build ${buildNumber})`)

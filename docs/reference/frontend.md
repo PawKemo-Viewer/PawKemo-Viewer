@@ -33,7 +33,7 @@ main.tsx / App.tsx / pages / components
 
 - `lib` は層をまたぐ実装置き場で、`api.ts` が `domain`・`platform`・`db` を、`i18n.ts` が `application/locale-repository`(型のみ)と `domain/locale-validation` を参照します。逆向き(`domain` → `api`)の参照はありません
 - 依存方向は `npm run check:boundaries`(`scripts/check-boundaries.mjs`)が検査します。`ts.preProcessFile` で静的インポート・再エクスポート・`import type`・文字列リテラルの動的インポートを抽出し、`ts.resolveModuleName` で解決した先を上表の規則と照合して、違反があれば `Invalid architecture imports:` を出して終了コード 1 にします
-- 検査対象は静的な import のみです。計算されたモジュールパス(テンプレートリテラル等)や実行時の効果は検査しません。`npm run build` は `check:boundaries` → `check:locales` → `check:design` → `tsc -b` → `vite build` の順に実行します
+- 検査対象は静的な import のみです。計算されたモジュールパス(テンプレートリテラル等)や実行時の効果は検査しません。`npm run build` は `check`（`check:boundaries` → `check:locales` → `check:design` → `version:check`）→ `tsc -b` → `vite build` の順に実行します
 
 ## レイヤ別モジュール一覧
 

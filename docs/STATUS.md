@@ -52,19 +52,15 @@
 
 | 確認 | 結果 |
 |---|---|
-| `npm run test:domain` | 12 件成功 |
-| `npm run test:application` | 17 件成功 |
-| `npm run test:platform` | 20 件成功 |
-| `node --test tests/post-download.test.mjs` | 7 件成功（通常の npm test スクリプトには未含む） |
-| `npm run check:boundaries` | 成功 |
-| `npm run check:locales` | 成功 |
+| `npm run test` | 56 件成功（domain 12 / application 17 / platform 20 / post-download 7） |
+| `npm run test:python` | 未実行（ローカルに Python なし）。CI の Python 3.12 でのみ実行 |
+| `npm run check` | 成功（boundaries / locales / design / version:check） |
 | `npm run check:design` | 成功（トークン一致、コントラスト 20 組、生 px 検査） |
-| `npm run build` | 成功 |
+| `npm run verify` | 成功（check + test + 製品版 / 診断版フロントエンドビルド） |
+| `npm run build` / `npm run build:debug` | 成功 |
 | コード監査 (0.7.0) | 未使用コード 27 件の翻訳キーと 8 関数を削除、CSS を 13 ファイルへ分割、Rust を rustfmt で整形。詳細は [2026-12-29 監査](audit/2026-12-29-code-audit-0.7.0.md) |
-| `npm run build:debug` | 成功 |
 | `cargo test --lib --manifest-path src-tauri/Cargo.toml` | 16 件成功 |
-| `cargo check --manifest-path src-tauri/Cargo.toml` | 成功（warning 6 件） |
-| `cargo check --manifest-path src-tauri/Cargo.toml --features debug-diag` | 成功（warning 1 件） |
+| ローカル `cargo check --manifest-path src-tauri/Cargo.toml` | 未実行（環境要因 `STATUS_STACK_BUFFER_OVERRUN`）。CI の Build Tauri で確認 |
 | CI: Build Tauri（Windows + Linux、`cf04b3ff`） | 成功 |
 | CI: macOS Build（`cf04b3ff`） | 成功 |
 

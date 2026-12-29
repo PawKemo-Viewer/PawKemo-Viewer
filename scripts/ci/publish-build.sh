@@ -75,11 +75,22 @@ fi
 
 if [[ "$mode" == release ]]; then
   # 固定URLが全対象で使えるよう、必要なファイルが揃ってから最新版にする。
-  required=(exe msi deb rpm AppImage dmg app.tar.gz apk ipa)
+  required=(
+    PawKemoViewer.exe
+    PawKemoViewer.msi
+    PawKemoViewer.deb
+    PawKemoViewer.rpm
+    PawKemoViewer.AppImage
+    PawKemoViewer.dmg
+    PawKemoViewer.app.tar.gz
+    PawKemoViewer.apk
+    PawKemoViewer_arm64.apk
+    PawKemoViewer.ipa
+  )
   published=$(gh release view "$tag" --json assets --jq '.assets[].name')
   complete=true
-  for extension in "${required[@]}"; do
-    if ! grep -Fxq "PawKemoViewer.$extension" <<< "$published"; then
+  for asset in "${required[@]}"; do
+    if ! grep -Fxq "$asset" <<< "$published"; then
       complete=false
       break
     fi

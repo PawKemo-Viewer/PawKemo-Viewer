@@ -17,9 +17,12 @@ on:
       - "tsconfig.json"
       - "package.json"
       - "package-lock.json"
+      - "DESIGN.md"
       - "scripts/app-icon/**"
       - "scripts/generate-icons.mjs"
+      - "scripts/check-boundaries.mjs"
       - "scripts/check-locales.mjs"
+      - "scripts/check-design.mjs"
       - "scripts/dev-version.mjs"
       - "scripts/sync-version.mjs"
       - "scripts/ci/**"
@@ -128,10 +131,6 @@ jobs:
       - name: 言語検証用のアプリ ID を設定
         if: inputs.locale_test
         run: node scripts/ci/set-locale-test-id.mjs
-
-      - name: Build Frontend
-        # ジョブレベル env (VITE_DEBUG_DIAG) を使用
-        run: npm run build
 
       - name: Generate native app icons
         # src-tauri/icons/ は git 管理外。init 前に dark から生成しておく

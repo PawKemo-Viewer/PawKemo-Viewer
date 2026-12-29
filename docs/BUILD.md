@@ -1,13 +1,13 @@
 # ビルドガイド
 
-PawKemoViewer 0.6.0 のローカルビルド、GitHub Actions、パッケージ、リリースの手順です。
+PawKemoViewer 0.7.0 のローカルビルド、GitHub Actions、パッケージ、リリースの手順です。
 
 ## 基本方針
 
 - 通常の配布ビルドは GitHub Actions に委任します。ローカルビルドは検証用です。
 - 開発版は `debug-latest` プレリリースへ公開します。
 - 正式版は `main` へ統合後、4 つのビルドワークフローを `release=true` で実行します。
-- CI はビルド、静的検査、任意のスモーク確認を行います。Node / Rust の unit test は CI では実行しません。
+- CI はビルド、静的検査、Node / Rust の単体テスト、任意のスモーク確認を行います。
 
 ## ワークフロー
 
@@ -26,6 +26,9 @@ pull_request トリガーはありません。PR の検証はローカルまた�
 
 ```bash
 npm ci
+npm run check
+npm run test
+npm run test:python
 npm run build
 npm run build:debug
 cargo check --manifest-path src-tauri/Cargo.toml
@@ -35,8 +38,12 @@ npm run tauri:android:dev
 npm run icons:generate
 ```
 
-- `npm run build`: 依存境界、辞書、型検査、製品版フロントエンド。
-- `npm run build:debug`: `VITE_DEBUG_DIAG=1` のフロントエンド。
+- `npm run check`: 依存境界、辞書、デザイントークン、バージョン同期を検査。
+- `npm run test`: domain / application / platform / post-download の Node テストを一括実行。
+- `npm run test:python`: 共有フィクスチャを使った移植性テスト。
+- `npm run verify`: check、Node テスト、製品版 / 診断版フロントエンドビルドをまとめて実行。Python 3 がある環境では `npm run test:python` を別途実行。
+- `npm run build`: check、型検査、製品版フロントエンド。
+- `npm run build:debug`: check、型検査、`VITE_DEBUG_DIAG=1` のフロントエンド。
 - `npm run tauri:dev`: アイコン生成 + Tauri + Cargo `debug-diag`。
 - `npm run tauri:android:dev`: Android 開発実行 + `debug-diag`。
 - Rust テスト: `cargo test --lib --manifest-path src-tauri/Cargo.toml`。
@@ -62,19 +69,19 @@ Android の開発版は `bundle.android.debugApplicationIdSuffix` により、ap
 
 - 形式: `X.Y.Z`。`main` と開発ブランチには次にリリースする番号を置きます。
 - 不具合修正のみ: PATCH +1。機能追加: MINOR +1、PATCH を 0 に戻します。
-- 単一の正本は `package.json`。`src-tauri/tauri.conf.json` はそれを参照し、Cargo.toml は `npm run sync:version` で同期します。
+- 単一の正本は `package.json`。`src-tauri/tauri.conf.json` はそれを参照し、Cargo.toml・Cargo.lock・package-lock.json は `npm run sync:version` で同期します。
 
 ```bash
-npm version 0.6.0 --no-git-tag-version
+npm version 0.7.0 --no-git-tag-version
 npm run sync:version
+npm run version:check
 ```
 
 ### 開発版の表示
 
 CI は `scripts/dev-version.mjs` で `git rev-list --count HEAD` を使い、`X.Y.Z+<コミット数>` に書き換えます。
 
-- 更新: `package.json`、`package-lock.json` の root version、`src-tauri/Cargo.toml`
-- `Cargo.lock` はスクリプトでは更新しない
+- 更新: `package.json`、`package-lock.json` の root version、`src-tauri/Cargo.toml`、`src-tauri/Cargo.lock` の `pawkemoviewer` エントリ
 - アプリ表示: `X.Y.Z+<コミット数> (<短縮SHA>)`
 - 製品版表示: `X.Y.Z (<短縮SHA>)`
 - `VITE_BUILD_REV` / run number は現行の表示には使用しない
@@ -83,7 +90,7 @@ CI は `scripts/dev-version.mjs` で `git rev-list --count HEAD` を使い、`X.
 
 ### Cargo.lock
 
-`src-tauri/Cargo.lock` は gitignore 対象で、追跡していません。clean checkout の CI は Cargo が都度解決します。Rust の推移依存は npm lock ほど再現性が高くありません。
+`src-tauri/Cargo.lock` は追跡しています。clean checkout の CI でも同じ依存集合を使います。`npm run sync:version` は `Cargo.toml`・`Cargo.lock`・`package-lock.json` の版を `package.json` に合わせ、`npm run version:check` が差分を検査します。
 
 ## 開発ブランチとリリース
 
@@ -246,7 +253,7 @@ gh-pages は同期せず、それぞれのリポジトリで生成してくだ�
 3. `main` へ統合。
 4. Build Tauri / Android Build / iOS Build / macOS Build を `release=true` で実行。
 5. 4 workflow の success を確認。
-6. `pawkemoviewer-vX.Y.Z` の 9 アセットを確認。
+6. `pawkemoviewer-vX.Y.Z` の 10 アセット（固定名 10 件: exe / msi / deb / rpm / AppImage / dmg / app.tar.gz / apk / arm64 apk / ipa）を確認。
 7. 紹介サイトの `release.json` と各リンクを確認。
 8. 未確認・既知の制約を [STATUS](STATUS.md) に残す。
 
@@ -254,4 +261,4 @@ gh-pages は同期せず、それぞれのリポジトリで生成してくだ�
 
 - Maven Central 429 / Gradle プラグイン解決失敗: 一時障害。Android の APK ビルドは `scripts/ci/retry-transient.sh` が 429 を検出して最大 3 回まで自動再試行する。それでも失敗した場合は失敗ジョブを再実行。
 - macOS runner cancelled: runner 起因のフレーク。再実行で解消することがある。
-- `scripts/dev-version.mjs` / `check-boundaries.mjs` / `set-locale-test-id.mjs` だけを変更した場合、現行 push paths に含まれないためビルドが発火しないことがある。
+- フロントエンドのビルドは各 Tauri ビルドの `beforeBuildCommand`（`npm run build`）に任せる。Android / iOS のワークフローに個別の `npm run build` は置かない（Android は universal / arm64 の 2 回 `tauri build` を呼ぶため、その分は実行される）。

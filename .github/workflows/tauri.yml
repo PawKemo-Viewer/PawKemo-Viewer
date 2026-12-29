@@ -17,9 +17,12 @@ on:
       - "tsconfig.json"
       - "package.json"
       - "package-lock.json"
+      - "DESIGN.md"
       - "scripts/app-icon/**"
       - "scripts/generate-icons.mjs"
+      - "scripts/check-boundaries.mjs"
       - "scripts/check-locales.mjs"
+      - "scripts/check-design.mjs"
       - "scripts/dev-version.mjs"
       - "scripts/sync-version.mjs"
       - "scripts/ci/**"
@@ -81,6 +84,10 @@ jobs:
           node-version: 24
           cache: npm
 
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           # Cargo.toml の rust-version と揃える
@@ -106,10 +113,8 @@ jobs:
         shell: bash
         run: |
           cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
-          npm run test:domain
-          npm run test:application
-          npm run test:platform
-          node --test tests/post-download.test.mjs
+          npm run test
+          npm run test:python
           cargo test --locked --manifest-path src-tauri/Cargo.toml
 
       # 開発版のバージョンは Cargo.toml を書き換えるため、--locked のテストより後に行う
@@ -175,11 +180,6 @@ jobs:
             /usr/bin/python3 tests/linux_installed_smoke.py
           xvfb-run -a --server-args="-screen 0 1280x900x24" dbus-run-session -- \
             node tests/linux_external_smoke.mjs
-
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
-        if: runner.os == 'Windows' && inputs.windows_smoke
-        with:
-          python-version: "3.12"
 
       - name: Windows にインストールして起動
         if: runner.os == 'Windows' && inputs.windows_smoke

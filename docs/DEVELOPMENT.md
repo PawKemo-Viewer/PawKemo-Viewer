@@ -1,4 +1,4 @@
-# PawKemoViewer 0.6.3 開発ガイド
+# PawKemoViewer 0.7.0 開発ガイド
 
 開発参加者、ビルド担当、コントリビューター向けの資料です。利用者向けの使い方は [Wiki](wiki/Home.md) を参照してください。
 
@@ -6,8 +6,8 @@
 
 | 層 | 技術 |
 |---|---|
-| UI | React 18.3 + TypeScript strict |
-| バンドラ | Vite 6（PWA プラグインは不使用） |
+| UI | React 19.3 + TypeScript 7 strict |
+| バンドラ | Vite 8（PWA プラグインは不使用） |
 | デスクトップ / モバイル | Tauri 2 / Wry |
 | ネイティブ | Rust edition 2024、MSRV 1.90 |
 | HTTP | reqwest 0.12、`default-features=false`、rustls |
@@ -199,21 +199,18 @@ Full はフロントの `VITE_DEBUG_DIAG=1` と Cargo の `debug-diag` を両方
 ## 検証コマンド
 
 ```bash
-npm run check:boundaries
-npm run check:locales
-npm run check:design
-npm run test:domain
-npm run test:application
-npm run test:platform
-node --test tests/post-download.test.mjs
+npm run check
+npm run test
+npm run test:python
 npm run build
 npm run build:debug
+npm run verify
 cargo check --manifest-path src-tauri/Cargo.toml
 cargo check --manifest-path src-tauri/Cargo.toml --features debug-diag
 cargo test --lib --manifest-path src-tauri/Cargo.toml
 ```
 
-`post-download.test.mjs` は現在、npm scripts に含まれていません。個別に実行してください。`npm run build` はテストを実行しません。
+`npm run test` は `post-download.test.mjs` を含みます。`npm run build` は check とフロントエンドビルドのみで、テストは実行しません。
 
 詳細は[検証ガイド](verification.md)を参照してください。
 

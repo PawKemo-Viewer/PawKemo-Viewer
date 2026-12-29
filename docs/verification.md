@@ -8,14 +8,17 @@
 
 | コマンド | 確認内容 |
 |---|---|
+| `npm run check` | 依存境界、辞書、デザイントークン、バージョン同期を一括検査 |
+| `npm run test` | domain / application / platform / post-download の Node テストを一括実行 |
+| `npm run test:python` | 標準ライブラリのみの別実装で、元記事 URL と保存履歴を TypeScript と同じ JSON フィクスチャで検証 |
 | `npm run test:domain` | 投稿識別子、元記事 URL、Referer、言語コードなどの純粋ルールと Domain の依存境界 |
-| `python tests/portable_contracts.py` | 標準ライブラリのみの別実装で、元記事 URL と保存履歴を TypeScript と同じ JSON フィクスチャで検証 |
 | `npm run test:application` | ユースケース、部分成功、キャンセル、API / リポジトリの契約 |
 | `npm run test:platform` | 実行環境の選択、Tauri IPC、Web Storage、IndexedDB、ファイル選択、ライフサイクル |
-| `node --test tests/post-download.test.mjs` | 本文・添付・外部リンクの画像 URL 抽出。通常の npm test スクリプトには未含む |
+| `node --test tests/post-download.test.mjs` | 本文・添付・外部リンクの画像 URL 抽出。`npm run test` に含む |
 | `npm run check:boundaries` | 層間の静的インポート規約 |
 | `npm run check:locales` | 日本語・英語辞書のキーと差し込み変数の一致 |
 | `npm run check:design` | `DESIGN.md` と CSS トークンの一致、コントラスト比、生 px 指定の有無 |
+| `npm run version:check` | `package.json` / `Cargo.toml` / `Cargo.lock` / `package-lock.json` の版一致 |
 | `cargo test --lib --manifest-path src-tauri/Cargo.toml` | Rust の保存、HTML 抽出、ヘッダー、URL 検証などの単体テスト |
 
 LLVM がメモリ不足になる環境では、テストの debuginfo を落とします。
@@ -34,8 +37,9 @@ cargo check --manifest-path src-tauri/Cargo.toml
 cargo check --manifest-path src-tauri/Cargo.toml --features debug-diag
 ```
 
-- `npm run build`: 境界チェック、辞書チェック、型検査、製品版フロントエンド。
-- `npm run build:debug`: `VITE_DEBUG_DIAG=1` のフロントエンド。
+- `npm run build`: check（境界・辞書・デザイン・バージョン同期）、型検査、製品版フロントエンド。
+- `npm run build:debug`: check、型検査、`VITE_DEBUG_DIAG=1` のフロントエンド。
+- `npm run test:python` は Python 3 が必要。CI は setup-python で実行し、ローカルに Python が無い場合は他テストのみで可。
 - Cargo は通常と `debug-diag` の両方を確認します。
 - 製品版に Full 診断の実装が混入しないことを、生成物とコマンド登録でも確認します。
 

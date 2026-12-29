@@ -47,13 +47,9 @@
 ## 必須の確認
 
 - [ ] `git diff --check`
-- [ ] `npm run check:boundaries`
-- [ ] `npm run check:locales`
-- [ ] `npm run check:design`
-- [ ] `npm run test:domain`
-- [ ] `npm run test:application`
-- [ ] `npm run test:platform`
-- [ ] `npm run build`
+- [ ] `npm run check`（boundaries / locales / design / version:check）
+- [ ] `npm run test`
+- [ ] `npm run verify`（check + test + 製品版 / 診断版フロントエンドビルド）
 - [ ] `cargo check --manifest-path src-tauri/Cargo.toml`
 - [ ] `cargo check --manifest-path src-tauri/Cargo.toml --features debug-diag`
 - [ ] 変更した `docs/wiki/` を同期し、GitHub Wiki の差分を確認
