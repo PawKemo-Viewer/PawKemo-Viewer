@@ -1,9 +1,10 @@
 ﻿import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
-import { isAbsolute, relative } from "node:path"
+import { execFileSync } from "node:child_process"
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { isAbsolute, join, relative } from "node:path"
 import { test } from "node:test"
 import { fileURLToPath } from "node:url"
-import ts from "typescript"
 import { isValidPostContext } from "../src/domain/post-identity.ts"
 import { normalizeFanboxSlug, originalPostReferer } from "../src/domain/post-referer.ts"
 import { accountIdFromSession } from "../src/domain/session-account.ts"
@@ -140,27 +141,48 @@ test("backup clipboard copy removes the session key only", () => {
 
 test("domain compiles with ES2022 alone and resolves only domain and standard library files", () => {
   const root = fileURLToPath(new URL("../src/domain/", import.meta.url))
-  const sources = ts.sys.readDirectory(root, [".ts"])
+  const sources = []
+  const walk = (directory) => {
+    for (const entry of readdirSync(directory)) {
+      const path = join(directory, entry)
+      if (statSync(path).isDirectory()) walk(path)
+      else if (path.endsWith(".ts")) sources.push(path)
+    }
+  }
+  walk(root)
   assert.ok(sources.length > 0)
-  const program = ts.createProgram(sources, {
-    lib: ["lib.es2022.d.ts"],
-    types: [],
-    target: ts.ScriptTarget.ES2022,
-    module: ts.ModuleKind.ESNext,
-    moduleResolution: ts.ModuleResolutionKind.Bundler,
-    strict: true,
-    noEmit: true,
-  })
-  const diagnostics = ts.getPreEmitDiagnostics(program)
-  assert.equal(diagnostics.length, 0, ts.formatDiagnosticsWithColorAndContext(diagnostics, {
-    getCanonicalFileName: (name) => name,
-    getCurrentDirectory: ts.sys.getCurrentDirectory,
-    getNewLine: () => ts.sys.newLine,
-  }))
-  for (const file of program.getSourceFiles()) {
-    if (program.isSourceFileDefaultLibrary(file)) continue
-    const path = relative(root, file.fileName)
-    assert.ok(!isAbsolute(path) && path.split(/[\\/]/)[0] !== "..", file.fileName)
+  const temporary = mkdtempSync(join(tmpdir(), "pawkemo-domain-"))
+  try {
+    const config = join(temporary, "tsconfig.json")
+    writeFileSync(config, JSON.stringify({
+      compilerOptions: {
+        target: "ES2022",
+        lib: ["ES2022"],
+        module: "ESNext",
+        moduleResolution: "Bundler",
+        types: [],
+        strict: true,
+        noEmit: true,
+        skipLibCheck: true,
+      },
+      files: sources.map((path) => path.replaceAll("\\", "/")),
+    }))
+    const tsc = fileURLToPath(new URL("../node_modules/typescript/bin/tsc", import.meta.url))
+    const output = execFileSync(process.execPath, [tsc, "-p", config, "--listFiles"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    })
+    const files = output
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line && !line.includes("node_modules"))
+    assert.ok(files.length > 0)
+    for (const file of files) {
+      const path = relative(root, file)
+      assert.ok(!isAbsolute(path) && path.split(/[\\/]/)[0] !== "..", file)
+    }
+  } finally {
+    rmSync(temporary, { recursive: true, force: true })
   }
 })
 

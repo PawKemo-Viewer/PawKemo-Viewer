@@ -1,18 +1,17 @@
-import { relative, sep } from "node:path"
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs"
+import { dirname, join, relative, resolve, sep } from "node:path"
 import { fileURLToPath } from "node:url"
-import ts from "typescript"
 
 const root = fileURLToPath(new URL("../src/", import.meta.url))
-const configPath = fileURLToPath(new URL("../tsconfig.json", import.meta.url))
-const config = ts.getParsedCommandLineOfConfigFile(configPath, {}, {
-  ...ts.sys,
-  onUnRecoverableConfigFileDiagnostic(diagnostic) {
-    throw new Error(ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n"))
-  },
-})
-if (!config || config.errors.length) {
-  throw new Error(config?.errors.map((diagnostic) => ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n")).join("\n")
-    ?? "TypeScript configuration unavailable")
+
+function walk(directory) {
+  const files = []
+  for (const entry of readdirSync(directory)) {
+    const path = join(directory, entry)
+    if (statSync(path).isDirectory()) files.push(...walk(path))
+    else if (/\.(ts|tsx)$/.test(entry)) files.push(path)
+  }
+  return files
 }
 
 const modulePath = (path) => relative(root, path).split(sep).join("/")
@@ -39,15 +38,44 @@ function allows(from, to, specifier) {
   return true
 }
 
+const specifierPatterns = [
+  /\bimport\s+(?:type\s+)?(?:[\w*{}\s,$]+\s+from\s+)?["']([^"']+)["']/g,
+  /\bexport\s+(?:type\s+)?(?:\*|\{[\s\S]*?\})\s+from\s+["']([^"']+)["']/g,
+  /\bimport\s*\(\s*["']([^"']+)["']\s*\)/g,
+]
+
+function importedSpecifiers(contents) {
+  const found = new Set()
+  for (const pattern of specifierPatterns) {
+    for (const match of contents.matchAll(pattern)) found.add(match[1])
+  }
+  return found
+}
+
+function resolveRelative(fromFile, specifier) {
+  if (!specifier.startsWith(".") && !specifier.startsWith("/")) return null
+  const base = resolve(dirname(fromFile), specifier)
+  const candidates = [
+    base,
+    `${base}.ts`,
+    `${base}.tsx`,
+    `${base}.json`,
+    join(base, "index.ts"),
+    join(base, "index.tsx"),
+  ]
+  for (const candidate of candidates) {
+    if (existsSync(candidate) && statSync(candidate).isFile()) return candidate
+  }
+  return null
+}
+
 const errors = []
-for (const source of config.fileNames) {
-  const contents = ts.sys.readFile(source)
-  if (contents === undefined) throw new Error(`Cannot read ${source}`)
+for (const source of walk(root)) {
+  const contents = readFileSync(source, "utf8")
   const from = modulePath(source)
-  for (const entry of ts.preProcessFile(contents, true, true).importedFiles) {
-    const name = entry.fileName
-    const target = ts.resolveModuleName(name, source, config.options, ts.sys).resolvedModule
-    const to = target ? modulePath(target.resolvedFileName) : name
+  for (const name of importedSpecifiers(contents)) {
+    const target = resolveRelative(source, name)
+    const to = target ? modulePath(target) : name
     if (!allows(from, to, name)) errors.push(`${from} -> ${name} (${to})`)
   }
 }
