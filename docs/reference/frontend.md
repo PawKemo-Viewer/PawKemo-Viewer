@@ -65,7 +65,7 @@ main.tsx / App.tsx / pages / components
 | `src/platform/runtime.ts` | 実行 family の決定とサービスのシングルトン化 | environment, contracts, families |
 | `src/App.tsx` | シェル・ルート切替・テーマ・キーボード・戻る操作 | pages, components, api, i18n, router |
 | `src/account-action.ts` | アカウントボタンのログイン/ログアウト動作 | api, i18n, router |
-| `src/api.ts` | pawchive API、スケジューラ、GET キャッシュ、設定、URL 生成 | domain, infrastructure(型), db, log, platform |
+| `src/api.ts` | pawchive API のファサード。実装は `src/api/` の settings-store / cache / http / endpoints / urls / normalize-tags | domain, infrastructure(型), db, log, platform |
 | `src/styles/` | トークン、シェル、部品、画面、オーバーレイ、デザイン刷新の CSS (13 ファイル) | なし |
 | `src/app-icon.ts` | テーマに応じたランチャーアイコン同期 | platform/runtime, Tauri core |
 | `src/backup.ts` | バックアップの生成・検証・復元 | api, follows, db, platform, post-thumbnail-cache |
@@ -422,14 +422,12 @@ Tauri 共通サービス。API transport、ファイル、locale、クリップ�
 | `activateAccount` | `(next?: string)` | `void` | `sessionKey` 無しは `/login?next=` へ遷移。有りは `confirm` 後に `updateSettings({ sessionKey: "" })` | 遷移, 設定保存, 確認ダイアログ |
 
 ### src/api.ts
-pawchive API クライアント。同時実行 3・開始間隔 250ms のスケジューラ、GET 60 秒キャッシュ(150 件上限)、設定の保存、URL 生成、pkv プロキシ変換を担います。コマンド仕様は [API.md](../API.md) を参照。
+pawchive API クライアントのファサードです。実装は `src/api/settings-store.ts` (設定)、`src/api/cache.ts` (GET キャッシュと世代)、`src/api/http.ts` (スケジューラと request)、`src/api/endpoints.ts` (エンドポイント)、`src/api/urls.ts` (URL 生成と pkv 変換)、`src/api/normalize-tags.ts` に分かれています。コマンド仕様は [API.md](../API.md) を参照。
 
 | 名前 | シグネチャ | 戻り値 | 説明 | 副作用 |
 |---|---|---|---|---|
 | `Settings` | `interface`(sessionKey / accountId / theme / layoutMode / noImageMode / thumbnailCacheLimit / postViewMode / timeoutSecs / proxyImages / postFileListMode / userAgentMode / excludeFanboxCover / excludeAiPosts / developerToolsEnabled / locale) | ― | アプリ設定。既定値は `defaultSettings()` | なし |
 | `SETTINGS_CHANGED_EVENT` | `const = "pawkemo-settings-changed"` | `string` | 設定変更通知のイベント名 | なし |
-| `loadSettings` | `()` | `Settings` | `pawkemo-settings` を読み、既定値にマージ | localStorage 読み取り |
-| `saveSettings` | `(s: Settings)` | `void` | 設定を JSON で保存 | localStorage 書き込み |
 | `initializeSettingsStorage` | `()` | `void` | runtime 初期化後に設定を読み直す。`sessionKey` があり `accountId` が空なら `accountIdFromSession` で復元して保存する | localStorage 読み取り / 書き込み |
 | `getSettings` | `()` | `Settings` | モジュール変数の設定を返す | なし |
 | `updateSettings` | `(patch: Partial<Settings>)` | `void` | マージして保存。`sessionKey` 変更時は `accountId` を patch 値 → session の `account_id` → `""` の順で決め、`clearApiCache()` | localStorage 書き込み, GET キャッシュ消去, イベント発火 |

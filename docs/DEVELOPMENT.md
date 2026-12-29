@@ -45,7 +45,8 @@ src/
   main.tsx                 起動・PlatformRuntime・設定・言語の初期化
   App.tsx                  シェル、ルート、キーボード、戻る操作
   router.ts                ハッシュルートと遷移
-  api.ts                   pawchive API、スケジューラ、キャッシュ、Settings、URL 生成
+  api.ts                   pawchive API の再エクスポート (ファサード)
+  api/                     settings-store / cache / http / endpoints / urls / normalize-tags
   types.ts                 API / 画面の共有型
   domain/                  投稿識別子、Referer、locale 検証
   application/             ユースケース、リポジトリ契約、Composition Root

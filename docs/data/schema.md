@@ -271,10 +271,10 @@ API 待機中に「既読」が押されても上書きしません。行が無�
 
 | 名称 | 場所 | 寿命 | 破棄契機 |
 |---|---|---|---|
-| GET レスポンスキャッシュ | `src/api.ts` の `getCache` | 60 秒・最大 150 件 | TTL 超過、`clearApiCache`、session 変更 |
+| GET レスポンスキャッシュ | `src/api/cache.ts` の `getCache` | 60 秒・最大 150 件 | TTL 超過、`clearApiCache`、session 変更 |
 | お気に入り投稿集合 | `src/post-favorites.ts` | 60 秒 | `loadFavoritePosts(true)` など |
 | ダウンロード進捗 | `src/downloads/status.ts` | アプリ起動中 | `resetDownloadStatus` |
-| API スケジューラ | `src/api.ts` | 起動中 | ― |
+| API スケジューラ | `src/api/http.ts` | 起動中 | ― |
 
 `getCache` のキーは `"<generation>:<path>"` で、session 変更や手動更新で
 `cacheGeneration` を進め、旧世代の結果が新キャッシュへ戻らないようにしています。
