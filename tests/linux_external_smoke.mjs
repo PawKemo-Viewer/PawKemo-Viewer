@@ -175,7 +175,16 @@ try {
     `))
     const file = (await files(download)).find((item) => !filesBefore.has(item) && item.endsWith(name))
     assert.ok(file, `Expected file was not saved: ${name}`)
-    assert.equal(createHash("sha256").update(await readFile(join(download, file))).digest("hex"), hash)
+    const actual = Buffer.from(await readFile(join(download, file)))
+    const actualHash = createHash("sha256").update(actual).digest("hex")
+    if (actualHash !== hash) {
+      const live = Buffer.from(await (await fetch(url)).arrayBuffer())
+      console.error(JSON.stringify({
+        name, file, size: actual.length, head: actual.subarray(0, 24).toString("hex"), actualHash,
+        liveSize: live.length, liveHash: createHash("sha256").update(live).digest("hex"),
+      }))
+    }
+    assert.equal(actualHash, hash)
     assert.equal(await external.evaluate("document.querySelector('#__pawkemo_bar')?.firstChild.textContent"), gallery)
     assert.ok(external.alive(), "The original external WebView was closed")
     console.log(`PASS: Linux saved ${name} with the external WebView open`)
