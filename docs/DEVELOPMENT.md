@@ -62,6 +62,7 @@ src/
   post-favorites.ts        投稿お気に入りの共有状態
   backup.ts                バックアップの生成・検証・復元
   i18n.ts / locales/       同梱辞書、外部辞書の読み込み
+  route-label.ts           ルート種別から画面ラベルと document.title を決める
   post-content.ts          本文 HTML のサニタイズと URL 書き換え
   post-files.ts            投稿ファイルの選別
   post-download.ts         一括保存の候補とコマンド呼び出し
@@ -101,6 +102,7 @@ tests/
   application.test.mjs
   platform.test.mjs
   post-download.test.mjs
+  ui.test.mjs
   ui_layout_smoke.py
   desktop_installed_smoke.py
   linux_installed_smoke.py
@@ -220,7 +222,7 @@ cargo check --manifest-path src-tauri/Cargo.toml --features debug-diag
 cargo test --lib --manifest-path src-tauri/Cargo.toml
 ```
 
-`npm run test` は `post-download.test.mjs` を含みます。`npm run build` は check とフロントエンドビルドのみで、テストは実行しません。
+`npm run test` は `post-download.test.mjs` と `ui.test.mjs` を含みます。`ui.test.mjs` は Vite の SSR 読み込みと `react-dom/server` で `PostLightbox` を描画し、`ShortcutHelp` のグループ定義・キー判定とルートラベル / `document.title` の対応を検証します。`npm run build` は check とフロントエンドビルドのみで、テストは実行しません。
 
 詳細は[検証ガイド](verification.md)を参照してください。
 

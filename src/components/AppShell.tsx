@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react"
 import { t } from "../i18n"
+import { routeDocumentTitle, routePageLabel } from "../route-label"
 import type { ResolvedLayout } from "../platform/environment"
 import { goBack, navigate } from "../router"
 import { BottomNavigation } from "./BottomNavigation"
@@ -26,25 +27,13 @@ export function AppShell({ headerIcon, layout, currentPath, routeKey, followCoun
   const isDetail = isPost || currentPath === "creator"
   const isLogin = currentPath === "login"
   const isDesktopLayout = layout === "desktop"
-  const pageLabel = currentPath === "home" || currentPath === "search"
-    ? t("nav.posts")
-    : currentPath === "creators" || currentPath === "creator"
-      ? t("nav.creators")
-      : currentPath === "favorites"
-        ? t("nav.library")
-        : currentPath === "settings"
-          ? t("nav.settings")
-          : isPost
-            ? t("nav.postDetail")
-            : isLogin
-              ? t("nav.login")
-              : t("nav.posts")
+  const pageLabel = routePageLabel(currentPath)
   const mainRef = useRef<HTMLElement>(null)
   const firstRoute = useRef(true)
 
   useEffect(() => {
-    document.title = `${pageLabel} - PawKemoViewer`
-  }, [pageLabel])
+    document.title = routeDocumentTitle(currentPath)
+  }, [currentPath, pageLabel])
 
   useEffect(() => {
     if (firstRoute.current) {
