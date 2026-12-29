@@ -16,6 +16,7 @@ import { loadLocale, t } from "./i18n"
 import { resolveLayout, type ResolvedLayout } from "./platform/environment"
 import { getPlatformRuntime } from "./platform/runtime"
 import { AppShell } from "./components/AppShell"
+import { ConfirmDialogHost } from "./components/ConfirmDialog"
 import { ErrorBox } from "./components/Feedback"
 import { DownloadFab } from "./components/DownloadFab"
 import { observeDownloads } from "./downloads/controller"
@@ -223,6 +224,7 @@ export default function App() {
       hasSession={!!settings.sessionKey} accountId={settings.accountId} onSearch={focusPostSearch}>
       {content}
       <DownloadFab />
+      <ConfirmDialogHost />
     </AppShell>
   )
 }

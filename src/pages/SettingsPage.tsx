@@ -1,4 +1,5 @@
 import { getApplication } from "../application/composition"
+import { confirmAction } from "../confirm"
 import { lazy, Suspense, useEffect, useRef, useState } from "react"
 import { getSettings, updateSettings, api, apiStatus, SETTINGS_CHANGED_EVENT } from "../api"
 import { getThumbnailCacheLimit, THUMBNAIL_CACHE_LIMITS, trimThumbnailCache } from "../post-thumbnail-cache"
@@ -294,7 +295,7 @@ export function SettingsPage({ layout, section }: { layout: ResolvedLayout; sect
   }
 
   const doImport = async (text: string) => {
-    if (!window.confirm(t("settings.importConfirm"))) return
+    if (!(await confirmAction({ message: t("settings.importConfirm"), danger: true }))) return
     try {
       const r = await applyBackup(text)
       setBackupResult(

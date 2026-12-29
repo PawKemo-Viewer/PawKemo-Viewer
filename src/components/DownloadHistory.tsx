@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react"
+import { confirmAction } from "../confirm"
 import { clearDownloadHistory, getDownloadHistory, subscribeDownloadHistory } from "../downloads/history"
 import { t } from "../i18n"
 
@@ -9,8 +10,8 @@ export function DownloadHistory() {
       <div className="section-row">
         <h2 id="download-history-title">{t("download.history")}</h2>
         {history.length > 0 && (
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => {
-            if (window.confirm(t("download.clearHistoryConfirm"))) clearDownloadHistory()
+          <button type="button" className="btn btn-ghost btn-sm" onClick={async () => {
+            if (await confirmAction({ message: t("download.clearHistoryConfirm"), danger: true })) clearDownloadHistory()
           }}>
             {t("common.clear")}
           </button>

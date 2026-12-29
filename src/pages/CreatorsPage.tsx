@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { getApplication } from "../application/composition"
 import type { CreatorRow } from "../application/creator-index-repository"
+import { confirmAction } from "../confirm"
 import { Spinner, ErrorBox, Empty } from "../components/Feedback"
 import { CreatorAvatar } from "../components/CreatorAvatar"
 import { navigate } from "../router"
@@ -230,7 +231,7 @@ export function CreatorsPage() {
           <button
             className="btn btn-ghost"
             onClick={async () => {
-              if (!window.confirm(t("creators.refreshConfirm"))) return
+              if (!(await confirmAction({ message: t("creators.refreshConfirm") }))) return
               const signal = indexLoad.current?.signal
               setBuilding(true)
               try {

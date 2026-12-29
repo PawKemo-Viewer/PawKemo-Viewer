@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { after, test } from "node:test"
 import { createServer } from "vite"
+import { confirmAction, getConfirmRequest, settleConfirm } from "../src/confirm.ts"
 
 process.env.VITE_DEBUG_DIAG = "1"
 const server = await createServer({
@@ -411,4 +412,20 @@ test("app-specific language export routes Android and iOS to native IPC", async 
   assert.deepEqual(invoke.mock.calls[0].arguments.slice(0, 2), [
     "save_locale_file_to_app_directory", { code: "es", json: "{}" },
   ])
+})
+
+test("confirm dialog replaces the pending request and resolves both promises", async () => {
+  const first = confirmAction({ message: "first" })
+  const second = confirmAction({ message: "second" })
+  assert.equal(await first, false)
+  assert.equal(getConfirmRequest()?.message, "second")
+  settleConfirm(true)
+  assert.equal(await second, true)
+  assert.equal(getConfirmRequest(), null)
+  const third = confirmAction({ message: "third", danger: true })
+  settleConfirm(false)
+  assert.equal(await third, false)
+  const fourth = confirmAction({ message: "fourth" })
+  settleConfirm(true)
+  assert.equal(await fourth, true)
 })
