@@ -19,6 +19,7 @@ import { AppShell } from "./components/AppShell"
 import { ConfirmDialogHost } from "./components/ConfirmDialog"
 import { ErrorBox } from "./components/Feedback"
 import { DownloadFab } from "./components/DownloadFab"
+import { ShortcutHelp } from "./components/ShortcutHelp"
 import { observeDownloads } from "./downloads/controller"
 
 function focusPostSearch() {
@@ -38,6 +39,7 @@ export default function App() {
   // 設定変更を検知して再レンダリングする (getSettings() はモジュール変数なので
   // これが無いとレイアウトモード等の変更が次の遷移まで反映されない)
   const [settingsRev, setSettingsRev] = useState(0)
+  const [helpOpen, setHelpOpen] = useState(false)
   useEffect(observeDownloads, [])
 
   // 画面幅リスナー
@@ -98,6 +100,10 @@ export default function App() {
 
   useEffect(() => {
     window.scrollTo(0, 0)
+  }, [route.path, route.params.id, route.query.get("q")])
+
+  useEffect(() => {
+    setHelpOpen(false)
   }, [route.path, route.params.id])
 
   // 戻る操作は PlatformRuntime の LifecycleService に集約する。
@@ -119,6 +125,13 @@ export default function App() {
     (e: KeyboardEvent) => {
       // 子画面 (ライトボックス等) が処理済みならショートカットを実行しない
       if (e.defaultPrevented) return
+      if (helpOpen) {
+        if (e.key === "Escape" || e.key === "?") {
+          e.preventDefault()
+          setHelpOpen(false)
+        }
+        return
+      }
       // 入力フォーム操作中はスキップ
       const target = e.target as HTMLElement | null
       const isInput =
@@ -144,7 +157,10 @@ export default function App() {
       if (isInput) return
       if (e.ctrlKey || e.altKey || e.metaKey) return
 
-      if (e.key === "/") {
+      if (e.key === "?") {
+        e.preventDefault()
+        setHelpOpen(true)
+      } else if (e.key === "/") {
         const searchInput = document.querySelector<HTMLInputElement>("input[type='search']")
         if (searchInput) {
           e.preventDefault()
@@ -161,7 +177,7 @@ export default function App() {
         navigate("/settings")
       }
     },
-    [layout, route.path],
+    [layout, route.path, helpOpen],
   )
 
   useEffect(() => {
@@ -219,12 +235,22 @@ export default function App() {
       content = <HomePage query={route.query} />
   }
 
+  const routeKey = route.path === "creator"
+    ? `creator:${route.params.service}:${route.params.id}`
+    : route.path === "post"
+      ? `post:${route.params.service}:${route.params.creator}:${route.params.id}`
+      : route.path
+
   return (
-    <AppShell headerIcon={headerIcon} layout={layout} currentPath={route.path} followCount={followCount}
-      hasSession={!!settings.sessionKey} accountId={settings.accountId} onSearch={focusPostSearch}>
-      {content}
+    <AppShell headerIcon={headerIcon} layout={layout} currentPath={route.path} routeKey={routeKey} followCount={followCount}
+      hasSession={!!settings.sessionKey} accountId={settings.accountId} onSearch={focusPostSearch}
+      onShowShortcuts={() => setHelpOpen(true)}>
+      <div className="route-view" key={routeKey}>
+        {content}
+      </div>
       <DownloadFab />
       <ConfirmDialogHost />
+      <ShortcutHelp open={helpOpen} onClose={() => setHelpOpen(false)} />
     </AppShell>
   )
 }

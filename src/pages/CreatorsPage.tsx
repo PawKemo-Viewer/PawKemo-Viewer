@@ -14,6 +14,7 @@ export function CreatorsPage() {
   const [q, setQ] = useState("")
   const [rows, setRows] = useState<CreatorRow[]>([])
   const [serviceFilter, setServiceFilter] = useState<"all" | "fanbox" | "patreon">("all")
+  const [followingOnly, setFollowingOnly] = useState(false)
   const [sortBy, setSortBy] = useState<"updated" | "popular" | "name">("updated")
   const [visibleCount, setVisibleCount] = useState(60)
   const [ready, setReady] = useState(false)
@@ -120,12 +121,13 @@ export function CreatorsPage() {
     () =>
       rows
         .filter((row) => serviceFilter === "all" || row.service === serviceFilter)
+        .filter((row) => !followingOnly || isFollowed(row.service, row.id))
         .sort((a, b) => {
           if (sortBy === "updated") return (b.updated || 0) - (a.updated || 0) || (b.favorited || 0) - (a.favorited || 0)
           if (sortBy === "popular") return (b.favorited || 0) - (a.favorited || 0) || (b.updated || 0) - (a.updated || 0)
           return a.name.localeCompare(b.name, undefined, { sensitivity: "base" })
         }),
-    [rows, serviceFilter, sortBy],
+    [rows, serviceFilter, followingOnly, sortBy],
   )
   const displayedRows = useMemo(() => visibleRows.slice(0, visibleCount), [visibleRows, visibleCount])
 
@@ -208,6 +210,18 @@ export function CreatorsPage() {
           </div>
         </div>
         <div className="home-filter-group">
+          <div className="tag-chips" role="group" aria-label={t("creators.followingOnly")}>
+            <button
+              type="button"
+              className={`chip ${followingOnly ? "chip-active" : ""}`}
+              aria-pressed={followingOnly}
+              onClick={() => { setFollowingOnly((value) => !value); setVisibleCount(60) }}
+            >
+              {t("creators.followingOnly")}
+            </button>
+          </div>
+        </div>
+        <div className="home-filter-group">
           <label className="small text-muted" htmlFor="creator-sort">{t("creators.sortBy")}</label>
           <select id="creator-sort" className="input" value={sortBy}
             onChange={(e) => { setSortBy(e.target.value as typeof sortBy); setVisibleCount(60) }}>
@@ -253,7 +267,7 @@ export function CreatorsPage() {
       </div>
       {building && built === null && <Spinner label={t("creators.loading")} />}
       {error !== null && <ErrorBox error={error} onRetry={() => onSearch(q)} />}
-      {ready && visibleRows.length === 0 && !building && <Empty text={t("creators.empty")} />}
+      {ready && error === null && visibleRows.length === 0 && !building && <Empty text={t("creators.empty")} />}
       <div className="hint-row">
         {postLink && (
           <div className="clipboard-banner" style={{ width: "100%" }}>

@@ -1,4 +1,4 @@
-export type NavIconName = "home" | "creators" | "favorites" | "settings" | "account" | "search" | "back"
+export type NavIconName = "home" | "creators" | "favorites" | "settings" | "account" | "search" | "back" | "help"
 
 export function NavIcon({ name }: { name: NavIconName }) {
   const common = {
@@ -27,5 +27,7 @@ export function NavIcon({ name }: { name: NavIconName }) {
       return <svg {...common}><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></svg>
     case "back":
       return <svg {...common}><path d="m11 5-7 7 7 7M4 12h16" /></svg>
+    case "help":
+      return <svg {...common}><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-.8.7-1.7 1.2-1.7 2.4" /><circle cx="12" cy="17" r=".6" fill="currentColor" stroke="none" /></svg>
   }
 }

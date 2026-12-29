@@ -26,7 +26,7 @@
 │  └─────────────────────────────────────────────────────┘  │
 │  （q が空 かつ 履歴あり）div.history-chips                 │
 │  div.creator-list-controls                                │
-│    [すべて][fanbox][patreon]  [並べ替え select]  件数表示   │
+│    [すべて][fanbox][patreon] [フォロー中のみ]  [並べ替え select]  件数表示 │
 ├───────────────────────────────────────────────────────────┤
 │ div.hint-row   索引の状態（構築中 n 件 / キャッシュ n 件）  │
 │                [更新]                                     │
@@ -54,6 +54,7 @@
 | 履歴チップ | その語で `onSearch` |
 | 履歴クリア | `clearSearchHistory()` |
 | サービス絞り込み | `serviceFilter` を `all` / `fanbox` / `patreon` に。`visibleCount=60` に戻す |
+| フォロー中のみ | `followingOnly` を切り替え、`isFollowed(service, id)` が真の行だけ表示。`visibleCount=60` に戻す |
 | 並べ替え | `sortBy` を `updated` / `popular` / `name` に。`visibleCount=60` に戻す |
 | さらに表示 | `visibleCount` を 60 件ずつ増やす（上限は `visibleRows.length`） |
 | 行クリック / Enter / Space | `navigate("/creator/${r.service}/${r.id}")` |
@@ -73,7 +74,7 @@
 
 ### 絞り込みの順序
 
-`rows` → `serviceFilter` で filter → `sortBy` で sort → `visibleCount` で slice。件数表示は `displayedRows.length / visibleRows.length` です。
+`rows` → `serviceFilter` で filter → `followingOnly` で filter → `sortBy` で sort → `visibleCount` で slice。件数表示は `displayedRows.length / visibleRows.length` です。
 
 ## 状態（読込中・空・エラー・部分成功）
 
@@ -83,7 +84,7 @@
 | 構築中（未構築） | `building && built === null` | `Spinner`（`creators.loading`） |
 | 構築中（部分表示） | `building && built !== null` | 前回の索引の検索結果を表示しつつ `creators.building {count}` |
 | 構築済み | `built !== null && !building` | `creators.cached {count}` + 「更新」ボタン |
-| 空 | `ready && visibleRows.length === 0 && !building` | `Empty`（`creators.empty`） |
+| 空 | `ready && error === null && visibleRows.length === 0 && !building` | `Empty`（`creators.empty`）。エラー時はエラーだけを表示 |
 | エラー | `error !== null` | `ErrorBox`。再試行は `onSearch(q)` |
 | 検索結果 0 件（索引あり） | 上と同じ | 同上 |
 | 投稿 URL を検出 | `postLink !== null` | 投稿を開くバナー |
@@ -100,7 +101,7 @@
 | 構築要否 | `creators.needsCreatorIndexBuild(count)` | 真なら構築へ |
 | 構築 | `creators.buildCreatorIndex(count, signal)` | 戻り値は総件数 |
 | 再構築 | `creators.refreshCreatorIndex(signal)` | 確認ダイアログ後に実行 |
-| フォロー判定 | `isFollowed(service, id)` | 行の `is-followed` と「フォロー中」バッジ |
+| フォロー判定 | `isFollowed(service, id)` | 行の `is-followed` と「フォロー中」バッジ、「フォロー中のみ」フィルター |
 | 検索履歴 | `getSearchHistory` / `addSearchHistory` / `clearSearchHistory` | ホームと共通 |
 | クリップボード | `readClipboardTextSafe` + `extractCreatorFromText` | マウント時と `window` の `focus` 時 |
 | 行の型 | `CreatorRow`（`src/application/creator-index-repository.ts`） | `key`, `service`, `id`, `name`, `publicId`, `updated`, `favorited` |

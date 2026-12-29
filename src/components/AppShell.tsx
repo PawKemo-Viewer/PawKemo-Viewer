@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { useEffect, useRef, type ReactNode } from "react"
 import { t } from "../i18n"
 import type { ResolvedLayout } from "../platform/environment"
 import { goBack, navigate } from "../router"
@@ -11,14 +11,16 @@ interface AppShellProps {
   headerIcon: string
   layout: ResolvedLayout
   currentPath: string
+  routeKey: string
   followCount: number
   hasSession: boolean
   accountId: string
   onSearch: () => void
+  onShowShortcuts: () => void
   children: ReactNode
 }
 
-export function AppShell({ headerIcon, layout, currentPath, followCount, hasSession, accountId, onSearch, children }: AppShellProps) {
+export function AppShell({ headerIcon, layout, currentPath, routeKey, followCount, hasSession, accountId, onSearch, onShowShortcuts, children }: AppShellProps) {
   const accountLabel = hasSession ? accountId || t("nav.accountIdUnknown") : t("nav.login")
   const isPost = currentPath === "post" || currentPath === "invalid-post"
   const isDetail = isPost || currentPath === "creator"
@@ -34,7 +36,23 @@ export function AppShell({ headerIcon, layout, currentPath, followCount, hasSess
           ? t("nav.settings")
           : isPost
             ? t("nav.postDetail")
-            : t("nav.login")
+            : isLogin
+              ? t("nav.login")
+              : t("nav.posts")
+  const mainRef = useRef<HTMLElement>(null)
+  const firstRoute = useRef(true)
+
+  useEffect(() => {
+    document.title = `${pageLabel} - PawKemoViewer`
+  }, [pageLabel])
+
+  useEffect(() => {
+    if (firstRoute.current) {
+      firstRoute.current = false
+      return
+    }
+    mainRef.current?.focus({ preventScroll: true })
+  }, [routeKey])
 
   const backButton = (
     <button
@@ -64,9 +82,19 @@ export function AppShell({ headerIcon, layout, currentPath, followCount, hasSess
 
   return (
     <div className={`app ${isDesktopLayout ? "app-desktop" : "app-mobile"}`}>
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(event) => {
+          event.preventDefault()
+          mainRef.current?.focus()
+        }}
+      >
+        {t("nav.skipToContent")}
+      </a>
       {/* デスクトップ環境では左側ナビゲーションレール (JHenTai 型) */}
       {isDesktopLayout && !isLogin && (
-        <NavigationRail currentPath={currentPath} followCount={followCount} hasSession={hasSession} accountLabel={accountLabel} onSearch={onSearch} />
+        <NavigationRail currentPath={currentPath} followCount={followCount} hasSession={hasSession} accountLabel={accountLabel} onSearch={onSearch} onShowShortcuts={onShowShortcuts} />
       )}
 
       <div className={`app-main-wrapper ${isDetail || isLogin ? "app-reading" : ""}`}>
@@ -79,6 +107,15 @@ export function AppShell({ headerIcon, layout, currentPath, followCount, hasSess
               <span className="topbar-context">{pageLabel}</span>
             </div>
             <div className="top-bar-actions">
+              <button
+                type="button"
+                className="btn-icon top-bar-help"
+                onClick={onShowShortcuts}
+                aria-label={t("shortcuts.open")}
+                title={t("shortcuts.open")}
+              >
+                <NavIcon name="help" />
+              </button>
               <button
                 type="button"
                 className="btn btn-account"
@@ -100,7 +137,12 @@ export function AppShell({ headerIcon, layout, currentPath, followCount, hasSess
           </header>
         )}
 
-        <main className={`content ${isDesktopLayout && isLogin ? "content-naked" : ""} ${isPost ? "content-post" : ""}`}>
+        <main
+          ref={mainRef}
+          id="main-content"
+          tabIndex={-1}
+          className={`content ${isDesktopLayout && isLogin ? "content-naked" : ""} ${isPost ? "content-post" : ""}`}
+        >
           {children}
         </main>
       </div>

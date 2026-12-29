@@ -888,7 +888,13 @@ export function PostPage({
         const hasPrev = lightboxIndex > 0
         const hasNext = lightboxIndex < allFiles.length - 1
         return (
-          <div className="lightbox" onClick={() => setLightboxIndex(null)}>
+          <div
+            className="lightbox"
+            role="dialog"
+            aria-modal="true"
+            aria-label={tr("post.imageViewer")}
+            onClick={() => setLightboxIndex(null)}
+          >
             {isVideoFile(lightbox) ? (
               <video
                 src={fileUrl(lightbox, postContext.service, postContext.postId, proxyReferer)}
@@ -906,18 +912,29 @@ export function PostPage({
                   {lightboxIndex + 1} / {allFiles.length}
                 </span>
               )}
-              <button className="btn" onClick={() => hasPrev && setLightboxIndex(lightboxIndex - 1)} disabled={!hasPrev}>
+              <button
+                className="btn"
+                onClick={() => hasPrev && setLightboxIndex(lightboxIndex - 1)}
+                disabled={!hasPrev}
+                aria-label={tr("post.prev")}
+              >
                 ←
               </button>
               <a href={fileUrl(lightbox, postContext.service, postContext.postId, proxyReferer)} target="_blank" rel="noreferrer" download>
                 {lightbox.name}
               </a>
-              <button className="btn" onClick={() => hasNext && setLightboxIndex(lightboxIndex + 1)} disabled={!hasNext}>
+              <button
+                className="btn"
+                onClick={() => hasNext && setLightboxIndex(lightboxIndex + 1)}
+                disabled={!hasNext}
+                aria-label={tr("post.next")}
+              >
                 →
               </button>
               <button className="btn" onClick={() => setLightboxIndex(null)}>
                 {tr("common.close")}
               </button>
+              <span className="lightbox-hint small">{tr("post.lightboxHint")}</span>
             </div>
           </div>
         )

@@ -12,7 +12,7 @@
 | `#/creator/{service}/{id}` | `creator` | `CreatorPage` | `service`, `id` | `tag` |
 | `#/post/{service}/{creatorId}/{postId}` | `post` | `PostPage` | `service`, `creator`, `id` | ― |
 | 上記の検証に失敗した `#/post/...` | `invalid-post` | インラインの `ErrorBox` | ― | ― |
-| `#/favorites` | `favorites` | `FavoritesPage` | ― | ― |
+| `#/favorites` | `favorites` | `FavoritesPage` | ― | `tab` (`follows` / `account`) |
 | `#/settings` | `settings` | `SettingsPage` | ― | `section` |
 | `#/login` | `login` | `LoginPage` | ― | `next` |
 | 上記以外 | 第 1 セグメントの文字列 | `HomePage`（`switch` の `default`） | ― | 任意 |
@@ -39,7 +39,7 @@
 ### 解析の結果に関する注意
 
 - `#/creator`（1 セグメント）と `#/creator/{service}`（2 セグメント）は条件 4 を満たさず、`path` は `creator` のまま `params` が空になります。`CreatorPage` には `undefined` が渡ります（実機での表示は未確認）。
-- 未知のパス（例 `#/foo`）は `path = "foo"` となり `App` の `default` で `HomePage` が描画されます。`AppShell` の `pageLabel` は該当分岐がないためログイン用の文言になります。
+- 未知のパス（例 `#/foo`）は `path = "foo"` となり `App` の `default` で `HomePage` が描画されます。`AppShell` の `pageLabel` は投稿用の文言になります。
 - `#/settings?section=unknown` は `path=settings` のまま、`SettingsPage` 側で `validSection = null` に落とします。
 
 ## `navigate` と `goBack`
@@ -131,11 +131,18 @@ else navigate(fallback, true)
 | レール / ボトムナビ | 各項目 | `navigate(path)`（push） |
 | モバイル設定のセクション | ← セクション一覧 | `goBack("/settings", "/settings")` |
 
-`App` は `route.path` / `route.params.id` が変わるたびに `window.scrollTo(0, 0)` を実行します。一覧画面は `useScrollMemory` で位置を復元します（[home.md](home.md)、[creator.md](creator.md)）。
+`App` は `route.path` / `route.params.id` / 検索クエリ (`q`) が変わるたびに `window.scrollTo(0, 0)` を実行します。一覧画面は `useScrollMemory` で位置を復元します（[home.md](home.md)、[creator.md](creator.md)）。
+
+## 画面遷移とアクセシビリティ
+
+- 画面本体は `routeKey`（`path` + creator/post の識別子）でキー付けした `.route-view` に描画し、180ms のフェード + 4px 移動を付ける。`prefers-reduced-motion` では無効。
+- `AppShell` はルート遷移後に `main#main-content` へ `focus({ preventScroll: true })` し、`document.title` を `<画面名> - PawKemoViewer` に更新する。初回表示ではフォーカスを奪わない。
+- 先頭に「本文へスキップ」リンク（`.skip-link`）を置き、ハッシュルートを変えずに `main` へフォーカスする。
+- 画面遷移アニメーションは `query` だけの変化（ライブラリのタブ切替、検索語の変更、設定セクション切替）では再生しない。
 
 ## キーボード（デスクトップ）
 
-`App` の `handleKeyDown` が担当します。入力要素（`INPUT` / `TEXTAREA` / `SELECT` / `contentEditable`）にフォーカスがあるときは `Esc` 以外を無効化します。
+`App` の `handleKeyDown` が担当します。入力要素（`INPUT` / `TEXTAREA` / `SELECT` / `contentEditable`）にフォーカスがあるときは `Esc` 以外を無効化します。`?` またはレール / モバイル上部のヘルプボタンで `ShortcutHelp` モーダルを開きます。
 
 | キー | 操作 |
 |---|---|
@@ -145,7 +152,9 @@ else navigate(fallback, true)
 | `S` | `navigate("/settings")` |
 | `/` | `input[type='search']` にフォーカス（無ければ何もしない） |
 | `Ctrl/Cmd + K` | デスクトップのみ。ホームの検索欄にフォーカス、無ければ `/?focus=search` へ遷移 |
-| `Esc` | 上表の戻る |
+| `?` | `ShortcutHelp` を開く。開いている間は `Esc` / `?` で閉じ、他のショートカットを停止 |
+| `Esc` | 上表の戻る、または開いているダイアログ / ライトボックスを閉じる |
+| `Enter` / `Space` | フォーカス中の投稿カードを行として開く |
 | `←` / `→` | 投稿詳細のみ（`PostPage` が実装。通常は投稿の前後、ライトボックス表示中は画像の前後） |
 
 `Ctrl` / `Alt` / `Meta` 付きのキーは `Ctrl/Cmd + K` を除いて無視されます。

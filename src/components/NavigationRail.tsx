@@ -12,9 +12,10 @@ export interface NavigationRailProps {
   hasSession: boolean
   accountLabel: string
   onSearch: () => void
+  onShowShortcuts: () => void
 }
 
-export function NavigationRail({ currentPath, followCount, hasSession, accountLabel, onSearch }: NavigationRailProps) {
+export function NavigationRail({ currentPath, followCount, hasSession, accountLabel, onSearch, onShowShortcuts }: NavigationRailProps) {
   const items = navigationItems(currentPath, followCount)
 
   return (
@@ -51,6 +52,17 @@ export function NavigationRail({ currentPath, followCount, hasSession, accountLa
       </nav>
 
       <div className="nav-rail-bottom">
+        <button
+          type="button"
+          className="nav-rail-btn nav-rail-help"
+          onClick={onShowShortcuts}
+          title={t("shortcuts.open")}
+          aria-label={t("shortcuts.open")}
+        >
+          <span className="nav-rail-icon"><NavIcon name="help" /></span>
+          <span className="nav-rail-label">{t("shortcuts.railLabel")}</span>
+          <span className="kbd nav-rail-help-key" aria-hidden="true">?</span>
+        </button>
         <button
           type="button"
           className="nav-rail-account"

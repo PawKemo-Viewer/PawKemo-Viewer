@@ -54,9 +54,15 @@ export function PostGrid({ posts, onEndReached, loading, done, newIds, viewMode 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, posts.length])
 
+  const initialLoading = Boolean(loading) && posts.length === 0
   return (
-    <div className="post-grid-wrap">
-      {currentView === "list" ? (
+    <div className="post-grid-wrap" aria-busy={Boolean(loading)}>
+      {initialLoading ? (
+        <>
+          <span className="sr-only" role="status">{t("common.loading")}</span>
+          {currentView === "list" ? <SkeletonList /> : <SkeletonGrid />}
+        </>
+      ) : currentView === "list" ? (
         <div className="post-list">
           {posts.map((p) => (
             <PostRow key={`${p.service}:${p.id}`} post={p} isNew={newIds?.has(p.id)} />
@@ -70,8 +76,40 @@ export function PostGrid({ posts, onEndReached, loading, done, newIds, viewMode 
         </div>
       )}
       <div ref={sentinelRef} style={{ height: 1 }} />
-      {loading && <Spinner />}
+      {loading && posts.length > 0 && <Spinner />}
       {done && posts.length > 0 && <div className="grid-end">{t("common.end")}</div>}
+    </div>
+  )
+}
+
+function SkeletonGrid() {
+  return (
+    <div className="post-grid skeleton-grid" aria-hidden="true">
+      {Array.from({ length: 8 }, (_, index) => (
+        <div key={index} className="post-card skeleton-card">
+          <div className="post-card-thumb skeleton-block" />
+          <div className="post-card-info">
+            <div className="skeleton-line skeleton-line-title" />
+            <div className="skeleton-line skeleton-line-meta" />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function SkeletonList() {
+  return (
+    <div className="post-list skeleton-list" aria-hidden="true">
+      {Array.from({ length: 5 }, (_, index) => (
+        <div key={index} className="post-row-item skeleton-row">
+          <div className="post-row-thumb skeleton-block" />
+          <div className="post-row-content">
+            <div className="skeleton-line skeleton-line-title" />
+            <div className="skeleton-line skeleton-line-meta" />
+          </div>
+        </div>
+      ))}
     </div>
   )
 }

@@ -57,6 +57,7 @@ interface NavigationRailProps {
 - 中央は `navigationItems` の 4 項目。`aria-current="page"` と `nav-rail-badge`（99 超は `99+`）。
 - 下部はアカウントボタン（`activateAccount()`）と接続状態ドット、`nav.searchShortcut` のヒント。
 - 幅は 204px。767px 以下では 58px のアイコンレールに折りたたみ、ラベル類を非表示にします。
+- 下部に「ショートカット」ボタン（`?` キーと同じモーダルを開く）とアカウントボタンを並べます。
 
 ## BottomNavigation
 
@@ -98,7 +99,8 @@ interface PostGridProps {
 - `viewMode` 未指定なら設定 `postViewMode`。
 - 無限スクロールは `scroll` / `resize` を `requestAnimationFrame` で集約し、センチネル（高さ 1px の `div`）の `top` が `window.innerHeight + 800` 未満なら `onEndReached()`。
 - `IntersectionObserver` は使っていません（環境によって再発火しないため）。
-- `loading` で `Spinner`、`done && posts.length > 0` で `div.grid-end`（`common.end`）。
+- 初回読み込み（`loading && posts.length === 0`）は `SkeletonGrid`（8 件）または `SkeletonList`（5 行）を表示し、`aria-busy` と `role="status"` の読み上げラベルを付ける。追加読み込み（`loading && posts.length > 0`）は `Spinner`。
+- `done && posts.length > 0` で `div.grid-end`（`common.end`）。
 - キーは `${post.service}:${post.id}`。
 
 ### PostCard / PostRow
@@ -148,6 +150,12 @@ interface PostGridProps {
 | `Empty` | `text?` | `div.empty`。既定 `common.noData` |
 
 `Toggle` は `Feedback.tsx` ではなく `src/components/Toggle.tsx` にあります。
+
+## ShortcutHelp
+
+- `?` キー、レール下部の「ショートカット」ボタン、モバイル上部のヘルプボタンで開くモーダルです。
+- 移動 / 投稿 / 画像ビューアの 3 グループで、`/`、`Ctrl/Cmd + K`、`H`、`C`、`F`、`S`、`?`、`Esc`、`Enter`、`Space`、`←`、`→` を一覧表示します。
+- `role="dialog"`、`aria-modal="true"`、背景クリック、`Esc` / `?` で閉じる、フォーカスを閉じるボタンへ移し、閉じた後に元の要素へ戻します。開いている間は `App` のグローバルショートカットを停止します。
 
 ## Toggle
 
