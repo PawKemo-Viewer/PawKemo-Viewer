@@ -61,7 +61,7 @@
 | コード監査 (0.7.0) | 未使用コード 27 件の翻訳キーと 8 関数を削除、CSS を 13 ファイルへ分割、Rust を rustfmt で整形。詳細は [2026-12-29 監査](audit/2026-12-29-code-audit-0.7.0.md) |
 | `cargo test --lib --manifest-path src-tauri/Cargo.toml` | 18 件成功 |
 | ローカル `cargo check --manifest-path src-tauri/Cargo.toml` / `--features debug-diag` | 成功（`src-tauri/icons` を作業コピーへ配置した環境。通常 / 診断とも警告なし） |
-| CI: Build Tauri / Android Build（`76294b40`） | 成功（`52532309123` / `52532309118`）。最新コミットの結果は Actions を確認 |
+| CI: Build Tauri / Android Build（`d1a81e90`） | 成功（`52579751813` / `52579751735`） |
 
 デスクトップの外部ページは Windows 実機で Referer 送信と画像保存を確認しました。macOS / Linux は CI のビルド確認までです。
 
