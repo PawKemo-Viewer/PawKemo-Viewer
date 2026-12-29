@@ -140,7 +140,7 @@ PawKemo Viewer は、投稿画像を主役に据えた編集的ギャラリー U
 - **IBM Carbon**: 2x グリッド、間隔トークン (2 / 4 / 8 / 12 / 16 / 24 / 32 / 40 / 48 / 64)、文字スケール。
 - **Ant Design**: 操作部品の高さ (32 / 40 / 48)、24 カラムのグリッド思想、情報密度の高い画面での整列。
 
-このファイルは AI エージェントと開発者が同じ視覚規則を共有するための正本である。YAML front matter のトークンは `src/styles.css` の CSS 変数と一致させ、`npm run check:design` が差分・生の px 指定・コントラスト比を検査する。画面や部品を追加するときは、この文書のトークンと規則を先に参照する。
+このファイルは AI エージェントと開発者が同じ視覚規則を共有するための正本である。YAML front matter のトークンは `src/styles/` の CSS 変数と一致させ、`npm run check:design` が差分・生の px 指定・コントラスト比を検査する。画面や部品を追加するときは、この文書のトークンと規則を先に参照する。
 
 ## Colors
 
@@ -239,7 +239,7 @@ Apple HIG のサイズクラスと Material 3 の適応レイアウトを 4 つ�
 
 ## Do and Don't
 
-- Do: 新しい値を使う前に、このファイルと `src/styles.css` のトークンを再利用する。
+- Do: 新しい値を使う前に、このファイルと `src/styles/` のトークンを再利用する。
 - Do: 間隔は `--space-*`、文字は `--text-*` / `--leading-*`、角丸は `--radius-*`、操作部品は `--control-*` だけを使う。
 - Do: ダークとライト、compact と expanded の両方で確認し、`npm run check:design` を通す。
 - Do: 日本語の文章は UTF-8、Shift_JIS の文字範囲に収める。
@@ -251,4 +251,4 @@ Apple HIG のサイズクラスと Material 3 の適応レイアウトを 4 つ�
 
 ## Token Sync
 
-`DESIGN.md` の `colors.dark` と `colors.light` は `src/styles.css` の `:root` と `:root[data-theme="light"]` に対応する。`rounded` は `--radius-sm` / `--radius` / `--radius-lg` / `--radius-pill`、`spacing` は `--space-*`、`type.size` は `--text-*`、`type.leading` は `--leading-*`、`control` は `--control-*` に対応する。同期検査、CSS の生 px 検査、コントラスト比の検査は `scripts/check-design.mjs` が行い、`npm run build` から実行される。
+`DESIGN.md` の `colors.dark` と `colors.light` は `src/styles/` の `:root` と `:root[data-theme="light"]` に対応する。`rounded` は `--radius-sm` / `--radius` / `--radius-lg` / `--radius-pill`、`spacing` は `--space-*`、`type.size` は `--text-*`、`type.leading` は `--leading-*`、`control` は `--control-*` に対応する。同期検査、CSS の生 px 検査、コントラスト比の検査は `scripts/check-design.mjs` が行い、`npm run build` から実行される。

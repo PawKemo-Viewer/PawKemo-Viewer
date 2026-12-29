@@ -10,13 +10,13 @@ const DESKTOP_UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36"
 
 /** 実行中の WebView の UA (端末の実 UA) */
-export function deviceUserAgent(): string {
+function deviceUserAgent(): string {
   if (typeof navigator !== "undefined" && navigator.userAgent) return navigator.userAgent
   return DESKTOP_UA
 }
 
 /** アプリ独自 UA (pawchive の公開 API では許容される) */
-export async function appUserAgent(): Promise<string> {
+async function appUserAgent(): Promise<string> {
   let version = "0"
   try {
     version = await getVersion()
@@ -36,7 +36,7 @@ function platformName(): string {
 }
 
 /** 設定に応じた UA 文字列 */
-export async function selectedUserAgent(): Promise<string> {
+async function selectedUserAgent(): Promise<string> {
   switch (getSettings().userAgentMode) {
     case "app":
       return appUserAgent()

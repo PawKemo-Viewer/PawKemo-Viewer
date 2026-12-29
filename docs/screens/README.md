@@ -71,9 +71,9 @@ PawKemoViewer の画面一覧、共通シェル、レイアウト切替、共通
 | 767px 以下 | コンパクト。`app-mobile` で下部ナビゲーション、強制デスクトップ時はレール 58px のアイコンのみ。設定ナビは 2 列 |
 | 768px 以上 | レイアウト切替の境界（`App`）。投稿グリッドの最小列幅 200px、投稿詳細のファイル最小列 240px、FAB の下端 24px |
 | 900px 以下 | レールは 204px のままブランドアイコンを 32px に縮小、本文の左右余白 20px |
-| 1000px 以上 | ホームの検索パネルが 2 カラム化（`styles.css`） |
+| 1000px 以上 | ホームの検索パネルが 2 カラム化（`src/styles/`） |
 
-数値は `src/styles.css` の実測値です。レールは 204px（768px 以上）、58px（767px 以下）です。`content` は `max-width: 1320px`（投稿詳細は 920px）で中央寄せです。画面遷移時は `.route-view` のフェード + 4px 移動（180ms、`prefers-reduced-motion` で無効）、`main` へのフォーカス移動、`document.title` の更新を行います。一覧の初回読み込みはスケルトン表示です。
+数値は `src/styles/` の実測値です。レールは 204px（768px 以上）、58px（767px 以下）です。`content` は `max-width: 1320px`（投稿詳細は 920px）で中央寄せです。画面遷移時は `.route-view` のフェード + 4px 移動（180ms、`prefers-reduced-motion` で無効）、`main` へのフォーカス移動、`document.title` の更新を行います。一覧の初回読み込みはスケルトン表示です。
 
 ## 全体レイアウト
 

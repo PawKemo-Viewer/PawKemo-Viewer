@@ -62,11 +62,11 @@ main.tsx / App.tsx / pages / components
 | `src/platform/families/mobile.ts` | モバイル向けサービス束(戻る・終了・SAF) | native, build-flags, Tauri app/core |
 | `src/platform/families/native.ts` | Tauri 共通サービス(API transport / ファイル / locale / ログ) | Tauri core, browser, build-flags |
 | `src/platform/families/web.ts` | ブラウザー向けサービス束 | browser, build-flags |
-| `src/platform/index.ts` | contracts / runtime / families の再エクスポート | 同層 |
 | `src/platform/runtime.ts` | 実行 family の決定とサービスのシングルトン化 | environment, contracts, families |
 | `src/App.tsx` | シェル・ルート切替・テーマ・キーボード・戻る操作 | pages, components, api, i18n, router |
 | `src/account-action.ts` | アカウントボタンのログイン/ログアウト動作 | api, i18n, router |
 | `src/api.ts` | pawchive API、スケジューラ、GET キャッシュ、設定、URL 生成 | domain, infrastructure(型), db, log, platform |
+| `src/styles/` | トークン、シェル、部品、画面、オーバーレイ、デザイン刷新の CSS (13 ファイル) | なし |
 | `src/app-icon.ts` | テーマに応じたランチャーアイコン同期 | platform/runtime, Tauri core |
 | `src/backup.ts` | バックアップの生成・検証・復元 | api, follows, db, platform, post-thumbnail-cache |
 | `src/build-flags.ts` | `VITE_DEBUG_DIAG` のビルド時定数 | なし |
@@ -388,9 +388,6 @@ Tauri 共通サービス。API transport、ファイル、locale、クリップ�
 
 - 内部: `files.exportText` は Blob + `<a download>` で保存し、URL を 1 秒後に revoke。`locale.listExternal` は常に null、DEBUG_DIAG 時のみ `write` が throw、`delete` が false。`lifecycle.onBackRequested` は何もしない解除関数、`exit` は throw
 - 失敗時: `exit` は `Error("Exit is not supported by the browser platform adapter")` を throw
-
-### src/platform/index.ts
-`contracts` / `runtime` / `families` の再エクスポート(`export *` 3 行)。
 
 ### src/platform/runtime.ts
 実行 family を 1 度だけ決定し、サービス束をシングルトン化します。

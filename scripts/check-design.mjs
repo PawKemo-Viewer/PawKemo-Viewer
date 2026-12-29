@@ -1,11 +1,20 @@
 #!/usr/bin/env node
 // DESIGN.md のトークン、CSS 変数、コントラスト比、生 px 指定を検査する。
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
 const design = readFileSync(resolve(root, "DESIGN.md"), "utf8");
-const css = readFileSync(resolve(root, "src/styles.css"), "utf8");
+function readCss(directory) {
+  let css = "";
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const path = resolve(directory, entry.name);
+    if (entry.isDirectory()) css += readCss(path);
+    else if (entry.name.endsWith(".css")) css += `\n${readFileSync(path, "utf8")}`;
+  }
+  return css;
+}
+const css = readCss(resolve(root, "src"));
 
 const errors = [];
 function fail(message) {
@@ -81,7 +90,7 @@ function declarations(block) {
 
 const darkRoot = extractBlock(/(?:^|\n):root\s*\{([\s\S]*?)\n\}/);
 const lightRoot = extractBlock(/(?:^|\n):root\[data-theme="light"\]\s*\{([\s\S]*?)\n\}/);
-if (!darkRoot) fail("src/styles.css に :root ブロックがありません");
+if (!darkRoot) fail("src/styles/ に :root ブロックがありません");
 
 const darkCss = declarations(darkRoot);
 const lightCss = { ...darkCss, ...declarations(lightRoot) };

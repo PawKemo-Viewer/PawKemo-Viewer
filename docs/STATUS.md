@@ -60,6 +60,7 @@
 | `npm run check:locales` | 成功 |
 | `npm run check:design` | 成功（トークン一致、コントラスト 20 組、生 px 検査） |
 | `npm run build` | 成功 |
+| コード監査 (0.7.0) | 未使用コード 27 件の翻訳キーと 8 関数を削除、CSS を 13 ファイルへ分割。詳細は [2026-12-29 監査](audit/2026-12-29-code-audit-0.7.0.md) |
 | `npm run build:debug` | 成功 |
 | `cargo test --lib --manifest-path src-tauri/Cargo.toml` | 16 件成功 |
 | `cargo check --manifest-path src-tauri/Cargo.toml` | 成功（warning 6 件） |

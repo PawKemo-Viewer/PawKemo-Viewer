@@ -1,0 +1,196 @@
+/* ------------------------------------------------------------------ */
+/* デスクトップ ナビゲーションレール (JHenTai 型)                       */
+/* ------------------------------------------------------------------ */
+
+.nav-rail {
+  width: 74px;
+  min-width: 74px;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  background: var(--bg2);
+  border-right: 1px solid var(--bg3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-md) 0 var(--space-sm);
+  z-index: 30;
+  box-sizing: border-box;
+}
+
+.nav-rail-top {
+  margin-bottom: var(--space-xl);
+}
+
+.nav-rail-logo {
+  font-size: var(--text-4xl);
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.15s ease;
+}
+.nav-rail-logo:hover {
+  transform: scale(1.1);
+}
+
+.nav-rail-items {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  width: 100%;
+  align-items: center;
+}
+
+.nav-rail-btn {
+  width: 58px;
+  height: 52px;
+  border-radius: var(--radius);
+  border: none;
+  background: transparent;
+  color: var(--fg2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.nav-rail-btn:hover {
+  background: var(--bg3);
+  color: var(--fg);
+}
+
+.nav-rail-btn.active {
+  background: color-mix(in srgb, var(--accent) 18%, var(--bg3));
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.nav-rail-icon {
+  font-size: var(--text-2xl);
+  position: relative;
+  line-height: 1;
+}
+
+.nav-rail-label {
+  font-size: var(--text-2xs);
+  line-height: 1;
+}
+
+.nav-rail-badge {
+  position: absolute;
+  top: -4px;
+  right: -8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--text-2xs);
+  font-weight: 800;
+  border-radius: var(--radius);
+  padding: var(--space-2xs) var(--space-xs);
+  min-width: 12px;
+  text-align: center;
+}
+
+.nav-rail-bottom {
+  margin-top: auto;
+}
+
+.nav-rail-hint {
+  font-size: var(--text-lg);
+  opacity: 0.5;
+  cursor: help;
+  padding: var(--space-xs);
+}
+
+.kbd {
+  background: var(--bg3);
+  border: 1px solid color-mix(in srgb, var(--fg2) 30%, transparent);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2xs) var(--space-xs);
+  font-family: monospace;
+  font-size: var(--text-2xs);
+  color: var(--fg);
+}
+
+/* ------------------------------------------------------------------ */
+/* ヘッダー / ナビ                                                     */
+/* ------------------------------------------------------------------ */
+
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  /* Tauri モバイルのステータスバー (時計/通知) と重ならないよう上部に safe area を確保 */
+  padding-top: calc(var(--space-md) + env(safe-area-inset-top, 0px));
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--bg3);
+}
+
+.logo {
+  font-weight: 700;
+  font-size: var(--text-xl);
+  cursor: pointer;
+  color: var(--fg);
+}
+.logo.small {
+  font-size: var(--text-2xl);
+}
+.logo-icon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  flex: none;
+}
+.logo.small .logo-icon {
+  width: 21px;
+  height: 21px;
+}
+
+.detail-bar {
+  justify-content: space-between;
+}
+
+.bottom-nav button {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-sm) 0 var(--space-xs);
+  background: none;
+  border: none;
+  color: var(--fg2);
+  font-size: var(--text-2xs);
+  cursor: pointer;
+}
+.bottom-nav button span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-2xs);
+}
+.bottom-nav .nav-active {
+  color: var(--accent);
+}
+
+.content {
+  flex: 1;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--space-lg) var(--space-lg) calc(var(--space-5xl) + var(--space-md) + env(safe-area-inset-bottom));
+}
+.content.content-naked {
+  padding-bottom: var(--space-xl);
+}
+

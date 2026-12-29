@@ -43,7 +43,7 @@ export function setFavoritePost(service: string, id: string, on: boolean): void 
   notify()
 }
 
-export function clearFavoritePostsCache(): void {
+function clearFavoritePostsCache(): void {
   requestSeq += 1
   favoritePostKeys = null
   fetchedAt = 0

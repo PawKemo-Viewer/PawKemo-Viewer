@@ -3,7 +3,7 @@ import { classifyDownload, type DownloadRecord } from "../domain/download-histor
 import type { DownloadOutcome } from "../domain/download"
 import { recordDownload } from "./history"
 
-export type DownloadPhase = "idle" | "running" | "done" | "error"
+type DownloadPhase = "idle" | "running" | "done" | "error"
 
 export interface DownloadStatus {
   phase: DownloadPhase

@@ -219,5 +219,3 @@ export function HomePage({ query }: { query: URLSearchParams }) {
     </div>
   )
 }
-
-export { MIN_QUERY }

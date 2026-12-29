@@ -137,7 +137,7 @@ function postPath(post: PawPost): string | null {
   return `/post/${post.service}/${encodeURIComponent(post.user)}/${encodeURIComponent(post.id)}`
 }
 
-export function PostCard({ post, isNew }: { post: PawPost; isNew?: boolean }) {
+function PostCard({ post, isNew }: { post: PawPost; isNew?: boolean }) {
   const onClick = useCallback(() => {
     const path = postPath(post)
     if (path) navigate(path)
@@ -179,7 +179,7 @@ export function PostCard({ post, isNew }: { post: PawPost; isNew?: boolean }) {
 }
 
 /** リスト表示用の行カード (EhViewer / FANBOX Viewer の行型レイアウト参考) */
-export function PostRow({ post, isNew }: { post: PawPost; isNew?: boolean }) {
+function PostRow({ post, isNew }: { post: PawPost; isNew?: boolean }) {
   const onClick = useCallback(() => {
     const path = postPath(post)
     if (path) navigate(path)

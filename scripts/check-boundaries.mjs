@@ -19,6 +19,15 @@ const composition = "application/composition.ts"
 const isPresentation = (path) => /^(pages\/|components\/|App\.tsx$|main\.tsx$)/.test(path)
 
 function allows(from, to, specifier) {
+  const isBare = !specifier.startsWith(".") && !specifier.startsWith("/")
+  if (isBare) {
+    // ドメインとアプリケーションは React / Tauri に依存しない。
+    if (from.startsWith("domain/")) return false
+    if ((from.startsWith("application/") && from !== composition) || from.startsWith("infrastructure/")) {
+      return !/^(react(?:-dom)?|@tauri-apps\/|i18next|react-i18next)/.test(specifier)
+    }
+    return true
+  }
   if (from.startsWith("domain/")) return to.startsWith("domain/")
   if (from.startsWith("application/") && from !== composition) {
     return to.startsWith("domain/") ||
@@ -29,6 +38,8 @@ function allows(from, to, specifier) {
     if (isPresentation(to)) return false
     if (to.startsWith("application/")) return /^application\/[^/]+-repository\.ts$/.test(to)
   }
+  if (from.startsWith("components/") && (to.startsWith("pages/") || to === "App.tsx" || to === "main.tsx")) return false
+  if (from.startsWith("pages/") && (to.startsWith("pages/") || to === "App.tsx" || to === "main.tsx")) return false
   if (isPresentation(from) && to.startsWith("infrastructure/")) return false
   if (from.startsWith("downloads/")) {
     return !isPresentation(to) && to !== "i18n.ts" &&

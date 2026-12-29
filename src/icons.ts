@@ -184,18 +184,3 @@ export async function clearIconCache(): Promise<number> {
 export async function creatorIconInfo(): Promise<{ count: number; bytes: number }> {
   return invoke<{ count: number; bytes: number }>("creator_icon_cache_info")
 }
-
-/** アイコンの保存・キャッシュ動作確認用 (設定 → キャッシュに表示する件数) */
-export async function iconCacheCount(): Promise<number> {
-  try {
-    const d = await db()
-    return await new Promise<number>((resolve) => {
-      const tx = d.transaction(STORE, "readonly")
-      const r = tx.objectStore(STORE).count()
-      r.onsuccess = () => resolve(r.result)
-      r.onerror = () => resolve(0)
-    })
-  } catch {
-    return 0
-  }
-}

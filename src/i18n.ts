@@ -160,5 +160,3 @@ export function formatLocaleIssues(issues: LocaleIssue[]): string {
   }
   return shown.join(" / ")
 }
-
-export default i18n

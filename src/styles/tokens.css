@@ -1,0 +1,123 @@
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../assets/fonts/dm-sans-latin.woff2") format("woff2");
+}
+
+:root {
+  --font-sans: "DM Sans", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", Meiryo, system-ui, sans-serif;
+  --font-mono: ui-monospace, Consolas, monospace;
+  --bg: #111214;
+  --bg2: #1A1C1F;
+  --bg3: #272A2F;
+  --fg: #F5F3EF;
+  --fg2: #A9ABB2;
+  --accent: #E89578;
+  --accent2: #7FB8B0;
+  --danger: #FF8F8A;
+  --on-accent: #1A1310;
+  --accent-surface: #34231D;
+  --surface-border: #2E3136;
+  --surface-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-lift: 0 10px 28px rgba(0, 0, 0, 0.22);
+  --success: #6FCF97;
+  --warn: #E8B664;
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+  --space-2xs: 2px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --space-3xl: 40px;
+  --space-4xl: 48px;
+  --space-5xl: 64px;
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 18px;
+  --text-2xl: 20px;
+  --text-3xl: 24px;
+  --text-4xl: 28px;
+  --text-5xl: 32px;
+  --text-6xl: 40px;
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.65;
+  --control-sm: 32px;
+  --control-md: 40px;
+  --control-lg: 44px;
+  --control-xl: 48px;
+  color-scheme: dark;
+}
+
+/* ライトテーマ (設定 → 表示 で切替) */
+:root[data-theme="light"] {
+  --bg: #F7F5F2;
+  --bg2: #FFFFFF;
+  --bg3: #ECEAE5;
+  --fg: #16181B;
+  --fg2: #62666D;
+  --accent: #A94730;
+  --accent2: #2E6E68;
+  --danger: #B3261E;
+  --on-accent: #FFFFFF;
+  --accent-surface: #F3E7E1;
+  --surface-border: #E2DED8;
+  --surface-shadow: 0 1px 2px rgba(22, 24, 27, 0.06);
+  --shadow-lift: 0 10px 26px rgba(22, 24, 27, 0.09);
+  --success: #237A57;
+  --warn: #8A5A12;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* デスクトップレイアウト (JHenTai の左アイコンレール型) */
+.app.app-desktop {
+  flex-direction: row;
+}
+
+.app-main-wrapper {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app-desktop .content {
+  padding-bottom: var(--space-2xl);
+}
+

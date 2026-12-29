@@ -1,0 +1,46 @@
+/* ------------------------------------------------------------------ */
+/* タグチップ                                                          */
+/* ------------------------------------------------------------------ */
+
+.tag-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+.chip {
+  border: 1px solid var(--bg3);
+  background: var(--bg2);
+  color: var(--fg2);
+  border-radius: var(--radius-pill);
+  padding: var(--space-xs) var(--space-md);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+.chip:hover {
+  color: var(--fg);
+}
+.chip-active {
+  background: color-mix(in srgb, var(--accent) 25%, var(--bg2));
+  color: var(--fg);
+  border-color: var(--accent);
+}
+.chip-count {
+  opacity: 0.7;
+  font-size: var(--text-2xs);
+}
+.chip-more {
+  border-style: dashed;
+}
+
+/* ------------------------------------------------------------------ */
+/* 検索履歴チップ                                                      */
+/* ------------------------------------------------------------------ */
+
+.history-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: var(--space-xs) 0 var(--space-sm);
+  align-items: center;
+}
+

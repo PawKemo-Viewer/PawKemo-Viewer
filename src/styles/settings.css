@@ -1,0 +1,189 @@
+/* ------------------------------------------------------------------ */
+/* タブ / 設定                                                         */
+/* ------------------------------------------------------------------ */
+
+.tabs {
+  display: flex;
+  gap: var(--space-xs);
+}
+.tab {
+  flex: 1;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius);
+  border: 1px solid var(--bg3);
+  background: var(--bg2);
+  color: var(--fg2);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.tab-active {
+  background: var(--bg3);
+  color: var(--fg);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.settings h2 {
+  font-size: var(--text-lg);
+  margin: var(--space-md) 0 0;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  font-size: var(--text-sm);
+}
+.field small {
+  color: var(--fg2);
+  line-height: var(--leading-normal);
+}
+.field code {
+  background: var(--bg3);
+  padding: var(--space-2xs) var(--space-xs);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-2xs);
+}
+.settings-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+.ok {
+  color: var(--success);
+  font-size: var(--text-sm);
+}
+
+/* FANBOX Viewer 型の設定セクション: アクセント色の小見出し + 2 行項目 */
+.settings-section {
+  background: var(--bg2);
+  border: 1px solid var(--bg3);
+  border-radius: var(--radius);
+  padding: var(--space-md) var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.section-label {
+  color: var(--accent);
+  font-size: var(--text-xs);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.setting-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+/* 左右スイッチ型トグル: 現在の状態を状態テキスト + ノブ位置で明示 */
+.toggle-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-shrink: 0;
+}
+.toggle-state {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  min-width: 7em;
+  text-align: right;
+  color: var(--fg2);
+}
+.toggle-state.is-on {
+  color: var(--accent);
+}
+.toggle-switch {
+  position: relative;
+  width: 46px;
+  height: 26px;
+  flex: 0 0 46px;
+  padding: 0;
+  border: 1px solid var(--bg3);
+  border-radius: var(--radius-pill);
+  background: var(--bg3);
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.toggle-switch.is-on {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.toggle-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--fg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  transition: transform 0.18s ease;
+}
+.toggle-switch.is-on .toggle-switch-thumb {
+  transform: translateX(20px);
+  background: var(--on-accent);
+}
+.setting-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 160px;
+  flex: 1;
+}
+.setting-text small {
+  color: var(--fg2);
+  line-height: var(--leading-normal);
+}
+
+/* セグメントボタン (テーマ切替等) */
+.locale-select {
+  min-width: 10rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--radius);
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.locale-select option {
+  background: var(--bg2);
+  color: var(--fg);
+}
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--bg3);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.seg {
+  padding: var(--space-sm) var(--space-md);
+  border: none;
+  background: var(--bg3);
+  color: var(--fg2);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+.seg-active {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+/* ログビューア */
+.log-view {
+  max-height: 260px;
+  overflow: auto;
+  background: var(--bg);
+  border: 1px solid var(--bg3);
+  border-radius: var(--radius-sm);
+  padding: var(--space-sm) var(--space-sm);
+  font-size: var(--text-2xs);
+  line-height: var(--leading-normal);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+

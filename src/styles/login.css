@@ -1,0 +1,63 @@
+/* ------------------------------------------------------------------ */
+/* ログイン                                                            */
+/* ------------------------------------------------------------------ */
+
+.login-page {
+  align-items: center;
+  padding-top: 6vh;
+}
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--bg2);
+  border: 1px solid var(--bg3);
+  border-radius: var(--radius-lg);
+  padding: var(--space-xl) var(--space-xl) var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.login-card h1 {
+  margin: 0;
+  font-size: var(--text-2xl);
+  text-align: center;
+}
+.login-desc {
+  color: var(--fg2);
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+  margin: 0;
+}
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.login-submit {
+  justify-content: center;
+  padding: var(--space-md);
+  font-size: var(--text-md);
+}
+.login-result {
+  font-size: var(--text-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius);
+  background: var(--bg3);
+}
+.login-result.ok {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 10%, var(--bg2));
+}
+.login-result.login-error {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, var(--bg2));
+}
+.login-status {
+  color: var(--fg2);
+  font-size: var(--text-xs);
+}
+.login-links {
+  display: flex;
+  justify-content: center;
+}
+

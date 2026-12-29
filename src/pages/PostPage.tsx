@@ -23,6 +23,7 @@ import { saveImages } from "../downloads/controller"
 import { collectArticleImages, collectAttachmentImages, collectExternalPages, isImageFileName } from "../post-download"
 import type { DownloadImage, DownloadOutcome } from "../domain/download"
 import { PostDownloadFeedback } from "../components/PostDownloadFeedback"
+import { PostLightbox } from "../components/PostLightbox"
 import { parseOriginalPostLink } from "../original-post-link"
 import { resolveOriginalPost } from "../original-post-navigation"
 import { DEBUG_DIAG } from "../build-flags"
@@ -883,62 +884,18 @@ export function PostPage({
         )}
       </div>
 
-      {lightboxIndex !== null && allFiles[lightboxIndex] && (() => {
-        const lightbox = allFiles[lightboxIndex]
-        const hasPrev = lightboxIndex > 0
-        const hasNext = lightboxIndex < allFiles.length - 1
-        return (
-          <div
-            className="lightbox"
-            role="dialog"
-            aria-modal="true"
-            aria-label={tr("post.imageViewer")}
-            onClick={() => setLightboxIndex(null)}
-          >
-            {isVideoFile(lightbox) ? (
-              <video
-                src={fileUrl(lightbox, postContext.service, postContext.postId, proxyReferer)}
-                controls
-                autoPlay
-                playsInline
-                onClick={(e) => e.stopPropagation()}
-              />
-            ) : (
-              <img src={fileUrl(lightbox, postContext.service, postContext.postId, proxyReferer)} alt={lightbox.name} onClick={(e) => e.stopPropagation()} />
-            )}
-            <div className="lightbox-caption" onClick={(e) => e.stopPropagation()}>
-              {allFiles.length > 1 && (
-                <span className="lightbox-pos">
-                  {lightboxIndex + 1} / {allFiles.length}
-                </span>
-              )}
-              <button
-                className="btn"
-                onClick={() => hasPrev && setLightboxIndex(lightboxIndex - 1)}
-                disabled={!hasPrev}
-                aria-label={tr("post.prev")}
-              >
-                ←
-              </button>
-              <a href={fileUrl(lightbox, postContext.service, postContext.postId, proxyReferer)} target="_blank" rel="noreferrer" download>
-                {lightbox.name}
-              </a>
-              <button
-                className="btn"
-                onClick={() => hasNext && setLightboxIndex(lightboxIndex + 1)}
-                disabled={!hasNext}
-                aria-label={tr("post.next")}
-              >
-                →
-              </button>
-              <button className="btn" onClick={() => setLightboxIndex(null)}>
-                {tr("common.close")}
-              </button>
-              <span className="lightbox-hint small">{tr("post.lightboxHint")}</span>
-            </div>
-          </div>
-        )
-      })()}
+      {lightboxIndex !== null && allFiles[lightboxIndex] && (
+        <PostLightbox
+          file={allFiles[lightboxIndex]}
+          index={lightboxIndex}
+          total={allFiles.length}
+          service={postContext.service}
+          postId={postContext.postId}
+          referer={proxyReferer}
+          onNavigate={setLightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+        />
+      )}
     </div>
   )
 }

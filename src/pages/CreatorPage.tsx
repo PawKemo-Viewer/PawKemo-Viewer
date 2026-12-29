@@ -1,7 +1,7 @@
 import { getApplication } from "../application/composition"
 import { POST_PAGE_SIZE } from "../application/post-pages"
 import { useCallback, useEffect, useRef, useState } from "react"
-import { creatorUrl, ApiError, getSettings, updateSettings } from "../api"
+import { creatorUrl, getSettings, updateSettings } from "../api"
 import type { PawPost, PawTag } from "../types"
 import { Spinner, ErrorBox } from "../components/Feedback"
 import { PostGrid } from "../components/PostGrid"
@@ -168,14 +168,6 @@ export function CreatorPage({ service, id }: { service: string; id: string }) {
         onEndReached={loading || done ? undefined : () => load(offset + POST_PAGE_SIZE, false)}
       />
       {!loading && !error && posts.length === 0 && done && <div className="empty">{t("home.empty")}</div>}
-    </div>
-  )
-}
-
-export function CreatorNotFound() {
-  return (
-    <div className="page">
-      <ErrorBox error={new ApiError(404, t("creator.notFound"))} />
     </div>
   )
 }

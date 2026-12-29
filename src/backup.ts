@@ -17,7 +17,7 @@ export const BACKUP_TYPE = "pawkemoviewer-backup"
 export const MAX_BACKUP_BYTES = 5 * 1024 * 1024
 const BACKUP_VERSION = 1
 
-export interface BackupData {
+interface BackupData {
   type: string
   version: number
   exportedAt: string
@@ -40,7 +40,7 @@ export async function buildBackup(): Promise<string> {
 }
 
 /** バックアップ JSON を検証してパースする */
-export function parseBackup(text: string): BackupData {
+function parseBackup(text: string): BackupData {
   if (typeof text !== "string" || text.length > MAX_BACKUP_BYTES || new TextEncoder().encode(text).length > MAX_BACKUP_BYTES) throw new Error("バックアップファイルが大きすぎます")
   let j: unknown
   try {

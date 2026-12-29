@@ -1,16 +1,6 @@
 import { useEffect, useState, useRef } from "react"
 import { getPlatformRuntime } from "./platform/runtime"
 
-/** 値の変更を delay ms 遅延させて反映する (検索入力用) */
-export function useDebounced<T>(value: T, delay = 400): T {
-  const [v, setV] = useState(value)
-  useEffect(() => {
-    const t = setTimeout(() => setV(value), delay)
-    return () => clearTimeout(t)
-  }, [value, delay])
-  return v
-}
-
 // ---------------------------------------------------------------------------
 // スクロール位置の記憶 (戻るナビゲーション時に復元)
 // ---------------------------------------------------------------------------
@@ -27,7 +17,7 @@ function readMap(): ScrollMap {
   }
 }
 
-export function saveScroll(key: string, y: number) {
+function saveScroll(key: string, y: number) {
   const map = readMap()
   map[key] = Math.round(y)
   try {
@@ -37,7 +27,7 @@ export function saveScroll(key: string, y: number) {
   }
 }
 
-export function loadScroll(key: string): number {
+function loadScroll(key: string): number {
   return readMap()[key] || 0
 }
 

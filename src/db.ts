@@ -122,7 +122,7 @@ const ROMA_COMBO: Record<string, string> = {
 
 /** ひらがな/カタカナ混在文字列 → ローマ字 (検索クエリ変換用)。
  * かな入力「たては」「タテハ」→ "tateha" として slug (public_id) にマッチさせる */
-export function kanaToRomaji(s: string): string {
+function kanaToRomaji(s: string): string {
   const hira = kataToHira(s)
   let out = ""
   for (let i = 0; i < hira.length; i++) {
@@ -404,7 +404,7 @@ export async function clearCreatorCache() {
 // meta
 // ---------------------------------------------------------------------------
 
-export async function setMeta(key: string, value: unknown) {
+async function setMeta(key: string, value: unknown) {
   await tx("meta", "readwrite", (s) => s.put({ key, value }))
 }
 
@@ -486,10 +486,6 @@ export async function getSeen(key: string): Promise<SeenEntry | undefined> {
 
 export async function getAllSeen(): Promise<SeenEntry[]> {
   return tx("seen", "readonly", (s) => s.getAll())
-}
-
-export async function deleteSeen(key: string) {
-  await tx("seen", "readwrite", (s) => s.delete(key))
 }
 
 /** Replace the complete read-state set atomically (backup restore). */

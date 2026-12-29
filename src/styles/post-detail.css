@@ -1,0 +1,200 @@
+/* ------------------------------------------------------------------ */
+/* 投稿詳細                                                            */
+/* ------------------------------------------------------------------ */
+
+.post-title-wrap {
+  overflow-wrap: anywhere;
+}
+
+.post-page .post-title-wrap h1 {
+  font-size: var(--text-xl);
+  line-height: var(--leading-snug);
+  margin: 0;
+}
+.post-meta {
+  color: var(--fg2);
+  font-size: var(--text-xs);
+  margin-top: var(--space-xs);
+}
+.post-files {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--space-sm);
+}
+@media (min-width: 768px) {
+  .post-files {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+}
+.post-file {
+  margin: 0;
+  background: var(--bg2);
+  border: 1px solid var(--bg3);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.post-file img {
+  width: 100%;
+  height: auto;
+  display: block;
+  cursor: zoom-in;
+}
+.post-file figcaption {
+  padding: var(--space-xs) var(--space-sm);
+  font-size: var(--text-2xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.post-file figcaption a {
+  color: var(--fg2);
+}
+
+.post-content {
+  background: var(--bg2);
+  border: 1px solid var(--bg3);
+  border-radius: var(--radius);
+  padding: var(--space-xs) var(--space-lg);
+  font-size: var(--text-md);
+  line-height: var(--leading-relaxed);
+  overflow-wrap: anywhere;
+}
+.post-content img {
+  max-width: 100%;
+  height: auto;
+}
+.post-content a {
+  color: var(--accent);
+}
+.post-embed {
+  background: var(--bg2);
+  border: 1px solid var(--bg3);
+  border-radius: var(--radius);
+  padding: var(--space-sm) var(--space-md);
+  font-size: var(--text-2xs);
+  overflow: auto;
+}
+
+.post-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.section {
+  background: var(--bg2);
+  border: 1px solid var(--bg3);
+  border-radius: var(--radius);
+  padding: var(--space-md) var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.section h3 {
+  margin: 0;
+  font-size: var(--text-md);
+}
+.section-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.mono {
+  font-family: ui-monospace, Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+.small {
+  font-size: var(--text-2xs);
+}
+.hash-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-sm);
+}
+
+.comment-list,
+.revision-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.comment {
+  border-top: 1px solid var(--bg3);
+  padding-top: var(--space-sm);
+}
+.comment-head {
+  color: var(--fg2);
+  font-size: var(--text-xs);
+  margin-bottom: var(--space-xs);
+}
+.comment-body {
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  overflow-wrap: anywhere;
+}
+.revision-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+.revision-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.revision-selector-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--fg2);
+}
+.revision-selector {
+  max-width: min(62vw, 360px);
+  min-width: 180px;
+  padding: var(--space-sm) var(--space-sm);
+  border: 1px solid var(--bg3);
+  border-radius: var(--radius);
+  background: var(--bg2);
+  color: var(--fg);
+  font-size: var(--text-sm);
+}
+.revision-hint {
+  color: var(--fg2);
+  margin: var(--space-sm) 0 0;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.92);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  cursor: zoom-out;
+}
+.lightbox img {
+  max-width: 96vw;
+  max-height: 82vh;
+  object-fit: contain;
+}
+.lightbox-caption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--text-xs);
+}
+.lightbox-pos {
+  color: #9aa3b2;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+

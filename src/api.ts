@@ -34,7 +34,7 @@ export const SETTINGS_CHANGED_EVENT = "pawkemo-settings-changed"
 
 function settingsStorage() { return getPlatformRuntime().services.storage }
 
-export function loadSettings(): Settings {
+function loadSettings(): Settings {
   try {
     return parseSettings(settingsStorage()?.get(SETTINGS_KEY) ?? null)
   } catch {
@@ -42,7 +42,7 @@ export function loadSettings(): Settings {
   }
 }
 
-export function saveSettings(s: Settings) {
+function saveSettings(s: Settings) {
   try { settingsStorage()?.set(SETTINGS_KEY, JSON.stringify(s)) } catch { /* unavailable storage */ }
 }
 
@@ -593,11 +593,6 @@ export function proxyFileUrl(url: string, service?: string, postId?: string, ref
 
 export function creatorUrl(service: string, userId: string) {
   return `https://pawchive.pw/${service}/user/${userId}`
-}
-
-/** クリエイターアイコン (webp。存在しない場合は 204 が返る) */
-export function creatorIconUrl(service: string, userId: string) {
-  return `https://pawchive.pw/icons/${service}/${userId}`
 }
 
 /** クリエイターバナー (webp。存在しない場合は 204 が返る) */

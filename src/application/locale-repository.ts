@@ -1,4 +1,4 @@
-export interface LocaleCatalogue {
+interface LocaleCatalogue {
   dir: string
   files: { code: string; json: string }[]
   invalid: string[]

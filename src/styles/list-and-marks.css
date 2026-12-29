@@ -1,0 +1,369 @@
+/* ------------------------------------------------------------------ */
+/* リスト表示形式 (行型: EhViewer / FANBOX Viewer 参考)               */
+/* ------------------------------------------------------------------ */
+
+.post-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.post-row-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  background: var(--bg2);
+  border: 1px solid var(--bg3);
+  border-radius: var(--radius);
+  padding: var(--space-sm) var(--space-md);
+  cursor: pointer;
+  transition: transform 0.1s, border-color 0.15s, background 0.15s;
+}
+
+.post-row-item:hover {
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--bg3));
+  background: color-mix(in srgb, var(--accent) 4%, var(--bg2));
+  transform: translateY(-1px);
+}
+
+.post-row-thumb {
+  width: 68px;
+  height: 68px;
+  min-width: 68px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--bg3);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.post-row-thumb .thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.badge-count-mini {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  font-size: var(--text-2xs);
+  padding: var(--space-2xs) var(--space-xs);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+
+.post-row-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.post-row-title {
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.badge-new.inline {
+  position: static;
+  display: inline-block;
+  padding: var(--space-2xs) var(--space-xs);
+  font-size: var(--text-2xs);
+}
+
+.post-row-meta {
+  font-size: var(--text-2xs);
+  color: var(--fg2);
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+.post-row-service {
+  text-transform: capitalize;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.post-row-user {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.post-row-date {
+  margin-left: auto;
+  opacity: 0.8;
+  font-size: var(--text-2xs);
+}
+
+/* ------------------------------------------------------------------ */
+/* 表示切替バー / 低通信モード                                         */
+/* ------------------------------------------------------------------ */
+
+.view-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: var(--space-xs) 0 var(--space-sm);
+  gap: var(--space-sm);
+}
+
+.view-mode-toggles {
+  display: flex;
+  gap: var(--space-xs);
+  margin-left: auto;
+}
+
+.btn-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--bg3);
+  background: var(--bg2);
+  color: var(--fg2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: var(--text-md);
+  transition: all 0.15s ease;
+}
+
+.btn-icon:hover {
+  background: var(--bg3);
+  color: var(--fg);
+}
+
+.btn-icon.active {
+  background: color-mix(in srgb, var(--accent) 20%, var(--bg3));
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.thumb-noimage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg3);
+  color: var(--fg2);
+  font-size: var(--text-2xs);
+  text-align: center;
+  padding: var(--space-xs);
+}
+
+/* ------------------------------------------------------------------ */
+/* クリップボードサジェストバナー (JHenTai 参考)                        */
+/* ------------------------------------------------------------------ */
+
+.clipboard-banner {
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg2));
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--bg3));
+  border-radius: var(--radius);
+  padding: var(--space-sm) var(--space-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+  animation: slideDown 0.2s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.clipboard-banner-info {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex: 1;
+  min-width: 0;
+}
+
+.clipboard-badge {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--text-2xs);
+  font-weight: 800;
+  border-radius: var(--radius-sm);
+  padding: var(--space-2xs) var(--space-xs);
+  white-space: nowrap;
+}
+
+.clipboard-text {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clipboard-banner-actions {
+  display: flex;
+  gap: var(--space-xs);
+  align-items: center;
+}
+
+.btn-sm {
+  padding: var(--space-xs) var(--space-sm);
+  font-size: var(--text-xs);
+}
+
+/* ------------------------------------------------------------------ */
+/* 詳細画面 クイック前後ナビ                                          */
+/* ------------------------------------------------------------------ */
+
+.post-quick-nav {
+  display: inline-flex;
+  gap: var(--space-xs);
+  align-items: center;
+}
+
+/* ------------------------------------------------------------------ */
+/* フォロー中 / お気に入りマーク (pawchive の ☆ ★ と同期)              */
+/* ------------------------------------------------------------------ */
+
+/* お気に入り投稿: アクセント色の枠で強調 */
+.post-card.is-fav,
+.post-row-item.is-fav {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+/* フォロー中クリエイター: 落ち着いた色の枠 (お気に入りと両方ならお気に入り優先表示) */
+.post-card.is-follow,
+.post-row-item.is-follow {
+  border-color: color-mix(in srgb, var(--accent2) 65%, var(--bg3));
+}
+
+/* サムネ右上の ★ バッジ (お気に入り投稿) */
+.badge-fav {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--text-2xs);
+  font-weight: 800;
+  border-radius: var(--radius-pill);
+  padding: var(--space-2xs) var(--space-sm);
+  line-height: var(--leading-snug);
+  backdrop-filter: blur(4px);
+}
+.badge-fav.mini {
+  bottom: 4px;
+  top: auto;
+  left: 4px;
+  font-size: var(--text-2xs);
+  padding: var(--space-2xs) var(--space-xs);
+}
+
+/* サムネ左下の「フォロー中」バッジ (フォロー中クリエイターの投稿) */
+.badge-follow {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  background: color-mix(in srgb, var(--accent2) 80%, #000);
+  color: #fff;
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  border-radius: var(--radius-pill);
+  padding: var(--space-2xs) var(--space-xs);
+  backdrop-filter: blur(4px);
+}
+.badge-fav ~ .badge-follow {
+  bottom: 30px; /* ★ と重ならないように一段上げる */
+}
+
+/* タイトル内の ★ (お気に入り) */
+.title-mark {
+  color: var(--accent);
+  font-weight: 800;
+  margin-right: var(--space-xs);
+}
+
+/* クリエイター一覧のフォロー中バッジ (既存 badge-new.inline を流用) */
+.creator-row.is-followed {
+  border-color: color-mix(in srgb, var(--accent2) 65%, var(--bg3));
+}
+
+/* 投稿内ファイル: 本文 (Content) の下に縦 1 列で表示 (2 列グリッドは使わない) */
+.post-files {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.post-files .post-file {
+  width: 100%;
+  margin: 0;
+}
+.post-files .post-file img,
+.post-files .post-file video {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* 省データ リスト表示 (投稿詳細のオプション) */
+.post-file-list-wrap {
+  margin-top: var(--space-lg);
+}
+.post-file-list {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-sm) 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.post-file-row {
+  background: var(--bg2);
+  border-radius: var(--radius);
+  padding: var(--space-sm) var(--space-sm);
+}
+.post-file-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+.post-file-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.post-file-row img,
+.post-file-row video {
+  width: 100%;
+  height: auto;
+  margin-top: var(--space-sm);
+  display: block;
+  border-radius: var(--radius);
+}
+
+

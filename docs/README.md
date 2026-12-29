@@ -32,7 +32,7 @@ PawKemoViewer の利用者向け情報、開発者向け仕様、設計、検証
 | AltStore / LiveContainer | [iOS ソース](distribution/altstore-livecontainer.md) |
 | 署名鍵の生成 | [署名鍵](distribution/signing-keys.md) |
 | バージョンごとの変更 | [変更履歴](HISTORY.md) |
-| コード監査の結果と対応順 | [2026-11-26 監査](audit/2026-11-26-code-audit.md) |
+| コード監査の結果と対応順 | [2026-12-29 監査 (0.7.0)](audit/2026-12-29-code-audit-0.7.0.md) / [2026-11-26 監査](audit/2026-11-26-code-audit.md) |
 
 ## 開発者向けの最短経路
 

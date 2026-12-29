@@ -1,7 +1,5 @@
 // Pawchive API の型定義 (https://pawchive.pw/api/schema より + 実測)
 
-export type Service = "patreon" | "fanbox"
-
 export interface PawFile {
   name: string
   path: string
@@ -13,7 +11,7 @@ export interface PawFile {
   temp_expires?: string
 }
 
-export interface PawEmbed {
+interface PawEmbed {
   [key: string]: unknown
 }
 

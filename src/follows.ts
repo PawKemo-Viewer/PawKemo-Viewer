@@ -64,14 +64,14 @@ export function isFollowed(service: string, id: string): boolean {
   return loadFollows().some((f) => f.service === service && f.id === id)
 }
 
-export function follow(f: FollowEntry) {
+function follow(f: FollowEntry) {
   const list = loadFollows()
   if (!list.some((x) => x.service === f.service && x.id === f.id)) {
     save([f, ...list])
   }
 }
 
-export function unfollow(service: string, id: string) {
+function unfollow(service: string, id: string) {
   save(loadFollows().filter((f) => !(f.service === service && f.id === id)))
 }
 
@@ -147,13 +147,4 @@ export async function removeFollow(service: string, id: string): Promise<void> {
     await api.favCreatorRemove(service, id)
   }
   unfollow(service, id)
-}
-
-export function toggleFollow(f: FollowEntry): boolean {
-  if (isFollowed(f.service, f.id)) {
-    unfollow(f.service, f.id)
-    return false
-  }
-  follow(f)
-  return true
 }

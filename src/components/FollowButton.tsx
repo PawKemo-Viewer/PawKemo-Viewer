@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react"
-import { isFollowed, addFollow, removeFollow, loadFollows, updateFollowName } from "../follows"
+import { isFollowed, addFollow, removeFollow, updateFollowName } from "../follows"
 import { getCreatorRow } from "../db"
 import { t } from "../i18n"
 
@@ -59,9 +59,4 @@ export function FollowButton({ service, id }: { service: string; id: string }) {
       {error && <span className="creator-sub">{error}</span>}
     </span>
   )
-}
-
-/** フォロー一覧の現在の数 */
-export function followsCount() {
-  return loadFollows().length
 }

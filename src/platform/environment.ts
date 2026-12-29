@@ -31,7 +31,7 @@ export function isMobile(): boolean {
   return p === "android" || p === "ios"
 }
 
-export function isDesktop(): boolean {
+function isDesktop(): boolean {
   return !isMobile()
 }
 
