@@ -1,6 +1,5 @@
 import assert from "node:assert/strict"
 import { spawn } from "node:child_process"
-import { createHash } from "node:crypto"
 import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -8,10 +7,38 @@ import { setTimeout as sleep } from "node:timers/promises"
 
 const gallery = "https://www.w3.org/People/mimasa/test/imgformat/"
 const post = "#/post/fanbox/219917/12926610"
+// W3C の画像は Cloudflare Polish がリクエストごとに最適化版 / 原本のどちらかを返すため、
+// 固定ハッシュではなく形式・寸法・終端マーカーで正しい画像かを確認する。
 const samples = [
-  ["w3c_home.png", "2b77bd4345f8db03932c3d002e0f52fa9e7989deb4e85a7c12f7f5f8c81cfe89"],
-  ["w3c_home.jpg", "12be6cf1c26b883fa0395fc9dac0138bcb111ebb8e7b92add4cef096e1540ed2"],
+  ["w3c_home.png", "png", 72, 48],
+  ["w3c_home.jpg", "jpeg", 72, 48],
 ]
+
+function imageInfo(bytes) {
+  const PNG_IEND = Buffer.from("49454e44ae426082", "hex")
+  if (bytes.length > 100 && bytes.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex")) &&
+      bytes.subarray(-8).equals(PNG_IEND)) {
+    return { format: "png", width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) }
+  }
+  if (bytes.length > 100 && bytes[0] === 0xff && bytes[1] === 0xd8 &&
+      bytes.at(-2) === 0xff && bytes.at(-1) === 0xd9) {
+    let offset = 2
+    while (offset + 3 < bytes.length) {
+      if (bytes[offset] !== 0xff) { offset += 1; continue }
+      const marker = bytes[offset + 1]
+      if (marker === 0xd8 || marker === 0xd9 || (marker >= 0xd0 && marker <= 0xd7)) {
+        offset += 2
+        continue
+      }
+      const length = bytes.readUInt16BE(offset + 2)
+      if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+        return { format: "jpeg", height: bytes.readUInt16BE(offset + 5), width: bytes.readUInt16BE(offset + 7) }
+      }
+      offset += 2 + length
+    }
+  }
+  return null
+}
 const inspector = "127.0.0.1:9230"
 assert.equal(process.platform, "linux", "This check requires an installed Linux DEB")
 
@@ -155,7 +182,7 @@ try {
     }
   })()`)
   const filesBefore = new Set(await files(download))
-  for (const [index, [name, hash]] of samples.entries()) {
+  for (const [index, [name, format, width, height]] of samples.entries()) {
     const url = new URL("img/" + name, gallery).href
     assert.equal(await external.evaluate(`(() => {
       const button = (label) => [...document.querySelectorAll('button')].find(b => b.textContent === label);
@@ -176,15 +203,7 @@ try {
     const file = (await files(download)).find((item) => !filesBefore.has(item) && item.endsWith(name))
     assert.ok(file, `Expected file was not saved: ${name}`)
     const actual = Buffer.from(await readFile(join(download, file)))
-    const actualHash = createHash("sha256").update(actual).digest("hex")
-    if (actualHash !== hash) {
-      const live = Buffer.from(await (await fetch(url)).arrayBuffer())
-      console.error(JSON.stringify({
-        name, file, size: actual.length, head: actual.subarray(0, 24).toString("hex"), actualHash,
-        liveSize: live.length, liveHash: createHash("sha256").update(live).digest("hex"),
-      }))
-    }
-    assert.equal(actualHash, hash)
+    assert.deepEqual(imageInfo(actual), { format, width, height }, `Unexpected image content: ${name}`)
     assert.equal(await external.evaluate("document.querySelector('#__pawkemo_bar')?.firstChild.textContent"), gallery)
     assert.ok(external.alive(), "The original external WebView was closed")
     console.log(`PASS: Linux saved ${name} with the external WebView open`)

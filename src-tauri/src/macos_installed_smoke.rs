@@ -15,14 +15,22 @@ use tauri::{AppHandle, Manager, WebviewWindow};
 const POST: &str = "#/post/fanbox/219917/12926610";
 const GALLERY: &str = "https://www.w3.org/People/mimasa/test/imgformat/";
 const ECHO: &str = "https://httpbin.org/headers";
-const SAMPLES: [(&str, &str); 2] = [
+// W3C の画像は Cloudflare Polish がリクエストごとに最適化版 / 原本のどちらかを返すため、
+// 両方のハッシュを受け入れる。
+const SAMPLES: [(&str, &[&str]); 2] = [
     (
         "w3c_home.png",
-        "2b77bd4345f8db03932c3d002e0f52fa9e7989deb4e85a7c12f7f5f8c81cfe89",
+        &[
+            "2b77bd4345f8db03932c3d002e0f52fa9e7989deb4e85a7c12f7f5f8c81cfe89",
+            "3bd43feee0643fb7d007d2c7882a08fff2013a8ef217e6cbdcca343a6f09550a",
+        ],
     ),
     (
         "w3c_home.jpg",
-        "12be6cf1c26b883fa0395fc9dac0138bcb111ebb8e7b92add4cef096e1540ed2",
+        &[
+            "12be6cf1c26b883fa0395fc9dac0138bcb111ebb8e7b92add4cef096e1540ed2",
+            "2381ec342efa47e6136def5e857ef1fef536ebb8aa024d481dbba68fa15c1b36",
+        ],
     ),
 ];
 
@@ -227,7 +235,8 @@ fn check(app: &AppHandle) -> Check<()> {
             "DEBUG {name}: selected={:?}",
             evaluate(&gallery, "window.__pawkemoSelected")?
         );
-        if !hash.status.success() || hash_text.split_whitespace().next() != Some(expected) {
+        let actual = hash_text.split_whitespace().next().unwrap_or("");
+        if !hash.status.success() || !expected.contains(&actual) {
             return Err(format!("Saved file checksum mismatch: {name}"));
         }
         if app.get_webview_window(gallery.label()).is_none()
