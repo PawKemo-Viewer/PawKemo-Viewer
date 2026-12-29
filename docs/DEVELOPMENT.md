@@ -199,6 +199,7 @@ Full はフロントの `VITE_DEBUG_DIAG=1` と Cargo の `debug-diag` を両方
 ```bash
 npm run check:boundaries
 npm run check:locales
+npm run check:design
 npm run test:domain
 npm run test:application
 npm run test:platform

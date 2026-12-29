@@ -8,7 +8,13 @@ Cloudflare 系の中継、pawchive API 以外のサーバー経由、OpenSSL 依
 
 ## デザインシステム
 
-視覚規則の正本はリポジトリ直下の `DESIGN.md` とする。AI エージェントと開発者が同じトークンと規則を読めるよう、Google の design.md 形式 (YAML front matter + Markdown) を採用した。`colors.dark` / `colors.light` / `rounded` は `src/styles.css` の CSS 変数と一致させ、`npm run check:design` (`scripts/check-design.mjs`) が差分を検出する。フォントは DM Sans を同梱し、外部フォントや CDN は使わない。
+視覚規則の正本はリポジトリ直下の `DESIGN.md` とする。AI エージェントと開発者が同じトークンと規則を読めるよう、Google の design.md 形式 (YAML front matter + Markdown) を採用した。
+
+規則は Apple Human Interface Guidelines を基礎 (階層・明瞭さ・44 px のタップ領域・セーフエリア・アクセシビリティ) とし、Fluent 2 の意味トークン、Material 3 の適応レイアウト、Atlassian の 8 px リズム、IBM Carbon の 2x グリッドと間隔 / 文字スケール、Ant Design の操作部品の高さと 24 カラムのグリッド思想を 1 つの仕様へ統合した。
+
+間隔は `--space-2xs` (2 px) から `--space-5xl` (64 px) までの単一スケール、文字は `--text-2xs` (11 px) から `--text-6xl` (40 px) と 4 段階の行間、角丸は 6 / 10 / 14 / 999 px、操作部品の高さは 32 / 40 / 44 / 48 px とした。`src/styles.css` の全コンポーネントをこのトークンへ移し、フォントは DM Sans を同梱して外部フォントや CDN を使わない。
+
+`npm run check:design` (`scripts/check-design.mjs`) は `DESIGN.md` と CSS 変数の一致、ダーク / ライトのコントラスト比 4.5:1 以上、間隔 / 文字 / 角丸 / 行間の生 px 指定を検査する。
 
 ## 刷新する領域
 
@@ -40,6 +46,7 @@ Cloudflare 系の中継、pawchive API 以外のサーバー経由、OpenSSL 依
 - M0 の基準は 0.6.3 の `docs/STATUS.md`、`docs/architecture/`、`tests/`、`docs/verification.md` とする。
 - M2 として確認ダイアログを共通化し、設定検証をドメインへ集約した。
 - M2 のデザインシステム刷新として `DESIGN.md` を追加し、ダーク / ライトのトークンを陶土色のアクセントと温かいニュートラルへ統一した。カード、ボタン、入力、タブ、ナビゲーション、ダイアログの見た目を更新し、DM Sans を同梱した。`npm run check:design` をビルドに組み込んだ。
+- M2 の追加刷新として、6 つの公式デザインシステムの規則を `DESIGN.md` へ統合し、`src/styles.css` の全コンポーネントの間隔 / 文字 / 角丸 / 行間を単一トークンへ移した。CSS ブレークポイントを JS の 768 px 判定に合わせ、`check:design` にコントラスト比と生 px 指定の検査を追加した。ログイン画面のテキスト入力欄、ダーク / ライト、compact / medium の表示をブラウザで確認した。
 - M3 として投稿コメント取得の失敗を空表示と区別し、製品版ログから応答本文と資格情報を除去した。
 
 ## 維持する契約

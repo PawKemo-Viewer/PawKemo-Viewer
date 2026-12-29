@@ -56,7 +56,7 @@ interface NavigationRailProps {
 - 上部はブランドボタン（`pc.png` + `PawKemoViewer`）で `navigate("/")`。
 - 中央は `navigationItems` の 4 項目。`aria-current="page"` と `nav-rail-badge`（99 超は `99+`）。
 - 下部はアカウントボタン（`activateAccount()`）と接続状態ドット、`nav.searchShortcut` のヒント。
-- 幅は 204px、900px 以下で 176px、680px 以下で 58px（ラベル類は非表示）。
+- 幅は 204px。767px 以下では 58px のアイコンレールに折りたたみ、ラベル類を非表示にします。
 
 ## BottomNavigation
 
