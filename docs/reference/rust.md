@@ -284,9 +284,19 @@ PawKemoViewer のネイティブ側 (`src-tauri/`) の全モジュール、Tauri
 | `debug_append_log` | `pub(crate) fn debug_append_log(app, text) -> Result<(), String>` (`debug-diag`) | `()` | `app_data/logs/debug-app.log` へ追記 |
 | `debug_open_log_folder` | `pub(crate) fn debug_open_log_folder(app) -> Result<String, String>` (`debug-diag`) | パス | `explorer` / `open` / `xdg-open` でログフォルダーを開く |
 
-### src/downloads.rs
+### src/downloads.rs と src/downloads/
 
-役割: 一括画像保存の保存先解決、取得、HTML からの画像抽出、原子的な書き込み。
+役割: 一括画像保存の保存先解決、取得、HTML からの画像抽出、原子的な書き込み。`downloads.rs` はモジュール宣言と `download_root` の再公開だけの入口で、実装は `src-tauri/src/downloads/` 以下に分かれます。
+
+| ファイル | 責務 |
+|---|---|
+| `downloads.rs` | モジュール宣言 (`fetch` / `page` / `storage` は非公開、`runner` と `storage` は `pub(crate)`) |
+| `downloads/storage.rs` | `sanitize_segment`、`download_root`、`creator_target`、`DownloadTarget`、`collision_name`、`unique_file_path`、`atomic_write`、Android の共有保存 |
+| `downloads/fetch.rs` | `DOWNLOAD_CLIENT`、`fetch`、`fetch_image`、`file_name_for`、Referer / Origin / Cookie の判定 |
+| `downloads/page.rs` | `extract_page_images` と遅延読み込み・メタタグ・除外規則 |
+| `downloads/runner.rs` | `download_post_images` / `cancel_download` コマンド、実行ロック、`Downloader`、進捗と集計 |
+
+Tauri の `generate_handler!` はコマンドごとの補助マクロを定義元モジュールから解決するため、`lib.rs` では `downloads::runner::download_post_images` と `downloads::runner::cancel_download` を登録します。`macos_installed_smoke.rs` は `crate::downloads::storage::download_root` を参照します。以下の表は各サブモジュール内の名前をまとめたものです。
 
 #### 定数
 

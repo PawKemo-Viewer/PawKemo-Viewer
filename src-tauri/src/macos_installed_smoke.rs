@@ -164,7 +164,7 @@ fn check(app: &AppHandle) -> Check<()> {
             json!(sample_urls)
         ),
     )?;
-    let download_root = crate::downloads::download_root(app)?;
+    let download_root = crate::downloads::storage::download_root(app)?;
     let baseline = saved_files(&download_root)?;
     let history_count = "JSON.parse(localStorage.getItem('pawkemo-download-history') || '[]').filter(row => row.source === 'external' && row.result === 'done' && row.saved === 1).length";
     let previous_count = evaluate(&main, history_count)?

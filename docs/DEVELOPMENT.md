@@ -82,7 +82,11 @@ src-tauri/
   src/proxy.rs             pkv プロキシ、SSRF 検査、proxy_queue
   src/external_pages.rs    外部ページ起動、画像選択取り込み、ブラウザ起動
   src/debug_diag.rs        診断ログコマンド (debug-diag 限定)
-  src/downloads.rs         一括画像保存
+  src/downloads.rs         一括画像保存のモジュール宣言
+  src/downloads/storage.rs 保存先、ファイル名、衝突回避、原子的書き込み
+  src/downloads/fetch.rs   取得、Referer / Origin / Cookie 判定
+  src/downloads/page.rs    外部ページ HTML からの画像抽出
+  src/downloads/runner.rs  実行制御、進捗、コマンド
   src/external_page_desktop.rs  デスクトップの外部ページウィンドウと Referer 付与
   assets/external-page-overlay.js  外部ページへ差し込むツールバーと画像選択 UI
   src/locale_storage.rs    言語ファイル、保存先、追加フォルダー
