@@ -92,6 +92,8 @@ jobs:
         with:
           # Cargo.toml の rust-version と揃える
           toolchain: "1.100.0"
+          # cargo fmt --check を単体テストで実行する
+          components: rustfmt
 
       - name: Linux のビルド依存をインストール
         if: runner.os == 'Linux'
