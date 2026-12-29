@@ -105,6 +105,7 @@ jobs:
           CARGO_PROFILE_TEST_DEBUG: "0"
         shell: bash
         run: |
+          cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
           npm run test:domain
           npm run test:application
           npm run test:platform
