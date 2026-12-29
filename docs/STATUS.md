@@ -9,10 +9,10 @@
 | 項目 | 状態 |
 |---|---|
 | 配布元 | **`PawKemo-Viewer/PawKemo-Viewer`**（GitHub Releases / Pages） |
-| 最新の公開版 | **`pawkemoviewer-v0.6.2`**（Latest、2026-11-27、9 アセット）。0.6.3 のリリースビルドを 2026-12-29 に実行中 |
+| 最新の公開版 | **`pawkemoviewer-v0.6.3`**（Latest、2026-12-29、10 アセット） |
 | 0.6.2 | `029cc86b`（0.6.2）のビルド。APK はリリース鍵で署名済み |
-| 0.6.3 | `9b941131`（main）。画面刷新、保存コントローラー、外部ビューのイベント受け渡し。2026-12-29 に公開手続き中 |
-| 0.7.0 | 開発中。React + Tauri を維持した全面刷新。基盤依存の現行化、デザインシステム刷新 (`DESIGN.md`)、画面遷移・画面設計の見直しを実施 |
+| 0.6.3 | `9b941131`（main）。画面刷新、保存コントローラー、外部ビューのイベント受け渡し。2026-12-29 に公開し Latest 昇格済み |
+| 0.7.0 | 開発中。React + Tauri を維持した全面刷新。基盤依存の現行化、デザインシステム刷新 (`DESIGN.md`)、画面遷移・画面設計の見直し、API / IndexedDB / 画面 / Rust のモジュール分割、ビルド経路の整理、UI ロジックのテスト追加を実施 |
 | 開発版 | **0.7.0**。`package.json` と `src-tauri/Cargo.toml` に設定 |
 | 開発ビルド | `debug-latest` プレリリース。プラットフォームごとに最新の更新時刻が異なる |
 | 開発ブランチ | `0.7.0`。番号ブランチへの push で Windows / Linux / Android の開発ビルドを実行 |
@@ -52,21 +52,18 @@
 
 | 確認 | 結果 |
 |---|---|
-| `npm run test` | 56 件成功（domain 12 / application 17 / platform 20 / post-download 7） |
+| `npm run test` | 61 件成功（domain 12 / application 17 / platform 20 / post-download 7 / ui 5） |
 | `npm run test:python` | 未実行（ローカルに Python なし）。CI の Python 3.12 でのみ実行 |
 | `npm run check` | 成功（boundaries / locales / design / version:check） |
 | `npm run check:design` | 成功（トークン一致、コントラスト 20 組、生 px 検査） |
 | `npm run verify` | 成功（check + test + 製品版 / 診断版フロントエンドビルド） |
 | `npm run build` / `npm run build:debug` | 成功 |
 | コード監査 (0.7.0) | 未使用コード 27 件の翻訳キーと 8 関数を削除、CSS を 13 ファイルへ分割、Rust を rustfmt で整形。詳細は [2026-12-29 監査](audit/2026-12-29-code-audit-0.7.0.md) |
-| `cargo test --lib --manifest-path src-tauri/Cargo.toml` | 16 件成功 |
-| ローカル `cargo check --manifest-path src-tauri/Cargo.toml` | 未実行（環境要因 `STATUS_STACK_BUFFER_OVERRUN`）。CI の Build Tauri で確認 |
-| CI: Build Tauri（Windows + Linux、`cf04b3ff`） | 成功 |
-| CI: macOS Build（`cf04b3ff`） | 成功 |
+| `cargo test --lib --manifest-path src-tauri/Cargo.toml` | 18 件成功 |
+| ローカル `cargo check --manifest-path src-tauri/Cargo.toml` / `--features debug-diag` | 成功（`src-tauri/icons` を作業コピーへ配置した環境。通常 / 診断とも警告なし） |
+| CI: Build Tauri / Android Build（`76294b40`） | 成功（`52532309123` / `52532309118`）。最新コミットの結果は Actions を確認 |
 
 デスクトップの外部ページは Windows 実機で Referer 送信と画像保存を確認しました。macOS / Linux は CI のビルド確認までです。
-
-通常構成の warning は `login_request` の未使用変数 5 件と `downloads.rs` の `unused_mut` 1 件です。診断構成では `unused_mut` 1 件が残ります。機能失敗ではないため、別途整理します。
 
 ## 5. 既知の制約・残課題
 
@@ -77,7 +74,6 @@
 - **認証付き操作のプラットフォーム Matrix**: ログイン、お気に入り、フォロー、ログアウトを全対象で確認する。
 - **Android の設定レイアウト**: Redmi K20 Pro で項目名が 1 文字幅へ潰れる事象を確認。縦積みへ変更済みだが、最新ビルドでの再確認が必要。
 - **ログイン後の同期失敗**: ログインと session 保存は成功していても、フォロー同期の失敗がログイン全体の「通信エラー」として表示される。
-- **アカウント切替のお気に入り表示**: 投稿お気に入りのメモリキャッシュが session 変更時に消去されず、前のアカウントの状態が残り得る。
 
 ### 優先度: 中
 
@@ -88,7 +84,6 @@
 - **HTTP による外部ページの画像抽出**: JavaScript 描画のギャラリーは HTML だけでは取得できない。ネイティブ外部ページの「画像を保存」は表示中 DOM を使う。
 - **pawchive のサムネイルのみ投稿**: 原画 URL が 404 の場合、一括保存は失敗理由を表示する。サムネイルを本体として保存しない。
 - **ホームのサービス絞り込み**: 絞り込み後 0 件が続くと、無限スクロールが次ページを自動取得し続ける場合がある。
-- **コメント取得エラー**: 取得失敗を「コメントなし」と同じ空配列として扱うため、区別できない。
 - **クリエイター索引のアトミック性**: パックとメタデータの書き込みは別トランザクション。中断時に古いメタデータと新しいパックが併存し得る。
 - **session とログの機密性**: session は localStorage に平文保存。Full の response body と製品版の API error body には秘密情報が残り得る。
 
