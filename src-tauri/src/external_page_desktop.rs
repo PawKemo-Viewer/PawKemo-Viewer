@@ -28,7 +28,9 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, LazyLock, Mutex};
 
 use tauri::webview::PageLoadEvent;
-use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
+use tauri::{
+    AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent,
+};
 
 static NEXT_LABEL: AtomicU64 = AtomicU64::new(1);
 
@@ -78,12 +80,7 @@ static PAGES: LazyLock<Mutex<HashMap<String, Arc<Mutex<PageState>>>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
 
 /// 実オリジンの外部ページを Referer 付きで新しいウィンドウに開く。
-pub fn open(
-    app: &AppHandle,
-    url: &str,
-    referer: &str,
-    context: PageContext,
-) -> Result<(), String> {
+pub fn open(app: &AppHandle, url: &str, referer: &str, context: PageContext) -> Result<(), String> {
     let target = tauri::Url::parse(url).map_err(|_| "invalid url".to_string())?;
     if !matches!(target.scheme(), "http" | "https") || target.host_str().is_none() {
         return Err("unsupported scheme".to_string());
@@ -110,8 +107,8 @@ pub fn open(
 
     let page_state = state.clone();
     let page_label = label.clone();
-    let script = include_str!("../assets/external-page-overlay.js")
-        .replace("__PAWKEMO_TOKEN__", &token);
+    let script =
+        include_str!("../assets/external-page-overlay.js").replace("__PAWKEMO_TOKEN__", &token);
 
     let window = WebviewWindowBuilder::new(
         app,
@@ -474,7 +471,10 @@ mod tests {
             parse_control("pawkemo-save#abc#[]", "abc"),
             Some(PageControl::Save("[]".to_string()))
         );
-        assert_eq!(parse_control("pawkemo-close#abc", "abc"), Some(PageControl::Close));
+        assert_eq!(
+            parse_control("pawkemo-close#abc", "abc"),
+            Some(PageControl::Close)
+        );
         // トークンが違う・空・別のタイトルは操作として扱わない
         assert_eq!(parse_control("pawkemo-save#abc#[]", "zzz"), None);
         assert_eq!(parse_control("pawkemo-save#[](no token)", "abc"), None);

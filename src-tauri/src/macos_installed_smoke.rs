@@ -227,12 +227,7 @@ fn check(app: &AppHandle) -> Check<()> {
             "DEBUG {name}: selected={:?}",
             evaluate(&gallery, "window.__pawkemoSelected")?
         );
-        if !hash.status.success()
-            || hash_text
-                .split_whitespace()
-                .next()
-                != Some(expected)
-        {
+        if !hash.status.success() || hash_text.split_whitespace().next() != Some(expected) {
             return Err(format!("Saved file checksum mismatch: {name}"));
         }
         if app.get_webview_window(gallery.label()).is_none()

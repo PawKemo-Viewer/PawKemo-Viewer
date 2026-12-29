@@ -273,9 +273,16 @@ pub(crate) fn export_locale_to_folder(
         }
     }
     let path = dir.join(filename);
-    match std::fs::OpenOptions::new().write(true).create_new(true).open(&path) {
+    match std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&path)
+    {
         Ok(mut file) => {
-            if let Err(error) = file.write_all(json.as_bytes()).and_then(|_| file.sync_all()) {
+            if let Err(error) = file
+                .write_all(json.as_bytes())
+                .and_then(|_| file.sync_all())
+            {
                 drop(file);
                 let _ = std::fs::remove_file(&path);
                 return Err(error.to_string());

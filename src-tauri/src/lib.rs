@@ -1,6 +1,6 @@
+mod downloads;
 mod json_files;
 mod locale_storage;
-mod downloads;
 
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
 mod external_page_desktop;
@@ -8,22 +8,15 @@ mod external_page_desktop;
 #[cfg(all(target_os = "macos", feature = "macos-installed-smoke"))]
 mod macos_installed_smoke;
 
-use tauri::Manager;
 use reqwest::header::{
-    HeaderMap,
-    HeaderValue,
-    ACCEPT,
-    ACCEPT_LANGUAGE,
-    COOKIE,
-    ORIGIN,
-    REFERER,
-    SET_COOKIE,
+    ACCEPT, ACCEPT_LANGUAGE, COOKIE, HeaderMap, HeaderValue, ORIGIN, REFERER, SET_COOKIE,
     USER_AGENT,
 };
+use tauri::Manager;
 
 use std::io::Read;
 use std::net::{IpAddr, ToSocketAddrs};
-use std::sync::{mpsc, Arc, LazyLock, Mutex};
+use std::sync::{Arc, LazyLock, Mutex, mpsc};
 
 // reqwest Client は Clone が安価で内部の接続プールを共有できる。
 // コマンドごとに Client を生成せず、接続/TLS セッションをアプリ全体で再利用する。
@@ -53,8 +46,7 @@ const MAX_ICON_BYTES: usize = 2 * 1024 * 1024;
 /// フロントエンドが起動時に端末の UA (`navigator.userAgent`) を設定する。
 static HTTP_USER_AGENT: LazyLock<Mutex<Option<String>>> = LazyLock::new(|| Mutex::new(None));
 
-const DEFAULT_USER_AGENT: &str =
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36";
+const DEFAULT_USER_AGENT: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36";
 
 pub(crate) fn current_user_agent() -> String {
     HTTP_USER_AGENT
@@ -87,23 +79,37 @@ static LOGIN_HTTP_CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| {
         .expect("failed to initialize login HTTP client")
 });
 
-
-
 fn safe_log_url(url: &reqwest::Url) -> String {
     let mut safe = url.clone();
     // URL user-info is also credential material; never include it in diagnostics.
     let _ = safe.set_username("");
     let _ = safe.set_password(None);
-    let pairs: Vec<(String, String)> = safe.query_pairs().map(|(k, v)| (k.into_owned(), v.into_owned())).collect();
+    let pairs: Vec<(String, String)> = safe
+        .query_pairs()
+        .map(|(k, v)| (k.into_owned(), v.into_owned()))
+        .collect();
     if !pairs.is_empty() {
         safe.set_query(None);
         {
             let mut query = safe.query_pairs_mut();
             for (key, value) in pairs {
                 let lower = key.to_ascii_lowercase();
-                let sensitive = ["token", "secret", "session", "auth", "api_key", "apikey", "signature", "sig", "credential", "password", "passwd", "jwt"]
-                    .iter()
-                    .any(|needle| lower.contains(needle));
+                let sensitive = [
+                    "token",
+                    "secret",
+                    "session",
+                    "auth",
+                    "api_key",
+                    "apikey",
+                    "signature",
+                    "sig",
+                    "credential",
+                    "password",
+                    "passwd",
+                    "jwt",
+                ]
+                .iter()
+                .any(|needle| lower.contains(needle));
                 query.append_pair(&key, if sensitive { "<redacted>" } else { &value });
             }
         }
@@ -111,15 +117,21 @@ fn safe_log_url(url: &reqwest::Url) -> String {
     safe.to_string()
 }
 
-
 // Append diagnostics to app_data/logs/pawchive.log in Lite and Full builds.
 fn append_app_log(app: &tauri::AppHandle, line: &str) {
     use std::io::Write;
     let result = (|| -> Result<(), String> {
-        let dir = app.path().app_data_dir().map_err(|e| e.to_string())?.join("logs");
+        let dir = app
+            .path()
+            .app_data_dir()
+            .map_err(|e| e.to_string())?
+            .join("logs");
         std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-        let mut file = std::fs::OpenOptions::new().create(true).append(true)
-            .open(dir.join("pawchive.log")).map_err(|e| e.to_string())?;
+        let mut file = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(dir.join("pawchive.log"))
+            .map_err(|e| e.to_string())?;
         writeln!(file, "{}", line).map_err(|e| e.to_string())
     })();
     if let Err(error) = result {
@@ -135,29 +147,50 @@ fn full_http_log(app: &tauri::AppHandle, target: &str, message: &str) {
 
 // Full diagnostics: dump HTTP headers while masking credentials and session material.
 #[cfg(feature = "debug-diag")]
-fn log_http_headers(app: &tauri::AppHandle, target: &str, direction: &str, headers: &reqwest::header::HeaderMap) {
+fn log_http_headers(
+    app: &tauri::AppHandle,
+    target: &str,
+    direction: &str,
+    headers: &reqwest::header::HeaderMap,
+) {
     for (name, value) in headers.iter() {
         let key = name.as_str();
         let lower = key.to_ascii_lowercase();
         let sensitive = matches!(
             lower.as_str(),
-            "authorization" | "proxy-authorization" | "cookie" | "set-cookie"
-                | "x-api-key" | "x-auth-token" | "authentication-info"
-        ) || ["token", "secret", "session", "cookie", "auth", "api-key", "password", "passwd", "jwt"]
-            .iter()
-            .any(|needle| lower.contains(needle));
+            "authorization"
+                | "proxy-authorization"
+                | "cookie"
+                | "set-cookie"
+                | "x-api-key"
+                | "x-auth-token"
+                | "authentication-info"
+        ) || [
+            "token", "secret", "session", "cookie", "auth", "api-key", "password", "passwd", "jwt",
+        ]
+        .iter()
+        .any(|needle| lower.contains(needle));
         let rendered = if sensitive {
             "<redacted>".to_string()
         } else {
             value.to_str().unwrap_or("<non-utf8>").to_string()
         };
-        full_http_log(app, target, &format!("{}_HEADER {}: {}", direction, key, rendered));
+        full_http_log(
+            app,
+            target,
+            &format!("{}_HEADER {}: {}", direction, key, rendered),
+        );
     }
 }
 
 // Full: request body is logged to both logcat and the persistent diagnostics file.
 #[cfg(feature = "debug-diag")]
-fn log_http_request_body(app: &tauri::AppHandle, target: &str, content_type: Option<&str>, body: &[u8]) {
+fn log_http_request_body(
+    app: &tauri::AppHandle,
+    target: &str,
+    content_type: Option<&str>,
+    body: &[u8],
+) {
     use base64::Engine as _;
     if body.is_empty() {
         full_http_log(app, target, "REQUEST_BODY <empty>");
@@ -171,14 +204,33 @@ fn log_http_request_body(app: &tauri::AppHandle, target: &str, content_type: Opt
     let mut safe = text.to_string();
     let ct = content_type.unwrap_or("").to_ascii_lowercase();
     if ct.contains("application/x-www-form-urlencoded") {
-        safe = safe.split('&').map(|part| {
-            let (key, value) = part.split_once('=').unwrap_or((part, ""));
-            let decoded_key = percent_decode(key).to_ascii_lowercase();
-            let secret = ["password", "passwd", "token", "secret", "session", "auth", "credential", "api_key", "apikey", "jwt"]
-                .iter().any(|needle| decoded_key.contains(needle));
-            format!("{}={}", key, if secret { "<redacted>" } else { value })
-        }).collect::<Vec<_>>().join("&");
-    } else if ct.contains("json") || safe.trim_start().starts_with('{') || safe.trim_start().starts_with('[') {
+        safe = safe
+            .split('&')
+            .map(|part| {
+                let (key, value) = part.split_once('=').unwrap_or((part, ""));
+                let decoded_key = percent_decode(key).to_ascii_lowercase();
+                let secret = [
+                    "password",
+                    "passwd",
+                    "token",
+                    "secret",
+                    "session",
+                    "auth",
+                    "credential",
+                    "api_key",
+                    "apikey",
+                    "jwt",
+                ]
+                .iter()
+                .any(|needle| decoded_key.contains(needle));
+                format!("{}={}", key, if secret { "<redacted>" } else { value })
+            })
+            .collect::<Vec<_>>()
+            .join("&");
+    } else if ct.contains("json")
+        || safe.trim_start().starts_with('{')
+        || safe.trim_start().starts_with('[')
+    {
         let re = regex::Regex::new(r#"(?i)("(?:[^"]*(?:password|passwd|token|secret|session|auth|credential|api[_-]?key|jwt)[^"]*)"[ ]*:[ ]*)("(?:\\\\.|[^"])*"|[^,}\\]]+)"#).unwrap();
         safe = re.replace_all(&safe, "$1\"<redacted>\"").into_owned();
     }
@@ -188,13 +240,21 @@ fn log_http_request_body(app: &tauri::AppHandle, target: &str, content_type: Opt
     for ch in safe.chars() {
         chunk.push(ch);
         if chunk.len() >= MAX_CHUNK_BYTES {
-            full_http_log(app, target, &format!("REQUEST_BODY chunk={} {}", index, chunk));
+            full_http_log(
+                app,
+                target,
+                &format!("REQUEST_BODY chunk={} {}", index, chunk),
+            );
             chunk.clear();
             index += 1;
         }
     }
     if !chunk.is_empty() {
-        full_http_log(app, target, &format!("REQUEST_BODY chunk={} {}", index, chunk));
+        full_http_log(
+            app,
+            target,
+            &format!("REQUEST_BODY chunk={} {}", index, chunk),
+        );
     }
 }
 
@@ -232,8 +292,12 @@ static PROXY_HTTP_CLIENT: LazyLock<reqwest::blocking::Client> = LazyLock::new(||
 
 #[tauri::command]
 async fn fetch_post_thumbnail(path: String) -> Result<tauri::ipc::Response, String> {
-    if !path.starts_with('/') || path.len() > 512 || path.contains("..")
-        || !path.bytes().all(|b| b.is_ascii_alphanumeric() || b"/._-".contains(&b))
+    if !path.starts_with('/')
+        || path.len() > 512
+        || path.contains("..")
+        || !path
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"/._-".contains(&b))
     {
         return Err("Invalid thumbnail path".into());
     }
@@ -242,16 +306,30 @@ async fn fetch_post_thumbnail(path: String) -> Result<tauri::ipc::Response, Stri
         .get(format!("https://img.pawchive.pw/thumbnail/data{path}"))
         .header(reqwest::header::USER_AGENT, current_user_agent())
         .timeout(std::time::Duration::from_secs(15))
-        .send().await.map_err(|e| e.without_url().to_string())?
-        .error_for_status().map_err(|e| e.without_url().to_string())?;
-    if !response.headers().get(reqwest::header::CONTENT_TYPE)
+        .send()
+        .await
+        .map_err(|e| e.without_url().to_string())?
+        .error_for_status()
+        .map_err(|e| e.without_url().to_string())?;
+    if !response
+        .headers()
+        .get(reqwest::header::CONTENT_TYPE)
         .and_then(|value| value.to_str().ok())
-        .is_some_and(|value| matches!(value.split(';').next(), Some("image/jpeg" | "image/png" | "image/webp" | "image/gif" | "image/avif")))
+        .is_some_and(|value| {
+            matches!(
+                value.split(';').next(),
+                Some("image/jpeg" | "image/png" | "image/webp" | "image/gif" | "image/avif")
+            )
+        })
     {
         return Err("Unsupported thumbnail type".into());
     }
     let mut bytes = Vec::new();
-    while let Some(chunk) = response.chunk().await.map_err(|e| e.without_url().to_string())? {
+    while let Some(chunk) = response
+        .chunk()
+        .await
+        .map_err(|e| e.without_url().to_string())?
+    {
         if bytes.len() + chunk.len() > MAX_BYTES {
             return Err("Thumbnail is too large".into());
         }
@@ -280,14 +358,21 @@ async fn api_request(
         return Err("invalid api path".to_string());
     }
 
-    let url = format!(
-        "https://pawchive.pw/api/v1/{}",
-        path
-    );
+    let url = format!("https://pawchive.pw/api/v1/{}", path);
 
     // Full: API通信の開始をlogcatへ出力。認証Cookie/ヘッダーは記録しない。
     #[cfg(feature = "debug-diag")]
-    full_http_log(&app, "Pawchive::API", &format!("REQUEST method={} url={}", method, reqwest::Url::parse(&url).map(|u| safe_log_url(&u)).unwrap_or_else(|_| "<invalid-url>".into())));
+    full_http_log(
+        &app,
+        "Pawchive::API",
+        &format!(
+            "REQUEST method={} url={}",
+            method,
+            reqwest::Url::parse(&url)
+                .map(|u| safe_log_url(&u))
+                .unwrap_or_else(|_| "<invalid-url>".into())
+        ),
+    );
 
     // タイムアウトはユーザー設定 (Settings → 接続)。1〜300 秒にクランプ
     let timeout = std::time::Duration::from_secs(timeout_secs.unwrap_or(30).clamp(1, 300));
@@ -304,36 +389,25 @@ async fn api_request(
 
     headers.insert(
         ACCEPT,
-        HeaderValue::from_static(
-            "application/json,text/plain,*/*",
-        ),
+        HeaderValue::from_static("application/json,text/plain,*/*"),
     );
 
     headers.insert(
         ACCEPT_LANGUAGE,
-        HeaderValue::from_static(
-            "ja,en-US;q=0.9,en;q=0.8",
-        ),
+        HeaderValue::from_static("ja,en-US;q=0.9,en;q=0.8"),
     );
 
-    headers.insert(
-        REFERER,
-        HeaderValue::from_static(
-            "https://pawchive.pw/",
-        ),
-    );
+    headers.insert(REFERER, HeaderValue::from_static("https://pawchive.pw/"));
 
-    headers.insert(
-        ORIGIN,
-        HeaderValue::from_static(
-            "https://pawchive.pw",
-        ),
-    );
+    headers.insert(ORIGIN, HeaderValue::from_static("https://pawchive.pw"));
 
     if let Some(session) = session_key {
         if !session.is_empty() {
             let cookie = format!("session={}", session);
-            headers.insert(COOKIE, HeaderValue::from_str(&cookie).map_err(|e| e.to_string())?);
+            headers.insert(
+                COOKIE,
+                HeaderValue::from_str(&cookie).map_err(|e| e.to_string())?,
+            );
         }
     }
 
@@ -384,7 +458,18 @@ async fn api_request(
 
     #[cfg(feature = "debug-diag")]
     {
-        full_http_log(&app, "Pawchive::API", &format!("RESPONSE method={} url={} status={}", method, reqwest::Url::parse(&url).map(|u| safe_log_url(&u)).unwrap_or_else(|_| "<invalid-url>".into()), status));
+        full_http_log(
+            &app,
+            "Pawchive::API",
+            &format!(
+                "RESPONSE method={} url={} status={}",
+                method,
+                reqwest::Url::parse(&url)
+                    .map(|u| safe_log_url(&u))
+                    .unwrap_or_else(|_| "<invalid-url>".into()),
+                status
+            ),
+        );
         log_http_headers(&app, "Pawchive::API", "RESPONSE", response.headers());
     }
 
@@ -401,19 +486,36 @@ async fn api_request(
 
     #[cfg(feature = "debug-diag")]
     {
-        full_http_log(&app, "Pawchive::API", &format!("RESPONSE method={} url={} status={} bytes={}", method, reqwest::Url::parse(&url).map(|u| safe_log_url(&u)).unwrap_or_else(|_| "<invalid-url>".into()), status, text.len()));
+        full_http_log(
+            &app,
+            "Pawchive::API",
+            &format!(
+                "RESPONSE method={} url={} status={} bytes={}",
+                method,
+                reqwest::Url::parse(&url)
+                    .map(|u| safe_log_url(&u))
+                    .unwrap_or_else(|_| "<invalid-url>".into()),
+                status,
+                text.len()
+            ),
+        );
         log_http_response_body(&app, "Pawchive::API", &text);
     }
 
     if !status.is_success() {
-        let destination = reqwest::Url::parse(&url).map(|u| safe_log_url(&u)).unwrap_or_else(|_| "<invalid-url>".into());
+        let destination = reqwest::Url::parse(&url)
+            .map(|u| safe_log_url(&u))
+            .unwrap_or_else(|_| "<invalid-url>".into());
         // 製品版の永続ログには応答本文を残さない (利用者の投稿内容や個人情報を含み得る)
         #[cfg(feature = "debug-diag")]
         let detail = format!("body={}", text);
         #[cfg(not(feature = "debug-diag"))]
         let detail = format!("bodyBytes={}", text.len());
         log::error!(target: "Pawchive::API", "API_ERROR destination={} {}", destination, detail);
-        append_app_log(&app, &format!("API_ERROR destination={} {}", destination, detail));
+        append_app_log(
+            &app,
+            &format!("API_ERROR destination={} {}", destination, detail),
+        );
         return Err(format!("STATUS={} BODY={}", status, text));
     }
 
@@ -434,13 +536,21 @@ fn log_http_response_body(app: &tauri::AppHandle, target: &str, body: &str) {
     for ch in body.chars() {
         chunk.push(ch);
         if chunk.len() >= MAX_CHUNK_BYTES {
-            full_http_log(app, target, &format!("RESPONSE_BODY chunk={} {}", chunk_index, chunk));
+            full_http_log(
+                app,
+                target,
+                &format!("RESPONSE_BODY chunk={} {}", chunk_index, chunk),
+            );
             chunk.clear();
             chunk_index += 1;
         }
     }
     if !chunk.is_empty() {
-        full_http_log(app, target, &format!("RESPONSE_BODY chunk={} {}", chunk_index, chunk));
+        full_http_log(
+            app,
+            target,
+            &format!("RESPONSE_BODY chunk={} {}", chunk_index, chunk),
+        );
     }
 }
 
@@ -457,7 +567,12 @@ pub struct LoginResult {
 
 #[tauri::command]
 #[allow(unused_variables)] // 診断ビルドでのみ使う値
-async fn login_request(app: tauri::AppHandle, username: String, password: String, timeout_secs: Option<u64>) -> Result<LoginResult, String> {
+async fn login_request(
+    app: tauri::AppHandle,
+    username: String,
+    password: String,
+    timeout_secs: Option<u64>,
+) -> Result<LoginResult, String> {
     if username.is_empty() || password.is_empty() {
         return Ok(LoginResult {
             ok: false,
@@ -480,7 +595,10 @@ async fn login_request(app: tauri::AppHandle, username: String, password: String
     // session cookie を発行するため、取得後に有効性を検証する
     let mut headers = HeaderMap::new();
     headers.insert(USER_AGENT, ua.clone());
-    headers.insert(REFERER, HeaderValue::from_static("https://pawchive.pw/account/login"));
+    headers.insert(
+        REFERER,
+        HeaderValue::from_static("https://pawchive.pw/account/login"),
+    );
     headers.insert(ORIGIN, HeaderValue::from_static("https://pawchive.pw"));
 
     let form = [
@@ -491,9 +609,18 @@ async fn login_request(app: tauri::AppHandle, username: String, password: String
 
     #[cfg(feature = "debug-diag")]
     {
-        full_http_log(&app, "Pawchive::Login", "REQUEST method=POST url=https://pawchive.pw/account/login");
+        full_http_log(
+            &app,
+            "Pawchive::Login",
+            "REQUEST method=POST url=https://pawchive.pw/account/login",
+        );
         log_http_headers(&app, "Pawchive::Login", "REQUEST", &headers);
-        log_http_request_body(&app, "Pawchive::Login", Some("application/x-www-form-urlencoded"), b"username=<redacted>&password=<redacted>&location=%2Flogin");
+        log_http_request_body(
+            &app,
+            "Pawchive::Login",
+            Some("application/x-www-form-urlencoded"),
+            b"username=<redacted>&password=<redacted>&location=%2Flogin",
+        );
     }
 
     let resp = client
@@ -505,13 +632,24 @@ async fn login_request(app: tauri::AppHandle, username: String, password: String
         .await
         .map_err(|e| {
             #[cfg(feature = "debug-diag")]
-            full_http_log(&app, "Pawchive::Login", &format!("TRANSPORT_ERROR url=https://pawchive.pw/account/login error={}", e));
+            full_http_log(
+                &app,
+                "Pawchive::Login",
+                &format!(
+                    "TRANSPORT_ERROR url=https://pawchive.pw/account/login error={}",
+                    e
+                ),
+            );
             e.to_string()
         })?;
 
     #[cfg(feature = "debug-diag")]
     {
-        full_http_log(&app, "Pawchive::Login", &format!("RESPONSE status={}", resp.status()));
+        full_http_log(
+            &app,
+            "Pawchive::Login",
+            &format!("RESPONSE status={}", resp.status()),
+        );
         log_http_headers(&app, "Pawchive::Login", "RESPONSE", resp.headers());
     }
 
@@ -519,7 +657,11 @@ async fn login_request(app: tauri::AppHandle, username: String, password: String
     let login_headers = resp.headers().clone();
     #[cfg(feature = "debug-diag")]
     {
-        full_http_log(&app, "Pawchive::Login", &format!("RESPONSE status={}", login_status));
+        full_http_log(
+            &app,
+            "Pawchive::Login",
+            &format!("RESPONSE status={}", login_status),
+        );
         log_http_headers(&app, "Pawchive::Login", "RESPONSE", &login_headers);
     }
     let login_body = resp.text().await.unwrap_or_default();
@@ -546,7 +688,11 @@ async fn login_request(app: tauri::AppHandle, username: String, password: String
             vh.insert(COOKIE, c);
             #[cfg(feature = "debug-diag")]
             {
-                full_http_log(&app, "Pawchive::LoginValidation", "REQUEST method=GET url=https://pawchive.pw/api/v1/account/favorites?type=artist");
+                full_http_log(
+                    &app,
+                    "Pawchive::LoginValidation",
+                    "REQUEST method=GET url=https://pawchive.pw/api/v1/account/favorites?type=artist",
+                );
                 log_http_headers(&app, "Pawchive::LoginValidation", "REQUEST", &vh);
             }
             if let Ok(v) = client
@@ -560,8 +706,17 @@ async fn login_request(app: tauri::AppHandle, username: String, password: String
                 let validation_headers = v.headers().clone();
                 #[cfg(feature = "debug-diag")]
                 {
-                    full_http_log(&app, "Pawchive::LoginValidation", &format!("RESPONSE status={}", validation_status));
-                    log_http_headers(&app, "Pawchive::LoginValidation", "RESPONSE", &validation_headers);
+                    full_http_log(
+                        &app,
+                        "Pawchive::LoginValidation",
+                        &format!("RESPONSE status={}", validation_status),
+                    );
+                    log_http_headers(
+                        &app,
+                        "Pawchive::LoginValidation",
+                        "RESPONSE",
+                        &validation_headers,
+                    );
                 }
                 let validation_body = v.text().await.unwrap_or_default();
                 #[cfg(feature = "debug-diag")]
@@ -572,7 +727,11 @@ async fn login_request(app: tauri::AppHandle, username: String, password: String
     }
 
     if ok && session.is_some() {
-        Ok(LoginResult { ok: true, session, error: None })
+        Ok(LoginResult {
+            ok: true,
+            session,
+            error: None,
+        })
     } else {
         Ok(LoginResult {
             ok: false,
@@ -647,7 +806,14 @@ async fn fetch_creator_icon(
 
     #[cfg(feature = "debug-diag")]
     {
-        full_http_log(&app, "Pawchive::Icon", &format!("REQUEST method=GET url={}", safe_log_url(&reqwest::Url::parse(&url).unwrap())));
+        full_http_log(
+            &app,
+            "Pawchive::Icon",
+            &format!(
+                "REQUEST method=GET url={}",
+                safe_log_url(&reqwest::Url::parse(&url).unwrap())
+            ),
+        );
         log_http_headers(&app, "Pawchive::Icon", "REQUEST", &headers);
     }
     let resp = client
@@ -658,7 +824,15 @@ async fn fetch_creator_icon(
         .await
         .map_err(|e| {
             #[cfg(feature = "debug-diag")]
-            full_http_log(&app, "Pawchive::Icon", &format!("TRANSPORT_ERROR url={} error={}", safe_log_url(&reqwest::Url::parse(&url).unwrap()), e));
+            full_http_log(
+                &app,
+                "Pawchive::Icon",
+                &format!(
+                    "TRANSPORT_ERROR url={} error={}",
+                    safe_log_url(&reqwest::Url::parse(&url).unwrap()),
+                    e
+                ),
+            );
             e.to_string()
         })?;
 
@@ -678,10 +852,21 @@ async fn fetch_creator_icon(
     }
     #[cfg(feature = "debug-diag")]
     {
-        full_http_log(&app, "Pawchive::Icon", &format!("RESPONSE url={} status={}", safe_log_url(&reqwest::Url::parse(&url).unwrap()), status));
+        full_http_log(
+            &app,
+            "Pawchive::Icon",
+            &format!(
+                "RESPONSE url={} status={}",
+                safe_log_url(&reqwest::Url::parse(&url).unwrap()),
+                status
+            ),
+        );
         log_http_headers(&app, "Pawchive::Icon", "RESPONSE", resp.headers());
     }
-    if resp.content_length().is_some_and(|len| len as usize > MAX_ICON_BYTES) {
+    if resp
+        .content_length()
+        .is_some_and(|len| len as usize > MAX_ICON_BYTES)
+    {
         return Ok(None);
     }
     let mut resp = resp;
@@ -693,7 +878,11 @@ async fn fetch_creator_icon(
         bytes.extend_from_slice(&chunk);
     }
     #[cfg(feature = "debug-diag")]
-    full_http_log(&app, "Pawchive::Icon", &format!("RESPONSE_BODY <binary omitted; {} bytes>", bytes.len()));
+    full_http_log(
+        &app,
+        "Pawchive::Icon",
+        &format!("RESPONSE_BODY <binary omitted; {} bytes>", bytes.len()),
+    );
     if bytes.is_empty() {
         return Ok(None);
     }
@@ -882,7 +1071,7 @@ fn pkv_proxy_fetch(
     body: Option<Vec<u8>>,
     range: Option<String>,
 ) -> tauri::http::Response<Vec<u8>> {
-    use tauri::http::{header, Response};
+    use tauri::http::{Response, header};
 
     let bad = |status: u16, msg: &str| {
         Response::builder()
@@ -942,11 +1131,9 @@ fn pkv_proxy_fetch(
         }
     }
     let origin = reqwest::Url::parse(&referer)
-        .map(|ru| {
-            match ru.port() {
-                Some(p) => format!("{}://{}:{}", ru.scheme(), ru.host_str().unwrap_or(""), p),
-                None => format!("{}://{}", ru.scheme(), ru.host_str().unwrap_or("")),
-            }
+        .map(|ru| match ru.port() {
+            Some(p) => format!("{}://{}:{}", ru.scheme(), ru.host_str().unwrap_or(""), p),
+            None => format!("{}://{}", ru.scheme(), ru.host_str().unwrap_or("")),
         })
         .unwrap_or_default();
 
@@ -976,10 +1163,26 @@ fn pkv_proxy_fetch(
     };
     #[cfg(feature = "debug-diag")]
     {
-        full_http_log(app, "Pawchive::Proxy", &format!("REQUEST method={} url={}", request.method(), safe_log_url(request.url())));
+        full_http_log(
+            app,
+            "Pawchive::Proxy",
+            &format!(
+                "REQUEST method={} url={}",
+                request.method(),
+                safe_log_url(request.url())
+            ),
+        );
         log_http_headers(app, "Pawchive::Proxy", "REQUEST", request.headers());
         if let Some(request_body) = request.body().and_then(|b| b.as_bytes()) {
-            log_http_request_body(app, "Pawchive::Proxy", request.headers().get(header::CONTENT_TYPE).and_then(|v| v.to_str().ok()), request_body);
+            log_http_request_body(
+                app,
+                "Pawchive::Proxy",
+                request
+                    .headers()
+                    .get(header::CONTENT_TYPE)
+                    .and_then(|v| v.to_str().ok()),
+                request_body,
+            );
         } else {
             full_http_log(app, "Pawchive::Proxy", "REQUEST_BODY <empty>");
         }
@@ -990,24 +1193,40 @@ fn pkv_proxy_fetch(
         // reqwest のエラー表示は URL (クエリ含む) を含むため、ログ・応答から除去する
         Err(e) => {
             let e = e.without_url();
-            let message = format!("PROXY_ERROR destination={} error={}", safe_log_url(&target), e);
+            let message = format!(
+                "PROXY_ERROR destination={} error={}",
+                safe_log_url(&target),
+                e
+            );
             log::error!(target: "Pawchive::Proxy", "{}", message);
             append_app_log(app, &message);
             #[cfg(feature = "debug-diag")]
-            full_http_log(app, "Pawchive::Proxy", &format!("TRANSPORT_ERROR url={} error={}", safe_log_url(&target), e));
+            full_http_log(
+                app,
+                "Pawchive::Proxy",
+                &format!("TRANSPORT_ERROR url={} error={}", safe_log_url(&target), e),
+            );
             return bad(502, &format!("upstream: {}", e));
         }
     };
 
     let status = resp.status();
     if !status.is_success() {
-        let message = format!("PROXY_ERROR destination={} status={}", safe_log_url(&target), status);
+        let message = format!(
+            "PROXY_ERROR destination={} status={}",
+            safe_log_url(&target),
+            status
+        );
         log::error!(target: "Pawchive::Proxy", "{}", message);
         append_app_log(app, &message);
     }
     #[cfg(feature = "debug-diag")]
     {
-        full_http_log(app, "Pawchive::Proxy", &format!("RESPONSE url={} status={}", safe_log_url(&target), status));
+        full_http_log(
+            app,
+            "Pawchive::Proxy",
+            &format!("RESPONSE url={} status={}", safe_log_url(&target), status),
+        );
         log_http_headers(app, "Pawchive::Proxy", "RESPONSE", resp.headers());
     }
     let ct = resp
@@ -1020,7 +1239,10 @@ fn pkv_proxy_fetch(
     // HTML は中継しない。pkv オリジンはローカル扱いになり、中継した HTML の JS が
     // アプリの Tauri コマンドへ到達し得るため (外部ページは実オリジンの専用ウィンドウで開く)。
     if ct.contains("text/html") {
-        let message = format!("PROXY_BLOCKED destination={} reason=html", safe_log_url(&target));
+        let message = format!(
+            "PROXY_BLOCKED destination={} reason=html",
+            safe_log_url(&target)
+        );
         log::error!(target: "Pawchive::Proxy", "{}", message);
         append_app_log(app, &message);
         return bad(415, "html responses are not proxied");
@@ -1050,13 +1272,20 @@ fn pkv_proxy_fetch(
     let bytes = match read_body_limited(resp, PROXY_MAX_BODY_BYTES) {
         Ok(bytes) => bytes,
         Err(BodyReadError::TooLarge) => {
-            let message = format!("PROXY_ERROR destination={} body=too_large", safe_log_url(&target));
+            let message = format!(
+                "PROXY_ERROR destination={} body=too_large",
+                safe_log_url(&target)
+            );
             log::error!(target: "Pawchive::Proxy", "{}", message);
             append_app_log(app, &message);
             return bad(413, "response too large");
         }
         Err(BodyReadError::Read(error)) => {
-            let message = format!("PROXY_ERROR destination={} body_read_error={}", safe_log_url(&target), error);
+            let message = format!(
+                "PROXY_ERROR destination={} body_read_error={}",
+                safe_log_url(&target),
+                error
+            );
             log::error!(target: "Pawchive::Proxy", "{}", message);
             append_app_log(app, &message);
             return bad(502, "upstream body");
@@ -1064,14 +1293,29 @@ fn pkv_proxy_fetch(
     };
 
     #[cfg(feature = "debug-diag")]
-    if ct.starts_with("text/") || ct.contains("json") || ct.contains("xml") || ct.contains("javascript") {
+    if ct.starts_with("text/")
+        || ct.contains("json")
+        || ct.contains("xml")
+        || ct.contains("javascript")
+    {
         if let Ok(text) = std::str::from_utf8(&bytes) {
             log_http_response_body(app, "Pawchive::Proxy", text);
         } else {
-            full_http_log(app, "Pawchive::Proxy", &format!("RESPONSE_BODY <non-utf8 text payload; {} bytes>", bytes.len()));
+            full_http_log(
+                app,
+                "Pawchive::Proxy",
+                &format!(
+                    "RESPONSE_BODY <non-utf8 text payload; {} bytes>",
+                    bytes.len()
+                ),
+            );
         }
     } else {
-        full_http_log(app, "Pawchive::Proxy", &format!("RESPONSE_BODY <binary omitted; {} bytes>", bytes.len()));
+        full_http_log(
+            app,
+            "Pawchive::Proxy",
+            &format!("RESPONSE_BODY <binary omitted; {} bytes>", bytes.len()),
+        );
     }
 
     let mut builder = Response::builder().status(status);
@@ -1104,29 +1348,33 @@ fn proxy_queue() -> &'static mpsc::SyncSender<ProxyJob> {
             let receiver = Arc::clone(&receiver);
             let _ = std::thread::Builder::new()
                 .name(format!("pkv-proxy-{index}"))
-                .spawn(move || loop {
-                    let job = {
-                        let receiver = match receiver.lock() {
-                            Ok(receiver) => receiver,
-                            Err(_) => return,
-                        };
-                        receiver.recv()
-                    };
-                    match job {
-                        Ok((app, method, uri, body, range, responder)) => {
-                            // 1 件の panic でワーカーを恒久停止させない
-                            let response = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                                pkv_proxy_fetch(&app, &method, &uri, body, range)
-                            })) {
-                                Ok(response) => response,
-                                Err(_) => tauri::http::Response::builder()
-                                    .status(500)
-                                    .body(b"proxy failed".to_vec())
-                                    .unwrap_or_else(|_| tauri::http::Response::new(Vec::new())),
+                .spawn(move || {
+                    loop {
+                        let job = {
+                            let receiver = match receiver.lock() {
+                                Ok(receiver) => receiver,
+                                Err(_) => return,
                             };
-                            responder.respond(response);
+                            receiver.recv()
+                        };
+                        match job {
+                            Ok((app, method, uri, body, range, responder)) => {
+                                // 1 件の panic でワーカーを恒久停止させない
+                                let response = match std::panic::catch_unwind(
+                                    std::panic::AssertUnwindSafe(|| {
+                                        pkv_proxy_fetch(&app, &method, &uri, body, range)
+                                    }),
+                                ) {
+                                    Ok(response) => response,
+                                    Err(_) => tauri::http::Response::builder()
+                                        .status(500)
+                                        .body(b"proxy failed".to_vec())
+                                        .unwrap_or_else(|_| tauri::http::Response::new(Vec::new())),
+                                };
+                                responder.respond(response);
+                            }
+                            Err(_) => return,
                         }
-                        Err(_) => return,
                     }
                 });
         }
@@ -1198,7 +1446,11 @@ pub struct IconCacheInfo {
 }
 
 fn icon_cache_dir(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
-    Ok(app.path().app_data_dir().map_err(|e| e.to_string())?.join("icons"))
+    Ok(app
+        .path()
+        .app_data_dir()
+        .map_err(|e| e.to_string())?
+        .join("icons"))
 }
 
 #[tauri::command]
@@ -1237,9 +1489,13 @@ fn clear_creator_icon_cache(app: tauri::AppHandle) -> Result<u64, String> {
 #[cfg(target_os = "android")]
 #[tauri::command]
 async fn set_android_launcher_icon(app: tauri::AppHandle, light: bool) -> Result<(), String> {
-    tauri_plugin_locale_picker::run(&app, "setLauncherIcon", serde_json::json!({ "light": light }))
-        .await
-        .map(|_| ())
+    tauri_plugin_locale_picker::run(
+        &app,
+        "setLauncherIcon",
+        serde_json::json!({ "light": light }),
+    )
+    .await
+    .map(|_| ())
 }
 
 /// Referer にできるのは FANBOX / Patreon のページだけ (外部ページ用)
@@ -1286,7 +1542,9 @@ async fn open_external_page(
     let valid_id = |value: &str| {
         !value.is_empty()
             && value.len() <= 128
-            && value.chars().all(|ch| ch.is_ascii_alphanumeric() || ch == '_' || ch == '-')
+            && value
+                .chars()
+                .all(|ch| ch.is_ascii_alphanumeric() || ch == '_' || ch == '-')
     };
     if !creator_id.is_empty() && !valid_id(&creator_id) {
         return Err("invalid creator id".to_string());
@@ -1299,8 +1557,16 @@ async fn open_external_page(
     }
     #[cfg(any(target_os = "android", target_os = "ios"))]
     {
-        tauri_plugin_external_view::open(&app, url, referer, creator_name, service, creator_id, post_id)
-            .await
+        tauri_plugin_external_view::open(
+            &app,
+            url,
+            referer,
+            creator_name,
+            service,
+            creator_id,
+            post_id,
+        )
+        .await
     }
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
     {
@@ -1359,7 +1625,9 @@ async fn take_external_page_images(
 
 #[cfg(all(target_os = "ios", feature = "debug-diag"))]
 #[tauri::command]
-async fn external_page_diagnostic_events(app: tauri::AppHandle) -> Result<serde_json::Value, String> {
+async fn external_page_diagnostic_events(
+    app: tauri::AppHandle,
+) -> Result<serde_json::Value, String> {
     tauri_plugin_external_view::diagnostic_events(&app).await
 }
 
@@ -1438,7 +1706,9 @@ pub fn run() {
             };
             // UI を止めないよう固定ワーカーへ投入する。満杯なら即 503。
             let job = (app, method, uri, body, range, responder);
-            if let Err(mpsc::TrySendError::Full((_, _, _, _, _, responder))) = proxy_queue().try_send(job) {
+            if let Err(mpsc::TrySendError::Full((_, _, _, _, _, responder))) =
+                proxy_queue().try_send(job)
+            {
                 let unavailable = tauri::http::Response::builder()
                     .status(503)
                     .body(b"proxy busy".to_vec())
@@ -1446,53 +1716,47 @@ pub fn run() {
                 responder.respond(unavailable);
             }
         })
-        .invoke_handler(
-            tauri::generate_handler![
-                api_request,
-                fetch_post_thumbnail,
-                login_request,
-                fetch_creator_icon,
-                creator_icon_cache_info,
-                clear_creator_icon_cache,
-                locale_storage::list_locale_files,
-                locale_storage::list_secondary_locale_files,
-                locale_storage::export_locale_to_folder,
-                #[cfg(feature = "debug-diag")]
-                locale_storage::write_secondary_locale_file,
-                #[cfg(feature = "debug-diag")]
-                locale_storage::write_locale_file,
-                #[cfg(feature = "debug-diag")]
-                locale_storage::delete_locale_file,
-                locale_storage::resolve_storage_location,
-                json_files::pick_json_file,
-                json_files::save_user_file,
-                downloads::download_post_images,
-                downloads::cancel_download,
-                open_in_browser,
-                #[cfg(all(feature = "debug-diag", any(target_os = "android", target_os = "ios")))]
-                locale_storage::save_locale_file_to_app_directory,
-                #[cfg(target_os = "android")]
-                set_android_launcher_icon,
-                open_external_page,
-                take_external_page_images,
-                set_http_user_agent,
-                #[cfg(all(target_os = "ios", feature = "debug-diag"))]
-                external_page_diagnostic_events,
-                // デバッグ診断コマンドは debug-diag feature のビルドにのみ含まれる
-                // (リリースビルドでは分離)。tauri v2 の generate_handler は
-                // 属性付き項目に対応している
-                #[cfg(feature = "debug-diag")]
-                debug_append_log,
-                #[cfg(feature = "debug-diag")]
-                debug_open_log_folder
-            ]
-        )
-        .run(
-            tauri::generate_context!()
-        )
-        .expect(
-            "error while building tauri application",
-        );
+        .invoke_handler(tauri::generate_handler![
+            api_request,
+            fetch_post_thumbnail,
+            login_request,
+            fetch_creator_icon,
+            creator_icon_cache_info,
+            clear_creator_icon_cache,
+            locale_storage::list_locale_files,
+            locale_storage::list_secondary_locale_files,
+            locale_storage::export_locale_to_folder,
+            #[cfg(feature = "debug-diag")]
+            locale_storage::write_secondary_locale_file,
+            #[cfg(feature = "debug-diag")]
+            locale_storage::write_locale_file,
+            #[cfg(feature = "debug-diag")]
+            locale_storage::delete_locale_file,
+            locale_storage::resolve_storage_location,
+            json_files::pick_json_file,
+            json_files::save_user_file,
+            downloads::download_post_images,
+            downloads::cancel_download,
+            open_in_browser,
+            #[cfg(all(feature = "debug-diag", any(target_os = "android", target_os = "ios")))]
+            locale_storage::save_locale_file_to_app_directory,
+            #[cfg(target_os = "android")]
+            set_android_launcher_icon,
+            open_external_page,
+            take_external_page_images,
+            set_http_user_agent,
+            #[cfg(all(target_os = "ios", feature = "debug-diag"))]
+            external_page_diagnostic_events,
+            // デバッグ診断コマンドは debug-diag feature のビルドにのみ含まれる
+            // (リリースビルドでは分離)。tauri v2 の generate_handler は
+            // 属性付き項目に対応している
+            #[cfg(feature = "debug-diag")]
+            debug_append_log,
+            #[cfg(feature = "debug-diag")]
+            debug_open_log_folder
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while building tauri application");
 }
 
 #[cfg(test)]
@@ -1528,8 +1792,12 @@ mod tests {
         assert!(forbidden_host("printer.local"));
         assert!(!forbidden_host("example.com"));
         assert!(is_pawchive_host("img.pawchive.pw"));
-        assert!(!is_proxyable(&reqwest::Url::parse("https://pawchive.pw/x").unwrap()));
-        assert!(is_proxyable(&reqwest::Url::parse("https://example.sakura.ne.jp/x").unwrap()));
+        assert!(!is_proxyable(
+            &reqwest::Url::parse("https://pawchive.pw/x").unwrap()
+        ));
+        assert!(is_proxyable(
+            &reqwest::Url::parse("https://example.sakura.ne.jp/x").unwrap()
+        ));
     }
 
     #[test]

@@ -61,8 +61,8 @@ static DOWNLOAD_CANCELLED: AtomicBool = AtomicBool::new(false);
 pub(crate) fn sanitize_segment(value: &str, fallback: &str) -> String {
     let mut replaced = String::with_capacity(value.len());
     for ch in value.trim().chars() {
-        let safe = !ch.is_control()
-            && !matches!(ch, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|');
+        let safe =
+            !ch.is_control() && !matches!(ch, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|');
         replaced.push(if safe { ch } else { '_' });
     }
     let cleaned = replaced.trim().trim_matches('.').trim();
@@ -169,7 +169,12 @@ fn android_shared_downloads(app: &tauri::AppHandle) -> bool {
 
 /// 共有 Downloads へ 1 枚移す。成功したらキャッシュ上のファイルは消える。
 #[cfg(target_os = "android")]
-fn store_shared(app: &tauri::AppHandle, path: &Path, file_name: &str, relative: &str) -> Result<(), String> {
+fn store_shared(
+    app: &tauri::AppHandle,
+    path: &Path,
+    file_name: &str,
+    relative: &str,
+) -> Result<(), String> {
     let result = tauri::async_runtime::block_on(tauri_plugin_downloads_store::save_to_downloads(
         app,
         path.to_string_lossy().to_string(),
@@ -184,7 +189,13 @@ fn store_shared(app: &tauri::AppHandle, path: &Path, file_name: &str, relative: 
 /// 拡張子から MIME を決める。不明は octet-stream。
 #[cfg(target_os = "android")]
 fn mime_for(file_name: &str) -> &'static str {
-    match file_name.rsplit('.').next().unwrap_or("").to_ascii_lowercase().as_str() {
+    match file_name
+        .rsplit('.')
+        .next()
+        .unwrap_or("")
+        .to_ascii_lowercase()
+        .as_str()
+    {
         "jpg" | "jpeg" => "image/jpeg",
         "png" => "image/png",
         "webp" => "image/webp",
@@ -404,10 +415,7 @@ fn fetch(
     let mut request = DOWNLOAD_CLIENT
         .get(target.clone())
         .header(reqwest::header::USER_AGENT, crate::current_user_agent())
-        .header(
-            reqwest::header::ACCEPT_LANGUAGE,
-            "ja,en-US;q=0.9,en;q=0.8",
-        );
+        .header(reqwest::header::ACCEPT_LANGUAGE, "ja,en-US;q=0.9,en;q=0.8");
     // Referer / Origin は、取得先と同一ホストか FANBOX / Patreon のページだけに付ける
     let allow_referer = referer_allowed(&target, referer);
     if allow_referer {
@@ -444,7 +452,9 @@ fn fetch(
     if let Some(cookie) = session_cookie(&target, session) {
         request = request.header(reqwest::header::COOKIE, cookie);
     }
-    let response = request.send().map_err(|error| error.without_url().to_string())?;
+    let response = request
+        .send()
+        .map_err(|error| error.without_url().to_string())?;
     if !response.status().is_success() {
         return Err(format!("HTTP {}", response.status().as_u16()));
     }
@@ -487,12 +497,10 @@ fn fetch(
 /// `src` だけでなく、遅延読み込みの `data-src` / `srcset` と
 /// `<meta property="og:image">` も見る (静的ギャラリーの取りこぼしを減らす)。
 pub(crate) fn extract_page_images(html: &str, base: &reqwest::Url) -> Vec<String> {
-    static IMG_TAG: LazyLock<regex::Regex> = LazyLock::new(|| {
-        regex::Regex::new(r"(?is)<img\b([^>]*)>").expect("valid img tag regex")
-    });
-    static META_TAG: LazyLock<regex::Regex> = LazyLock::new(|| {
-        regex::Regex::new(r"(?is)<meta\b([^>]*)>").expect("valid meta tag regex")
-    });
+    static IMG_TAG: LazyLock<regex::Regex> =
+        LazyLock::new(|| regex::Regex::new(r"(?is)<img\b([^>]*)>").expect("valid img tag regex"));
+    static META_TAG: LazyLock<regex::Regex> =
+        LazyLock::new(|| regex::Regex::new(r"(?is)<meta\b([^>]*)>").expect("valid meta tag regex"));
     static ATTR: LazyLock<regex::Regex> = LazyLock::new(|| {
         regex::Regex::new(r#"(?is)([a-z_:][-a-z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)')"#)
             .expect("valid attribute regex")
@@ -531,7 +539,9 @@ pub(crate) fn extract_page_images(html: &str, base: &reqwest::Url) -> Vec<String
                 .map(|value| value.as_str())
                 .unwrap_or("");
             match name.as_str() {
-                "src" | "data-src" | "data-original" | "data-lazy-src" => push(value, &mut images, &mut seen),
+                "src" | "data-src" | "data-original" | "data-lazy-src" => {
+                    push(value, &mut images, &mut seen)
+                }
                 "srcset" | "data-srcset" => srcset.push(value.to_string()),
                 _ => {}
             }
@@ -907,7 +917,12 @@ fn run_download(
             break;
         }
         downloader.pause();
-        match fetch(page, referer, downloader.session.as_deref(), FetchKind::Page) {
+        match fetch(
+            page,
+            referer,
+            downloader.session.as_deref(),
+            FetchKind::Page,
+        ) {
             Ok(fetched) if fetched.content_type.starts_with("image/") => {
                 // 画像への直リンクは、そのまま 1 枚保存する
                 downloader.total += 1;
@@ -958,7 +973,10 @@ mod tests {
 
     #[test]
     fn sanitize_replaces_forbidden_characters_and_trims() {
-        assert_eq!(sanitize_segment("  my:creator/name?  ", "fallback"), "my_creator_name_");
+        assert_eq!(
+            sanitize_segment("  my:creator/name?  ", "fallback"),
+            "my_creator_name_"
+        );
         assert_eq!(sanitize_segment("...creator...", "fallback"), "creator");
         assert_eq!(sanitize_segment("a\\b*c|d", "fallback"), "a_b_c_d");
         assert_eq!(sanitize_segment("   ", "fallback"), "fallback");
@@ -968,7 +986,10 @@ mod tests {
     #[test]
     fn sanitize_limits_length_and_keeps_fallback() {
         let long = "a".repeat(200);
-        assert_eq!(sanitize_segment(&long, "fallback").chars().count(), MAX_SEGMENT_CHARS);
+        assert_eq!(
+            sanitize_segment(&long, "fallback").chars().count(),
+            MAX_SEGMENT_CHARS
+        );
         assert_eq!(sanitize_segment("", "fanbox_123"), "fanbox_123");
     }
 
@@ -999,7 +1020,10 @@ mod tests {
     #[test]
     fn referer_is_only_sent_to_same_host_or_services() {
         let image = reqwest::Url::parse("https://yufukirima.sakura.ne.jp/img/1.png").unwrap();
-        assert!(referer_allowed(&image, "https://yufukirima.sakura.ne.jp/events/show.php"));
+        assert!(referer_allowed(
+            &image,
+            "https://yufukirima.sakura.ne.jp/events/show.php"
+        ));
         assert!(!referer_allowed(&image, "https://evil.example/"));
         assert!(referer_allowed(&image, "https://www.fanbox.cc/@a/posts/1"));
         assert!(!referer_allowed(&image, "not a url"));
@@ -1008,9 +1032,15 @@ mod tests {
     #[test]
     fn session_cookie_is_only_sent_to_pawchive_hosts() {
         let paw = reqwest::Url::parse("https://n1.pawchive.pw/data/a.jpg").unwrap();
-        assert_eq!(session_cookie(&paw, Some("abc")).as_deref(), Some("session=abc"));
+        assert_eq!(
+            session_cookie(&paw, Some("abc")).as_deref(),
+            Some("session=abc")
+        );
         let site = reqwest::Url::parse("https://pawchive.pw/api/v1/posts").unwrap();
-        assert_eq!(session_cookie(&site, Some("abc")).as_deref(), Some("session=abc"));
+        assert_eq!(
+            session_cookie(&site, Some("abc")).as_deref(),
+            Some("session=abc")
+        );
         let external = reqwest::Url::parse("https://example.com/a.jpg").unwrap();
         assert_eq!(session_cookie(&external, Some("abc")), None);
         assert_eq!(session_cookie(&paw, None), None);
