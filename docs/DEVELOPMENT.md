@@ -75,7 +75,13 @@ src/
 
 src-tauri/
   src/main.rs              desktop エントリーポイント
-  src/lib.rs               Tauri コマンド、API、login、pkv、ログ、thumbnail / icon
+  src/lib.rs               モジュール宣言、run()、Android ランチャーアイコン、ユニットテスト
+  src/api.rs               API / login 通信、UA 設定、thumbnail
+  src/http_log.rs          HTTP ログ整形・機密マスク、pawchive.log、percent_decode
+  src/icons.rs             クリエイターアイコン取得とディスクキャッシュ
+  src/proxy.rs             pkv プロキシ、SSRF 検査、proxy_queue
+  src/external_pages.rs    外部ページ起動、画像選択取り込み、ブラウザ起動
+  src/debug_diag.rs        診断ログコマンド (debug-diag 限定)
   src/downloads.rs         一括画像保存
   src/external_page_desktop.rs  デスクトップの外部ページウィンドウと Referer 付与
   assets/external-page-overlay.js  外部ページへ差し込むツールバーと画像選択 UI

@@ -304,7 +304,7 @@ fn fetch_page(url: &str, referer: &str) -> Result<(String, String), String> {
     use std::io::Read;
 
     let target = reqwest::Url::parse(url).map_err(|_| "invalid url".to_string())?;
-    if !matches!(target.scheme(), "http" | "https") || !crate::host_is_public(&target) {
+    if !matches!(target.scheme(), "http" | "https") || !crate::proxy::host_is_public(&target) {
         return Err("destination is not allowed".to_string());
     }
     let client = reqwest::blocking::Client::builder()
@@ -313,7 +313,7 @@ fn fetch_page(url: &str, referer: &str) -> Result<(String, String), String> {
             if attempt.previous().len() >= 5 {
                 return attempt.stop();
             }
-            if crate::host_is_public(attempt.url()) {
+            if crate::proxy::host_is_public(attempt.url()) {
                 attempt.follow()
             } else {
                 attempt.error("blocked redirect")
@@ -324,10 +324,13 @@ fn fetch_page(url: &str, referer: &str) -> Result<(String, String), String> {
     let mut response = client
         .get(target)
         .header(reqwest::header::REFERER, referer)
-        .header(reqwest::header::USER_AGENT, crate::current_user_agent())
+        .header(
+            reqwest::header::USER_AGENT,
+            crate::api::current_user_agent(),
+        )
         .send()
         .map_err(|error| error.to_string())?;
-    if !crate::host_is_public(response.url()) {
+    if !crate::proxy::host_is_public(response.url()) {
         return Err("destination is not allowed".to_string());
     }
     if !response.status().is_success() {

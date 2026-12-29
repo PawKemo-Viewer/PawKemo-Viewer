@@ -73,12 +73,12 @@ PawKemoViewer のネイティブ側 (`src-tauri/`) の全モジュール、Tauri
 
 | コマンド | JS 引数 | 戻り値 | 主な Err 文字列 | 登録条件 | 実装 |
 |---|---|---|---|---|---|
-| `set_http_user_agent` | `userAgent` | `()` | `invalid user agent`, `user agent lock poisoned` | 全 OS | `lib.rs` |
-| `fetch_post_thumbnail` | `path` | `tauri::ipc::Response` (画像バイト列) | `Invalid thumbnail path`, `Unsupported thumbnail type`, `Thumbnail is too large` | 全 OS | `lib.rs` |
-| `api_request` | `path`, `method`, `sessionKey?`, `timeoutSecs?` | レスポンス本文の生文字列 | `invalid user agent`, transport の `e.to_string()`, `STATUS=<code> BODY=<本文>` | 全 OS | `lib.rs` |
-| `login_request` | `username`, `password`, `timeoutSecs?` | `LoginResult { ok, session, error }` | `invalid user agent`, transport の `e.to_string()` | 全 OS | `lib.rs` |
-| `fetch_creator_icon` | `service`, `id` | `Option<String>` (webp の data URL) | `invalid creator id`, `invalid user agent`, `app_data_dir` 取得エラー | 全 OS | `lib.rs` |
-| `open_in_browser` | `url` | `()` | `Invalid browser URL`, `Unsupported browser URL`, `Could not open the browser` | 全 OS | `lib.rs` |
+| `set_http_user_agent` | `userAgent` | `()` | `invalid user agent`, `user agent lock poisoned` | 全 OS | `api.rs` |
+| `fetch_post_thumbnail` | `path` | `tauri::ipc::Response` (画像バイト列) | `Invalid thumbnail path`, `Unsupported thumbnail type`, `Thumbnail is too large` | 全 OS | `api.rs` |
+| `api_request` | `path`, `method`, `sessionKey?`, `timeoutSecs?` | レスポンス本文の生文字列 | `invalid user agent`, transport の `e.to_string()`, `STATUS=<code> BODY=<本文>` | 全 OS | `api.rs` |
+| `login_request` | `username`, `password`, `timeoutSecs?` | `LoginResult { ok, session, error }` | `invalid user agent`, transport の `e.to_string()` | 全 OS | `api.rs` |
+| `fetch_creator_icon` | `service`, `id` | `Option<String>` (webp の data URL) | `invalid creator id`, `invalid user agent`, `app_data_dir` 取得エラー | 全 OS | `icons.rs` |
+| `open_in_browser` | `url` | `()` | `Invalid browser URL`, `Unsupported browser URL`, `Could not open the browser` | 全 OS | `external_pages.rs` |
 
 `login_request` は認証失敗でも `Ok` を返し、`error` に次を入れます。
 
@@ -89,10 +89,10 @@ PawKemoViewer のネイティブ側 (`src-tauri/`) の全モジュール、Tauri
 
 | コマンド | JS 引数 | 戻り値 | 主な Err 文字列 | 登録条件 | 実装 |
 |---|---|---|---|---|---|
-| `debug_append_log` | `text` | `()` | パス・I/O エラー | `debug-diag` | `lib.rs` |
-| `debug_open_log_folder` | なし | ログフォルダーの絶対パス | パス・起動エラー | `debug-diag` | `lib.rs` |
-| `creator_icon_cache_info` | なし | `IconCacheInfo { count, bytes }` | `app_data_dir` 取得エラー | 全 OS | `lib.rs` |
-| `clear_creator_icon_cache` | なし | 削除件数 `u64` | `app_data_dir` 取得エラー | 全 OS | `lib.rs` |
+| `debug_append_log` | `text` | `()` | パス・I/O エラー | `debug-diag` | `debug_diag.rs` |
+| `debug_open_log_folder` | なし | ログフォルダーの絶対パス | パス・起動エラー | `debug-diag` | `debug_diag.rs` |
+| `creator_icon_cache_info` | なし | `IconCacheInfo { count, bytes }` | `app_data_dir` 取得エラー | 全 OS | `icons.rs` |
+| `clear_creator_icon_cache` | なし | 削除件数 `u64` | `app_data_dir` 取得エラー | 全 OS | `icons.rs` |
 
 旧 `export_log` / `export_file` は未使用のため削除済み (保存は `save_user_file` 系へ移行済み)。
 
@@ -117,9 +117,9 @@ PawKemoViewer のネイティブ側 (`src-tauri/`) の全モジュール、Tauri
 
 | コマンド | JS 引数 | 戻り値 | 主な Err 文字列 | 登録条件 | 実装 |
 |---|---|---|---|---|---|
-| `open_external_page` | `url`, `referer`, `creatorName`, `service`, `creatorId`, `postId` | `()` | `invalid url`, `unsupported scheme`, `invalid referer`, `referer must be a FANBOX or Patreon page` | 全 OS | `lib.rs` |
-| `take_external_page_images` | なし | `Option<serde_json::Value>` | なし (失敗は `Ok(None)`) | 全 OS | `lib.rs` |
-| `external_page_diagnostic_events` | なし | `{ device, osVersion, events }` | ネイティブ側の reject | iOS + `debug-diag` | `lib.rs` |
+| `open_external_page` | `url`, `referer`, `creatorName`, `service`, `creatorId`, `postId` | `()` | `invalid url`, `unsupported scheme`, `invalid referer`, `referer must be a FANBOX or Patreon page` | 全 OS | `external_pages.rs` |
+| `take_external_page_images` | なし | `Option<serde_json::Value>` | なし (失敗は `Ok(None)`) | 全 OS | `external_pages.rs` |
+| `external_page_diagnostic_events` | なし | `{ device, osVersion, events }` | ネイティブ側の reject | iOS + `debug-diag` | `external_pages.rs` |
 | `set_android_launcher_icon` | `light` | `()` | ネイティブ側の reject (`Could not switch launcher icon`) | Android | `lib.rs` |
 
 ### 一括保存
@@ -145,56 +145,34 @@ PawKemoViewer のネイティブ側 (`src-tauri/`) の全モジュール、Tauri
 
 ### src/lib.rs
 
-役割: アプリ本体。順に HTTP 中核、API 中継、ログイン、アイコン、pkv プロキシ、ログ書き出し、診断、外部ページ入口、一括保存の保存先、`run()` を収めます。`mod json_files; mod locale_storage; mod downloads;` と、デスクトップ限定の `mod external_page_desktop;` を宣言します。
+役割: クレートの入口。モジュール宣言（`api` / `http_log` / `icons` / `proxy` / `external_pages` / `debug_diag` / `downloads` / `json_files` / `locale_storage`、デスクトップ限定の `external_page_desktop`、macOS 限定の `macos_installed_smoke`）、`set_android_launcher_icon`、`run()`、ユニットテスト（4 件）だけを持ちます。Tauri コマンドの実装は各モジュールに置き、`generate_handler!` からモジュールパス付きで登録します。
+
+#### 関数
+
+| 名前 | シグネチャ | 戻り値 | 説明・性質 |
+|---|---|---|---|
+| `set_android_launcher_icon` | `async fn set_android_launcher_icon(app, light) -> Result<(), String>` (Android) | `()` | `locale-picker` の `setLauncherIcon` を呼ぶ |
+| `run` | `pub fn run()` | ― | プラグイン登録、pkv プロトコル登録（`proxy::proxy_queue()` へ投入）、25 コマンド登録、`run(generate_context!())` |
+
+### src/api.rs
+
+役割: 通信とログインの Tauri コマンド。HTTP クライアント、UA 設定、サムネイル取得、pawchive API 中継を担当します。
 
 #### 関数
 
 | 名前 | シグネチャ | 戻り値 | 説明・性質 |
 |---|---|---|---|
 | `current_user_agent` | `pub(crate) fn current_user_agent() -> String` | UA 文字列 | `HTTP_USER_AGENT` を lock して複製。未設定・lock 失敗時は `DEFAULT_USER_AGENT` |
-| `set_http_user_agent` | `fn set_http_user_agent(user_agent: String) -> Result<(), String>` | `Result<(), String>` | 空・512 バイト超・制御文字を含む値を拒否。コマンド |
-| `safe_log_url` | `fn safe_log_url(url: &reqwest::Url) -> String` | 文字列 | user-info を除去し、`token` / `secret` / `session` / `auth` / `api_key` / `apikey` / `signature` / `sig` / `credential` / `password` / `passwd` / `jwt` を含むクエリ値を `<redacted>` に置換 |
-| `append_app_log` | `fn append_app_log(app: &tauri::AppHandle, line: &str)` | `()` | `app_data/logs/pawchive.log` へ 1 行追記。失敗は `log::error!` のみで呼び出し元へ返さない |
-| `full_http_log` | `fn full_http_log(app, target, message)` (`debug-diag`) | `()` | `log::info!` と `append_app_log` の二重出力 |
-| `log_http_headers` | `fn log_http_headers(app, target, direction, headers)` (`debug-diag`) | `()` | ヘッダーを 1 行ずつ出力。`authorization` / `cookie` / `set-cookie` / `x-api-key` / `x-auth-token` 等と、名前に `token` / `secret` / `session` / `cookie` / `auth` / `api-key` / `password` / `jwt` を含む値を `<redacted>` |
-| `log_http_request_body` | `fn log_http_request_body(app, target, content_type, body)` (`debug-diag`) | `()` | 非 UTF-8 は base64。form / JSON は秘密キーを `<redacted>` にし、3000 バイトごとに分割出力 |
-| `log_http_response_body` | `fn log_http_response_body(app, target, body)` (`debug-diag`) | `()` | UTF-8 境界を保って 3000 バイトずつ分割。空は `<empty>` |
-| `fetch_post_thumbnail` | `async fn fetch_post_thumbnail(path: String) -> Result<tauri::ipc::Response, String>` | `Response` | `img.pawchive.pw/thumbnail/data<path>` を取得。タイムアウト 15 秒、上限 4 MiB、`image/jpeg` / `image/png` / `image/webp` / `image/gif` / `image/avif` のみ許可 |
-| `api_request` | `async fn api_request(app, path, method, session_key, timeout_secs) -> Result<String, String>` | 本文 | `https://pawchive.pw/api/v1/<path>` へ `POST` / `DELETE` / それ以外は GET。body は送らない。timeout は既定 30 秒、1〜300 秒へ clamp |
-| `login_request` | `async fn login_request(app, username, password, timeout_secs) -> Result<LoginResult, String>` | `LoginResult` | リダイレクト追従なしの client で `POST /account/login`。`Set-Cookie` から `session` を取り出し、`GET /api/v1/account/favorites?type=artist` が成功するかで有効性を判定 |
-| `fetch_creator_icon` | `async fn fetch_creator_icon(app, service, id) -> Result<Option<String>, String>` | data URL | `app_data/icons/{service}_{id}.webp` を先に読む。無ければ `https://pawchive.pw/icons/{service}/{id}` を 15 秒で取得。204・非成功・`image/` 以外・空は `Ok(None)` |
-| `forbidden_host` | `fn forbidden_host(hostname: &str) -> bool` | `bool` | `localhost`、`.localhost`、`.local`、`.internal`、IPv6 リテラル、単一ラベル、IPv4 リテラルを拒否 |
-| `is_public_ip` | `fn is_public_ip(ip: IpAddr) -> bool` | `bool` | private / loopback / link-local / unspecified / broadcast / multicast、`0.0.0.0/8`、`100.64.0.0/10`、`192.0.0.0/24`、`198.18.0.0/15`、IPv6 の ULA・link-local・IPv4-mapped を拒否 |
-| `host_is_public` | `fn host_is_public(u: &reqwest::Url) -> bool` | `bool` | 名前解決した全アドレスが public か。**解決失敗は `false` (fail-closed)** |
-| `read_body_limited` | `fn read_body_limited(resp, limit) -> Result<Vec<u8>, BodyReadError>` | バイト列 | `Content-Length` を先に見てから `take(limit + 1)` で実バイト数を判定 |
-| `derive_referer` | `fn derive_referer(hostname: &str) -> &'static str` | Referer | pawchive → `https://pawchive.pw/`、fanbox / pximg → `https://www.fanbox.cc/`、patreon → `https://www.patreon.com/`、その他 → fanbox |
-| `is_allowed_referer` | `fn is_allowed_referer(u: &reqwest::Url, target_host: &str) -> bool` | `bool` | `http`/`https` かつ、中継先と同一ホスト、または fanbox / patreon とそのサブドメインのみ許可 |
-| `is_pawchive_host` | `fn is_pawchive_host(hostname: &str) -> bool` | `bool` | `pawchive.pw` とサブドメイン |
-| `is_proxyable` | `fn is_proxyable(u: &reqwest::Url) -> bool` | `bool` | `http`/`https` かつ `forbidden_host` でなく `is_pawchive_host` でもない |
-| `percent_decode` | `fn percent_decode(s: &str) -> String` | 文字列 | `%XX` と `+` を戻す。不正な `%` はそのまま残す |
-| `pkv_proxy_fetch` | `fn pkv_proxy_fetch(app, method, uri, body, range) -> tauri::http::Response<Vec<u8>>` | HTTP 応答 | pkv の実処理。`text/html` は 415 で拒否する。詳細は「4. pkv プロキシ」 |
-| `proxy_queue` | `fn proxy_queue() -> &'static mpsc::SyncSender<ProxyJob>` | SyncSender | 4 スレッドのワーカーを一度だけ起動し、固定長キュー (128) に配送。満杯は 503 |
-| `debug_append_log` | `fn debug_append_log(app, text) -> Result<(), String>` (`debug-diag`) | `()` | `app_data/logs/debug-app.log` へ追記 |
-| `debug_open_log_folder` | `fn debug_open_log_folder(app) -> Result<String, String>` (`debug-diag`) | パス | `explorer` / `open` / `xdg-open` でログフォルダーを開く |
-| `icon_cache_dir` | `fn icon_cache_dir(app) -> Result<PathBuf, String>` | パス | `app_data/icons` |
-| `creator_icon_cache_info` | `fn creator_icon_cache_info(app) -> Result<IconCacheInfo, String>` | 件数とバイト数 | ディレクトリ内のファイルを集計。読めない項目は黙って除外 |
-| `clear_creator_icon_cache` | `fn clear_creator_icon_cache(app) -> Result<u64, String>` | 削除件数 | 削除に成功したファイルだけ数える |
-| `set_android_launcher_icon` | `async fn set_android_launcher_icon(app, light) -> Result<(), String>` (Android) | `()` | `locale-picker` の `setLauncherIcon` を呼ぶ |
-| `is_service_page` | `fn is_service_page(u: &reqwest::Url) -> bool` | `bool` | 外部ページの Referer 用。fanbox / patreon とそのサブドメインのみ |
-| `open_external_page` | `async fn open_external_page(app, url, referer, creator_name, service, creator_id, post_id) -> Result<(), String>` | `()` | モバイルはプラグイン、デスクトップは専用ウィンドウ |
-| `take_external_page_images` | `async fn take_external_page_images(app) -> Result<Option<serde_json::Value>, String>` | JSON または `None` | 0.6.2 以前の `Documents/.external-download.json` を上限 1 MiB で読む互換経路。現在は書き出さない |
-| `external_page_diagnostic_events` | `async fn external_page_diagnostic_events(app) -> Result<serde_json::Value, String>` (iOS + `debug-diag`) | 診断 JSON | プラグインの `diagnosticEvents` を中継 |
-| `open_in_browser` | `async fn open_in_browser(_app, url) -> Result<(), String>` | `()` | モバイルはプラグイン、デスクトップは `explorer.exe` / `open` / `xdg-open` |
-| `run` | `pub fn run()` | ― | プラグイン登録、pkv プロトコル登録、25 コマンド登録、`run(generate_context!())` |
+| `set_http_user_agent` | `pub(crate) fn set_http_user_agent(user_agent: String) -> Result<(), String>` | `Result<(), String>` | 空・512 バイト超・制御文字を含む値を拒否。コマンド |
+| `fetch_post_thumbnail` | `pub(crate) async fn fetch_post_thumbnail(path: String) -> Result<tauri::ipc::Response, String>` | `Response` | `img.pawchive.pw/thumbnail/data<path>` を取得。タイムアウト 15 秒、上限 4 MiB、`image/jpeg` / `image/png` / `image/webp` / `image/gif` / `image/avif` のみ許可 |
+| `api_request` | `pub(crate) async fn api_request(app, path, method, session_key, timeout_secs) -> Result<String, String>` | 本文 | `https://pawchive.pw/api/v1/<path>` へ `POST` / `DELETE` / それ以外は GET。body は送らない。timeout は既定 30 秒、1〜300 秒へ clamp |
+| `login_request` | `pub(crate) async fn login_request(app, username, password, timeout_secs) -> Result<LoginResult, String>` | `LoginResult` | リダイレクト追従なしの client で `POST /account/login`。`Set-Cookie` から `session` を取り出し、`GET /api/v1/account/favorites?type=artist` が成功するかで有効性を判定 |
 
 #### 構造体
 
 | 型 | フィールド | 意味 |
 |---|---|---|
 | `LoginResult` (`Serialize`) | `ok: bool` / `session: Option<String>` / `error: Option<String>` | ログイン結果。認証失敗でも `Ok` で返る |
-| `IconCacheInfo` (`Serialize`) | `count: u64` / `bytes: u64` | アイコンのディスクキャッシュ量 |
-| `BodyReadError` (非公開) | `TooLarge` / `Read(String)` | 本文読み取りの失敗種別 (413 と 502 の振り分けに使う) |
-| `ProxyJob` (型エイリアス) | `(AppHandle, String, String, Option<Vec<u8>>, Option<String>, UriSchemeResponder)` | pkv の 1 ジョブ (method, uri, body, range, responder) |
 
 #### 定数・static
 
@@ -204,21 +182,107 @@ PawKemoViewer のネイティブ側 (`src-tauri/`) の全モジュール、Tauri
 | `HTTP_USER_AGENT` | `LazyLock<Mutex<Option<String>>>` | 設定で選ばれた UA |
 | `API_HTTP_CLIENT` | `LazyLock<reqwest::Client>` | 接続プール共有用。brotli / gzip 有効 |
 | `LOGIN_HTTP_CLIENT` | `LazyLock<reqwest::Client>` | リダイレクト追従なし (302 の `Set-Cookie` を取り逃さないため) |
-| `PROXY_HTTP_CLIENT` | `LazyLock<reqwest::blocking::Client>` | pkv 用。UA は固定値だが、リクエストごとに `current_user_agent()` で上書きされる |
-| `PROXY_MAX_BODY_BYTES` | 64 MiB | pkv のバイナリ上限 |
-| `PROXY_CONNECT_TIMEOUT_SECS` | 10 | 接続タイムアウト |
-| `PROXY_TIMEOUT_SECS` | 180 | 全体タイムアウト |
-| `PROXY_MAX_REDIRECTS` | 5 | リダイレクト上限 |
-| `PROXY_WORKERS` | 4 | pkv ワーカースレッド数 |
-| `PKV_BASE_URL` | Windows / Android は `http://pkv.localhost/file`、それ以外は `pkv://localhost/file` | Tauri のカスタムプロトコル URL 形式差 |
 
 #### 失敗時の挙動
 
 - `api_request` は非 2xx で `Err("STATUS=<code> BODY=<本文>")` を返します。本文は無加工なので秘密情報が含まれ得ます。
 - transport エラーはログと `pawchive.log` に残したうえで `e.to_string()` を返します。URL は `safe_log_url` を通します。
-- `fetch_creator_icon` は通信失敗を `Err`、非成功・非画像・204 を `Ok(None)` として扱います (アイコン無しと障害を区別しない)。
-- `take_external_page_images` は document_dir 取得失敗・読み取り失敗・JSON 不正のいずれも `Ok(None)` にし、失敗時はファイルを消します。
-- `append_app_log` の失敗は握りつぶし (`log::error!` のみ)。
+
+### src/http_log.rs
+
+役割: HTTP ログの整形、機密マスク、`pawchive.log` への追記、URL エンコードの復号。
+
+#### 関数
+
+| 名前 | シグネチャ | 戻り値 | 説明・性質 |
+|---|---|---|---|
+| `safe_log_url` | `pub(crate) fn safe_log_url(url: &reqwest::Url) -> String` | 文字列 | user-info を除去し、`token` / `secret` / `session` / `auth` / `api_key` / `apikey` / `signature` / `sig` / `credential` / `password` / `passwd` / `jwt` を含むクエリ値を `<redacted>` に置換 |
+| `append_app_log` | `pub(crate) fn append_app_log(app: &tauri::AppHandle, line: &str)` | `()` | `app_data/logs/pawchive.log` へ 1 行追記。失敗は `log::error!` のみで呼び出し元へ返さない |
+| `full_http_log` | `pub(crate) fn full_http_log(app, target, message)` (`debug-diag`) | `()` | `log::info!` と `append_app_log` の二重出力 |
+| `log_http_headers` | `pub(crate) fn log_http_headers(app, target, direction, headers)` (`debug-diag`) | `()` | ヘッダーを 1 行ずつ出力。`authorization` / `cookie` / `set-cookie` / `x-api-key` / `x-auth-token` 等と、名前に `token` / `secret` / `session` / `cookie` / `auth` / `api-key` / `password` / `jwt` を含む値を `<redacted>` |
+| `log_http_request_body` | `pub(crate) fn log_http_request_body(app, target, content_type, body)` (`debug-diag`) | `()` | 非 UTF-8 は base64。form / JSON は秘密キーを `<redacted>` にし、3000 バイトごとに分割出力 |
+| `log_http_response_body` | `pub(crate) fn log_http_response_body(app, target, body)` (`debug-diag`) | `()` | UTF-8 境界を保って 3000 バイトずつ分割。空は `<empty>` |
+| `percent_decode` | `pub(crate) fn percent_decode(s: &str) -> String` | 文字列 | `%XX` と `+` を戻す。不正な `%` はそのまま残す。`downloads.rs` のファイル名復号で使用 |
+
+`append_app_log` の失敗は握りつぶし (`log::error!` のみ)。
+
+### src/icons.rs
+
+役割: クリエイターアイコンの取得とディスクキャッシュ (`app_data/icons/{service}_{id}.webp`)。
+
+#### 関数
+
+| 名前 | シグネチャ | 戻り値 | 説明・性質 |
+|---|---|---|---|
+| `fetch_creator_icon` | `pub(crate) async fn fetch_creator_icon(app, service, id) -> Result<Option<String>, String>` | data URL | `app_data/icons/{service}_{id}.webp` を先に読む。無ければ `https://pawchive.pw/icons/{service}/{id}` を 15 秒で取得。204・非成功・`image/` 以外・空は `Ok(None)` |
+| `icon_cache_dir` | `fn icon_cache_dir(app) -> Result<std::path::PathBuf, String>` | パス | `app_data/icons` |
+| `creator_icon_cache_info` | `pub(crate) fn creator_icon_cache_info(app: tauri::AppHandle) -> Result<IconCacheInfo, String>` | 件数とバイト数 | ディレクトリ内のファイルを集計。読めない項目は黙って除外 |
+| `clear_creator_icon_cache` | `pub(crate) fn clear_creator_icon_cache(app: tauri::AppHandle) -> Result<u64, String>` | 削除件数 | 削除に成功したファイルだけ数える |
+
+#### 構造体・定数
+
+| 名前 | 内容 |
+|---|---|
+| `IconCacheInfo` (`Serialize`) | `count: u64` / `bytes: u64`。アイコンのディスクキャッシュ量 |
+| `MAX_ICON_BYTES` | 2 MiB。アイコン応答の上限 |
+| `ICON_HTTP_CLIENT` | `LazyLock<reqwest::Client>`。アイコン取得用（タイムアウト 15 秒） |
+
+失敗時の挙動: `fetch_creator_icon` は通信失敗を `Err`、非成功・非画像・204 を `Ok(None)` として扱います (アイコン無しと障害を区別しない)。
+
+### src/proxy.rs
+
+役割: pkv プロキシの実処理と、宛先・Referer の検査 (SSRF 対策)。
+
+#### 関数
+
+| 名前 | シグネチャ | 戻り値 | 説明・性質 |
+|---|---|---|---|
+| `forbidden_host` | `pub(crate) fn forbidden_host(hostname: &str) -> bool` | `bool` | `localhost`、`.localhost`、`.local`、`.internal`、IPv6 リテラル、単一ラベル、IPv4 リテラルを拒否 |
+| `is_public_ip` | `pub(crate) fn is_public_ip(ip: IpAddr) -> bool` | `bool` | private / loopback / link-local / unspecified / broadcast / multicast、`0.0.0.0/8`、`100.64.0.0/10`、`192.0.0.0/24`、`198.18.0.0/15`、IPv6 の ULA・link-local・IPv4-mapped を拒否 |
+| `host_is_public` | `pub(crate) fn host_is_public(u: &reqwest::Url) -> bool` | `bool` | 名前解決した全アドレスが public か。**解決失敗は `false` (fail-closed)** |
+| `read_body_limited` | `fn read_body_limited(resp, limit) -> Result<Vec<u8>, BodyReadError>` | バイト列 | `Content-Length` を先に見てから `take(limit + 1)` で実バイト数を判定 |
+| `derive_referer` | `fn derive_referer(hostname: &str) -> &'static str` | Referer | pawchive → `https://pawchive.pw/`、fanbox / pximg → `https://www.fanbox.cc/`、patreon → `https://www.patreon.com/`、その他 → fanbox |
+| `is_allowed_referer` | `pub(crate) fn is_allowed_referer(u: &reqwest::Url, target_host: &str) -> bool` | `bool` | `http`/`https` かつ、中継先と同一ホスト、または fanbox / patreon とそのサブドメインのみ許可 |
+| `is_pawchive_host` | `pub(crate) fn is_pawchive_host(hostname: &str) -> bool` | `bool` | `pawchive.pw` とサブドメイン |
+| `is_proxyable` | `pub(crate) fn is_proxyable(u: &reqwest::Url) -> bool` | `bool` | `http`/`https` かつ `forbidden_host` でなく `is_pawchive_host` でもない |
+| `pkv_proxy_fetch` | `fn pkv_proxy_fetch(app, method, uri, body, range) -> tauri::http::Response<Vec<u8>>` | HTTP 応答 | pkv の実処理。`text/html` は 415 で拒否する。詳細は「4. pkv プロキシ」 |
+| `proxy_queue` | `pub(crate) fn proxy_queue() -> &'static mpsc::SyncSender<ProxyJob>` | SyncSender | 4 スレッドのワーカーを一度だけ起動し、固定長キュー (128) に配送。満杯は 503 |
+| `is_service_page` | `pub(crate) fn is_service_page(u: &reqwest::Url) -> bool` | `bool` | 外部ページの Referer 用。fanbox / patreon とそのサブドメインのみ |
+
+#### 型・定数
+
+| 型・定数 | 内容 |
+|---|---|
+| `BodyReadError` (非公開) | `TooLarge` / `Read(String)`。本文読み取りの失敗種別 (413 と 502 の振り分けに使う) |
+| `ProxyJob` (型エイリアス) | `(AppHandle, String, String, Option<Vec<u8>>, Option<String>, UriSchemeResponder)`。pkv の 1 ジョブ (method, uri, body, range, responder) |
+| `PROXY_HTTP_CLIENT` | `LazyLock<reqwest::blocking::Client>`。UA は固定値だが、リクエストごとに `current_user_agent()` で上書きされる |
+| `PROXY_MAX_BODY_BYTES` | 64 MiB。pkv のバイナリ上限 |
+| `PROXY_CONNECT_TIMEOUT_SECS` | 10。接続タイムアウト |
+| `PROXY_TIMEOUT_SECS` | 180。全体タイムアウト |
+| `PROXY_MAX_REDIRECTS` | 5。リダイレクト上限 |
+| `PROXY_WORKERS` | 4。pkv ワーカースレッド数 |
+
+### src/external_pages.rs
+
+役割: 外部ページ表示とブラウザ起動の Tauri コマンド。モバイルはプラグイン、デスクトップは `external_page_desktop` へ委譲します。
+
+| 名前 | シグネチャ | 戻り値 | 説明・性質 |
+|---|---|---|---|
+| `open_external_page` | `pub(crate) async fn open_external_page(app, url, referer, creator_name, service, creator_id, post_id) -> Result<(), String>` | `()` | モバイルはプラグイン、デスクトップは専用ウィンドウ |
+| `take_external_page_images` | `pub(crate) async fn take_external_page_images(app) -> Result<Option<serde_json::Value>, String>` | JSON または `None` | 0.6.2 以前の `Documents/.external-download.json` を上限 1 MiB で読む互換経路。現在は書き出さない |
+| `external_page_diagnostic_events` | `pub(crate) async fn external_page_diagnostic_events(app) -> Result<serde_json::Value, String>` (iOS + `debug-diag`) | 診断 JSON | プラグインの `diagnosticEvents` を中継 |
+| `open_in_browser` | `pub(crate) async fn open_in_browser(_app, url) -> Result<(), String>` | `()` | モバイルはプラグイン、デスクトップは `explorer.exe` / `open` / `xdg-open` |
+
+`take_external_page_images` は document_dir 取得失敗・読み取り失敗・JSON 不正のいずれも `Ok(None)` にし、失敗時はファイルを消します。
+
+### src/debug_diag.rs
+
+役割: `debug-diag` feature 限定の診断ログコマンド。feature 無効時は中身が空になります。
+
+| 名前 | シグネチャ | 戻り値 | 説明・性質 |
+|---|---|---|---|
+| `debug_append_log` | `pub(crate) fn debug_append_log(app, text) -> Result<(), String>` (`debug-diag`) | `()` | `app_data/logs/debug-app.log` へ追記 |
+| `debug_open_log_folder` | `pub(crate) fn debug_open_log_folder(app) -> Result<String, String>` (`debug-diag`) | パス | `explorer` / `open` / `xdg-open` でログフォルダーを開く |
 
 ### src/downloads.rs
 
@@ -396,7 +460,7 @@ WebView から Referer を設定できないため、`pkv` カスタムプロト
 |---|---|
 | 対象 URL | `http` / `https` のみ。`forbidden_host` と `is_pawchive_host` を拒否 |
 | `forbidden_host` | `localhost`、`.localhost`、`.local`、`.internal`、IPv6 リテラル、ドットを含まない単一ラベル、全ラベルが数値の IPv4 リテラル |
-| DNS 解決 | `host_is_public`。`port_or_known_default()` (既定 443) で解決した全アドレスが `is_public_ip` であること。**解決失敗は許可 (fail-open)** |
+| DNS 解決 | `host_is_public`。`port_or_known_default()` (既定 443) で解決した全アドレスが `is_public_ip` であること。**解決失敗は拒否 (fail-closed)** |
 | private 判定 | RFC1918、loopback、link-local、unspecified、broadcast、multicast、`0.0.0.0/8`、`100.64.0.0/10`、`192.0.0.0/24`、`198.18.0.0/15`、IPv6 の ULA / link-local、IPv4-mapped |
 | Referer (`r`) | `http`/`https` で、対象と同一ホスト、または `fanbox.cc` / `patreon.com` とそのサブドメインのみ。それ以外は無視され既定 Referer になる |
 | 既定 Referer | pawchive → `https://pawchive.pw/`、fanbox / pximg → `https://www.fanbox.cc/`、patreon → `https://www.patreon.com/`、その他 → fanbox |

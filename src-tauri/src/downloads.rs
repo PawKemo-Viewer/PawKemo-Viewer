@@ -44,7 +44,7 @@ static DOWNLOAD_CLIENT: LazyLock<reqwest::blocking::Client> = LazyLock::new(|| {
             if attempt.previous().len() >= 5 {
                 return attempt.stop();
             }
-            if crate::host_is_public(attempt.url()) {
+            if crate::proxy::host_is_public(attempt.url()) {
                 attempt.follow()
             } else {
                 attempt.error("blocked redirect")
@@ -304,7 +304,7 @@ fn referer_allowed(target: &reqwest::Url, referer: &str) -> bool {
     }
     let referer_host = url.host_str().unwrap_or("").to_ascii_lowercase();
     let target_host = target.host_str().unwrap_or("").to_ascii_lowercase();
-    !referer_host.is_empty() && (referer_host == target_host || crate::is_service_page(&url))
+    !referer_host.is_empty() && (referer_host == target_host || crate::proxy::is_service_page(&url))
 }
 
 fn referer_origin(referer: &str) -> Option<String> {
@@ -353,7 +353,7 @@ fn file_name_for(url: &reqwest::Url, content_type: &str) -> String {
     let raw = query_name
         .or(path_name)
         .unwrap_or_else(|| "image".to_string());
-    let decoded = crate::percent_decode(&raw);
+    let decoded = crate::http_log::percent_decode(&raw);
     let mut name = if decoded.trim().is_empty() {
         "image".to_string()
     } else {
@@ -408,13 +408,16 @@ fn fetch(
     if !matches!(target.scheme(), "http" | "https") {
         return Err("unsupported scheme".to_string());
     }
-    if !crate::host_is_public(&target) {
+    if !crate::proxy::host_is_public(&target) {
         return Err("forbidden address".to_string());
     }
 
     let mut request = DOWNLOAD_CLIENT
         .get(target.clone())
-        .header(reqwest::header::USER_AGENT, crate::current_user_agent())
+        .header(
+            reqwest::header::USER_AGENT,
+            crate::api::current_user_agent(),
+        )
         .header(reqwest::header::ACCEPT_LANGUAGE, "ja,en-US;q=0.9,en;q=0.8");
     // Referer / Origin は、取得先と同一ホストか FANBOX / Patreon のページだけに付ける
     let allow_referer = referer_allowed(&target, referer);
