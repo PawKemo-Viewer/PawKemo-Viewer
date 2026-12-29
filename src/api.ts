@@ -1,8 +1,10 @@
 import { InvalidPostContextError, isValidPostContext } from "./domain/post-identity"
 import { originalPostReferer } from "./domain/post-referer"
 import { accountIdFromSession } from "./domain/session-account"
+import { parseSettings, type Settings } from "./domain/settings"
 import type { CreatorIndexDto } from "./infrastructure/creator-index-dto"
-import type { Locale } from "./i18n"
+
+export type { Settings } from "./domain/settings"
 
 import type {
   PawAnnouncement,
@@ -25,41 +27,6 @@ import { getPlatformRuntime } from "./platform/runtime"
 
 const SETTINGS_KEY = "pawkemo-settings"
 
-export interface Settings {
-  /** pawchive.pw の session cookie の値 (お気に入り同期に使用) */
-  sessionKey: string
-  accountId: string
-  /** テーマ: dark (既定) / light */
-  theme: "dark" | "light"
-  /** レイアウトモード (JHenTai 参考): auto (既定) / desktop / mobile */
-  layoutMode: "auto" | "desktop" | "mobile"
-  /** 低通信モード (No Image Mode - JHenTai/EhViewer 参考): 画像を読み込まない */
-  noImageMode: boolean
-  thumbnailCacheLimit: number
-  /** 投稿一覧の表示形式 (FANBOX Viewer 参考): grid (既定) / list */
-  postViewMode: "grid" | "list"
-  /** 通信タイムアウト秒 (JHenTai の Connect/Receive Timeout 参考)。既定 30 秒 */
-  timeoutSecs: number
-  /** FANBOX / Patreon 由来の画像・ファイルを pkv:// プロキシ経由で読み込む。
-   *  Pawchive 本体・API・画像サーバーは常に直接アクセスする */
-  proxyImages: boolean
-  /** 投稿内の画像・ファイルを一覧表示する (省データ・自動読み込みしない) */
-  postFileListMode: boolean
-  /** 外部アクセス時の User-Agent: device (端末の UA・既定) / app (アプリ独自) / desktop (固定 Chrome) */
-  userAgentMode: "device" | "app" | "desktop"
-  /** FANBOX の cover.jpeg (作品カバー画像) を投稿ファイルから除外する。
-   *  グローバル設定 (投稿を切り替えても維持) */
-  excludeFanboxCover: boolean
-  /** サイト全体の投稿一覧・検索で AI 分類の投稿を除外する */
-  excludeAiPosts: boolean
-  /** 製品版で開発項目を表示する (既定 false)。 */
-  developerToolsEnabled: boolean
-  /** 表示言語 (既定 ja)。変更すると SETTINGS_CHANGED_EVENT で各画面が再描画される */
-  locale: Locale
-  /** 18 歳以上の確認 (端末内のみ。バックアップからは復元しない) */
-  ageVerified: boolean
-}
-
 /** 設定変更を上位コンポーネント (App) に通知するイベント名。
  *  モジュール変数 settings を読むだけのコンポーネントは再レンダリングされないため、
  *  変更をイベントで通知する (レイアウトモード即時反映バグの再発防止) */
@@ -69,32 +36,9 @@ function settingsStorage() { return getPlatformRuntime().services.storage }
 
 export function loadSettings(): Settings {
   try {
-    const raw = settingsStorage()?.get(SETTINGS_KEY)
-    if (raw) return { ...defaultSettings(), ...JSON.parse(raw) }
+    return parseSettings(settingsStorage()?.get(SETTINGS_KEY) ?? null)
   } catch {
-    /* ignore */
-  }
-  return defaultSettings()
-}
-
-function defaultSettings(): Settings {
-  return {
-    sessionKey: "",
-    accountId: "",
-    theme: "dark",
-    layoutMode: "auto",
-    noImageMode: false,
-    thumbnailCacheLimit: 500,
-    postViewMode: "grid",
-    timeoutSecs: 30,
-    proxyImages: false,
-    postFileListMode: false,
-    userAgentMode: "device",
-    excludeFanboxCover: false,
-    excludeAiPosts: false,
-    developerToolsEnabled: false,
-    locale: "ja",
-    ageVerified: false,
+    return parseSettings(null)
   }
 }
 

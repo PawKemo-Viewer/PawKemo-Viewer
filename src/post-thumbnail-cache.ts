@@ -1,9 +1,10 @@
 import { invoke } from "@tauri-apps/api/core"
 import { getSettings } from "./api"
+import { THUMBNAIL_CACHE_LIMITS } from "./domain/settings"
 import { getPlatformRuntime } from "./platform/runtime"
 
+export { THUMBNAIL_CACHE_LIMITS }
 const STORE = "thumbnails"
-export const THUMBNAIL_CACHE_LIMITS = [100, 250, 500, 1000, 2000] as const
 const MAX_ENTRY_BYTES = 200 * 1024
 const pending = new Map<string, Promise<Blob>>()
 

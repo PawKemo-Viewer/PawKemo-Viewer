@@ -7,10 +7,11 @@
 // ログや notes には絶対に出力しないこと。
 
 import { getSettings, updateSettings, type Settings } from "./api"
+import { validateSettingsPatch } from "./domain/settings"
 import { loadFollows, replaceFollows, type FollowEntry } from "./follows"
 import { replaceSeen, getAllSeen, type SeenEntry } from "./db"
 import { getPlatformRuntime } from "./platform/runtime"
-import { THUMBNAIL_CACHE_LIMITS, trimThumbnailCache } from "./post-thumbnail-cache"
+import { trimThumbnailCache } from "./post-thumbnail-cache"
 
 export const BACKUP_TYPE = "pawkemoviewer-backup"
 export const MAX_BACKUP_BYTES = 5 * 1024 * 1024
@@ -118,29 +119,9 @@ export async function applyBackup(text: string): Promise<{
   replaceFollows(follows)
 
   // 設定 (sessionKey も含めて復元。ただし空文字は無視して既存を維持)
-  const patch: Partial<Settings> = {}
-  const validators: Partial<Record<keyof Settings, (value: unknown) => boolean>> = {
-    sessionKey: (v) => typeof v === "string" && v.length <= 8192,
-    accountId: (v) => typeof v === "string" && v.length <= 256,
-    userAgentMode: (v) => v === "device" || v === "app" || v === "desktop",
-    theme: (v) => v === "dark" || v === "light",
-    layoutMode: (v) => v === "auto" || v === "desktop" || v === "mobile",
-    noImageMode: (v) => typeof v === "boolean",
-    thumbnailCacheLimit: (v) => THUMBNAIL_CACHE_LIMITS.some((limit) => limit === v),
-    postViewMode: (v) => v === "grid" || v === "list",
-    timeoutSecs: (v) => typeof v === "number" && Number.isFinite(v) && v >= 1 && v <= 300,
-    proxyImages: (v) => typeof v === "boolean",
-    postFileListMode: (v) => typeof v === "boolean",
-    excludeFanboxCover: (v) => typeof v === "boolean",
-    excludeAiPosts: (v) => typeof v === "boolean",
-    developerToolsEnabled: (v) => typeof v === "boolean",
-    locale: (v) => typeof v === "string" && /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}$/.test(v),
-  }
-  for (const [k, v] of Object.entries(b.settings || {})) {
-    if (v === undefined || v === null || (k === "sessionKey" && !v)) continue
-    const validator = validators[k as keyof Settings]
-    if (validator?.(v)) (patch as Record<string, unknown>)[k] = v
-  }
+  const patch = validateSettingsPatch(b.settings)
+  delete patch.ageVerified
+  if (patch.sessionKey === "") delete patch.sessionKey
   updateSettings(patch)
   if (patch.thumbnailCacheLimit !== undefined) await trimThumbnailCache()
 

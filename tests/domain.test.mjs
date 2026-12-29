@@ -1,4 +1,4 @@
-﻿import assert from "node:assert/strict"
+import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -10,6 +10,7 @@ import { normalizeFanboxSlug, originalPostReferer } from "../src/domain/post-ref
 import { accountIdFromSession } from "../src/domain/session-account.ts"
 import { stripSessionFromBackup } from "../src/domain/backup-secrets.ts"
 import { classifyDownload, decodeDownloadHistory, DOWNLOAD_HISTORY_LIMIT } from "../src/domain/download-history.ts"
+import { defaultSettings, parseSettings, validateSettingsPatch } from "../src/domain/settings.ts"
 import { isSafeHttpUrl } from "../src/safe-url.ts"
 import { isAllowedExternalPageUrl } from "../src/external-page-url.ts"
 
@@ -186,3 +187,30 @@ test("domain compiles with ES2022 alone and resolves only domain and standard li
   }
 })
 
+
+test("settings validation keeps valid fields and ignores broken values", () => {
+  assert.deepEqual(parseSettings(null), defaultSettings())
+  assert.deepEqual(parseSettings("not json"), defaultSettings())
+  assert.deepEqual(parseSettings("[]"), defaultSettings())
+  assert.deepEqual(parseSettings(JSON.stringify({ theme: "light", timeoutSecs: 0, unknown: true })), {
+    ...defaultSettings(),
+    theme: "light",
+  })
+  const patch = validateSettingsPatch({
+    accountId: "42",
+    userAgentMode: "app",
+    thumbnailCacheLimit: 1000,
+    locale: "en-US",
+    ageVerified: true,
+    theme: "neon",
+    timeoutSecs: 301,
+    sessionKey: "x".repeat(8193),
+  })
+  assert.deepEqual(patch, {
+    accountId: "42",
+    userAgentMode: "app",
+    thumbnailCacheLimit: 1000,
+    locale: "en-US",
+    ageVerified: true,
+  })
+})
