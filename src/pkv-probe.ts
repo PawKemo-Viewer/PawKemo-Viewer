@@ -7,9 +7,7 @@ import { getPlatformRuntime } from "./platform/runtime"
 /** pkv プロトコルの URL。本番の api.ts と同じ OS 別形式を使う */
 function pkvProbeUrl(target: string, referer: string): string {
   const os = getPlatformRuntime().descriptor.os
-  const base = os === "windows" || os === "android"
-    ? "http://pkv.localhost/file"
-    : "pkv://localhost/file"
+  const base = os === "windows" || os === "android" ? "http://pkv.localhost/file" : "pkv://localhost/file"
   return `${base}?u=${encodeURIComponent(target)}&r=${encodeURIComponent(referer)}`
 }
 

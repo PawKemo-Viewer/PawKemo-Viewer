@@ -18,7 +18,8 @@ export function CreatorHeader({ service, id }: { service: string; id: string }) 
     let alive = true
     setProfile(null)
     setBannerOk(true)
-    getApplication().loadCreatorProfile(service, id)
+    getApplication()
+      .loadCreatorProfile(service, id)
       .then((p) => alive && setProfile(p))
       .catch((e) => alive && setError(e))
     return () => {
@@ -42,7 +43,9 @@ export function CreatorHeader({ service, id }: { service: string; id: string }) 
           loading="lazy"
           decoding="async"
           onError={() => {
-            logError(`クリエイターバナー取得失敗 service=${service} id=${id} url=${creatorBannerUrl(service, id)}`)
+            logError(
+              `クリエイターバナー取得失敗 service=${service} id=${id} url=${creatorBannerUrl(service, id)}`,
+            )
             setBannerOk(false)
           }}
         />

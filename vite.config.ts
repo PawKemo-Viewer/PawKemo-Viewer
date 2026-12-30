@@ -23,9 +23,7 @@ export default defineConfig({
   define: {
     // 未指定時はローカルデバッグ扱い (REV=0) として commit を埋め込む
     "import.meta.env.VITE_BUILD_REV": JSON.stringify(process.env.VITE_BUILD_REV ?? "0"),
-    "import.meta.env.VITE_BUILD_COMMIT": JSON.stringify(
-      process.env.VITE_BUILD_COMMIT ?? localCommit(),
-    ),
+    "import.meta.env.VITE_BUILD_COMMIT": JSON.stringify(process.env.VITE_BUILD_COMMIT ?? localCommit()),
   },
   server: {
     // src-tauri/target (cargo のビルド成果物) を監視すると

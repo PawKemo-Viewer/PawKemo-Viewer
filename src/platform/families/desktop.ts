@@ -8,11 +8,13 @@ export function createDesktopServices(): PlatformServices {
   return {
     ...native,
     storageLocations: { resolve: resolveNativeStorageLocation },
-    locale: DEBUG_DIAG ? {
-      ...native.locale,
-      writeSecondary: async (code, json) => {
-        await invoke("write_secondary_locale_file", { code, json })
-      },
-    } : native.locale,
+    locale: DEBUG_DIAG
+      ? {
+          ...native.locale,
+          writeSecondary: async (code, json) => {
+            await invoke("write_secondary_locale_file", { code, json })
+          },
+        }
+      : native.locale,
   }
 }

@@ -1,5 +1,5 @@
-name: Android Build
-run-name: ${{ github.workflow }} - ${{ github.event.head_commit.message || (inputs.release && 'manual release' || 'manual debug') }}
+name: Build Android
+run-name: ${{ github.workflow }} - ${{ inputs.release == true && 'release' || 'debug' }} - ${{ github.ref_name }}
 
 on:
   push:
@@ -20,6 +20,7 @@ on:
       - "DESIGN.md"
       - "scripts/app-icon/**"
       - "scripts/generate-icons.mjs"
+      - "scripts/check-conventions.mjs"
       - "scripts/check-boundaries.mjs"
       - "scripts/check-locales.mjs"
       - "scripts/check-design.mjs"
@@ -44,7 +45,6 @@ on:
         type: boolean
         default: false
 
-
 concurrency:
   group: android-build-${{ github.ref }}-${{ inputs.release == true && 'release' || 'debug' }}-${{ inputs.locale_test && 'validation' || 'standard' }}
   cancel-in-progress: ${{ inputs.release != true }}
@@ -68,13 +68,13 @@ jobs:
       VITE_BUILD_COMMIT: ${{ github.sha }}
 
     steps:
-      - name: Checkout
+      - name: Check out source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: 製品版と検証モードの同時指定を拒否
+      - name: Validate build inputs
         if: inputs.release && inputs.locale_test
         run: |
           echo "locale_test requires a debug build" >&2
@@ -89,13 +89,13 @@ jobs:
             echo
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Setup Node.js
+      - name: Set up Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24
           cache: npm
 
-      - name: 開発版のバージョン
+      - name: Set development version
         if: inputs.release != true
         shell: bash
         run: node scripts/dev-version.mjs
@@ -106,16 +106,16 @@ jobs:
           # Cargo.toml の rust-version と揃える
           toolchain: "1.100.0"
 
-      - name: Setup Java
+      - name: Set up Java
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
           java-version: 17
 
-      - name: Setup Android SDK
+      - name: Set up Android SDK
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
 
-      - name: Install Android SDK Packages
+      - name: Install Android SDK packages
         run: |
           yes | sdkmanager --licenses
 
@@ -125,10 +125,10 @@ jobs:
             "platforms;android-36" \
             "build-tools;35.0.0"
 
-      - name: Install Dependencies
+      - name: Install dependencies
         run: npm ci
 
-      - name: 言語検証用のアプリ ID を設定
+      - name: Set locale test app ID
         if: inputs.locale_test
         run: node scripts/ci/set-locale-test-id.mjs
 
@@ -259,10 +259,10 @@ jobs:
 
           ls -la dist-apk
 
-      - name: Upload APK artifact
+      - name: Upload build artifacts
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: pawchive-android
+          name: PawKemoViewer-android
           path: dist-apk/*.apk
           if-no-files-found: error
 
@@ -274,16 +274,18 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
 
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+      - name: Download build artifacts
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: pawchive-android
+          name: PawKemoViewer-android
           path: artifacts
 
-      - name: GitHub Releases に公開
+      - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           BUILD_MODE: ${{ inputs.release == true && 'release' || 'debug' }}

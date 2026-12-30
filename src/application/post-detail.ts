@@ -26,7 +26,9 @@ export function createPostDetailUseCases(deps: Dependencies) {
       const post = await deps.post(service, creatorId, postId)
       signal?.throwIfAborted()
       if (String(post.service) !== service || String(post.user) !== creatorId || String(post.id) !== postId) {
-        deps.warn(`投稿API応答の識別子不一致 requested=${service}/${creatorId}/${postId} response=${String(post.service)}/${String(post.user)}/${String(post.id)}`)
+        deps.warn(
+          `投稿API応答の識別子不一致 requested=${service}/${creatorId}/${postId} response=${String(post.service)}/${String(post.user)}/${String(post.id)}`,
+        )
       }
       const fileCount = (post.file?.path ? 1 : 0) + (post.attachments?.length || 0)
       deps.info(`投稿詳細取得完了 ${label} files=${fileCount}`)

@@ -1,4 +1,5 @@
-name: F-Droid repository
+name: Publish F-Droid
+run-name: ${{ github.workflow }} - ${{ github.ref_name }}
 
 # 自己ホスト F-Droid リポジトリ (gh-pages の repo/) を、リリースの APK から更新する。
 # index は F-Droid リポジトリ鍵 (GitHub Secrets) で署名する。
@@ -8,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag (empty = latest)"
+        description: "リリースタグ (空欄は最新版)"
         required: false
         type: string
 
@@ -31,7 +32,7 @@ jobs:
       # 配布用 Pages のベース URL (未設定なら <owner>.github.io/<repo>)
       PAGES_BASE_URL: ${{ vars.PAGES_BASE_URL }}
     steps:
-      - name: Checkout
+      - name: Check out source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: main

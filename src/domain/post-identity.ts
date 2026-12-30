@@ -5,8 +5,13 @@ export interface PostContext {
 }
 
 function isValidId(value: string): boolean {
-  return typeof value === "string" && !!value.trim() &&
-    value !== "undefined" && value !== "null" && !value.includes("/")
+  return (
+    typeof value === "string" &&
+    !!value.trim() &&
+    value !== "undefined" &&
+    value !== "null" &&
+    !value.includes("/")
+  )
 }
 
 export function isValidPostContext({ service, creatorId, postId }: PostContext): boolean {

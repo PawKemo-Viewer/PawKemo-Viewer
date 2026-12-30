@@ -42,7 +42,7 @@ xcrun simctl install "$device" "$app"
 xcrun simctl launch "$device" "$identifier" --external-view-smoke
 container=$(xcrun simctl get_app_container "$device" "$identifier" data)
 report="$container/Documents/external-view-smoke.txt"
-for ((attempt=0; attempt<150; attempt++)); do
+for ((attempt = 0; attempt < 150; attempt++)); do
   if [[ -s "$report" ]]; then
     cat "$report"
     grep -Fxq 'PASS: iOS Simulator external view regression' "$report"

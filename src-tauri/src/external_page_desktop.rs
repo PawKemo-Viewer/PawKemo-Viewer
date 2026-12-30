@@ -494,8 +494,17 @@ mod overlay_tests {
         let script = include_str!("../assets/external-page-overlay.js")
             .replace("__PAWKEMO_TOKEN__", "tok123");
         assert!(!script.contains("__PAWKEMO_TOKEN__"));
-        assert!(script.contains("var TOKEN = \"tok123\";"));
-        assert!(script.contains("var SAVE_PREFIX = \"pawkemo-save#\" + TOKEN + \"#\";"));
-        assert!(script.contains("var CLOSE_TITLE = \"pawkemo-close#\" + TOKEN;"));
+        for expected in [
+            r#"var TOKEN = "tok123""#,
+            r##"var SAVE_PREFIX = "pawkemo-save#" + TOKEN + "#""##,
+            r##"var CLOSE_TITLE = "pawkemo-close#" + TOKEN"##,
+        ] {
+            assert!(
+                script
+                    .lines()
+                    .any(|line| line.trim().trim_end_matches(';') == expected),
+                "{expected}"
+            );
+        }
     }
 }

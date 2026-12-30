@@ -40,7 +40,11 @@ export function DataSection({
       <div className="setting-item">
         <div className="setting-text">
           <span>{t("settings.exportTitle")}</span>
-          <small>{appDirectory ? t("settings.backupDefaultDesc", { path: mobileFolderLabel }) : t("settings.exportDesc")}</small>
+          <small>
+            {appDirectory
+              ? t("settings.backupDefaultDesc", { path: mobileFolderLabel })
+              : t("settings.exportDesc")}
+          </small>
         </div>
         <div className="settings-actions">
           {appDirectory && (
@@ -61,7 +65,11 @@ export function DataSection({
         </div>
         <div className="settings-actions">
           {appDirectory && (
-            <button className="btn" disabled={filePickerBusy} onClick={() => onImportBackupFile(undefined, true)}>
+            <button
+              className="btn"
+              disabled={filePickerBusy}
+              onClick={() => onImportBackupFile(undefined, true)}
+            >
               {t("settings.backupOpenDefault")}
             </button>
           )}
@@ -103,11 +111,7 @@ export function DataSection({
             placeholder={t("settings.pastePlaceholder")}
             className="mono"
           />
-          <button
-            className="btn"
-            disabled={!backupPaste.trim()}
-            onClick={onImportPaste}
-          >
+          <button className="btn" disabled={!backupPaste.trim()} onClick={onImportPaste}>
             {t("settings.importThis")}
           </button>
         </label>

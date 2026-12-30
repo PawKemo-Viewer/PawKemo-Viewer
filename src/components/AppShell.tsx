@@ -21,7 +21,18 @@ interface AppShellProps {
   children: ReactNode
 }
 
-export function AppShell({ headerIcon, layout, currentPath, routeKey, followCount, hasSession, accountId, onSearch, onShowShortcuts, children }: AppShellProps) {
+export function AppShell({
+  headerIcon,
+  layout,
+  currentPath,
+  routeKey,
+  followCount,
+  hasSession,
+  accountId,
+  onSearch,
+  onShowShortcuts,
+  children,
+}: AppShellProps) {
   const accountLabel = hasSession ? accountId || t("nav.accountIdUnknown") : t("nav.login")
   const isPost = currentPath === "post" || currentPath === "invalid-post"
   const isDetail = isPost || currentPath === "creator"
@@ -83,7 +94,14 @@ export function AppShell({ headerIcon, layout, currentPath, routeKey, followCoun
       </a>
       {/* デスクトップ環境では左側ナビゲーションレール (JHenTai 型) */}
       {isDesktopLayout && !isLogin && (
-        <NavigationRail currentPath={currentPath} followCount={followCount} hasSession={hasSession} accountLabel={accountLabel} onSearch={onSearch} onShowShortcuts={onShowShortcuts} />
+        <NavigationRail
+          currentPath={currentPath}
+          followCount={followCount}
+          hasSession={hasSession}
+          accountLabel={accountLabel}
+          onSearch={onSearch}
+          onShowShortcuts={onShowShortcuts}
+        />
       )}
 
       <div className={`app-main-wrapper ${isDetail || isLogin ? "app-reading" : ""}`}>
@@ -135,7 +153,9 @@ export function AppShell({ headerIcon, layout, currentPath, routeKey, followCoun
           {children}
         </main>
       </div>
-      {!isDesktopLayout && !isDetail && !isLogin && <BottomNavigation currentPath={currentPath} followCount={followCount} />}
+      {!isDesktopLayout && !isDetail && !isLogin && (
+        <BottomNavigation currentPath={currentPath} followCount={followCount} />
+      )}
     </div>
   )
 }

@@ -31,5 +31,10 @@ export function parseOriginalPostLink(href: string): OriginalPostLink | null {
   const match = path.match(/^\/(?:@?([a-z0-9_-]+)\/)?posts\/(?:([^/]+)-)?(\d+)\/?$/i)
   if (!match) return null
   const [, creatorSlug, titleSlug, postId] = match
-  return { service: "patreon", creatorSlug: creatorSlug?.toLowerCase(), postId, titleQuery: titleSlug?.replace(/-/g, " ") }
+  return {
+    service: "patreon",
+    creatorSlug: creatorSlug?.toLowerCase(),
+    postId,
+    titleQuery: titleSlug?.replace(/-/g, " "),
+  }
 }

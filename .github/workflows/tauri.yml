@@ -1,4 +1,4 @@
-name: Build Tauri
+name: Build Desktop
 run-name: ${{ github.workflow }} - ${{ inputs.release == true && 'release' || 'debug' }} - ${{ github.ref_name }}
 
 on:
@@ -20,6 +20,7 @@ on:
       - "DESIGN.md"
       - "scripts/app-icon/**"
       - "scripts/generate-icons.mjs"
+      - "scripts/check-conventions.mjs"
       - "scripts/check-boundaries.mjs"
       - "scripts/check-locales.mjs"
       - "scripts/check-design.mjs"
@@ -67,49 +68,55 @@ jobs:
       VITE_BUILD_COMMIT: ${{ github.sha }}
 
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: 製品版と起動検証の同時指定を拒否
+      - name: Validate build inputs
         if: inputs.release && (inputs.linux_smoke || inputs.windows_smoke)
         shell: bash
         run: |
           echo "Installation checks require a debug build" >&2
           exit 1
 
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24
           cache: npm
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
 
-      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           # Cargo.toml の rust-version と揃える
           toolchain: "1.100.0"
           # cargo fmt --check を単体テストで実行する
           components: rustfmt
 
-      - name: Linux のビルド依存をインストール
+      - name: Install Linux build dependencies
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
 
-      - run: npm ci
-      - run: npm run icons:generate
+      - name: Install dependencies
+        run: npm ci
+      - name: Generate native app icons
+        run: npm run icons:generate
 
-      - name: 依存の既知脆弱性 (npm)
+      - name: Audit npm dependencies
         if: runner.os == 'Linux'
         shell: bash
         run: npm audit --omit=dev --audit-level=high
 
-      - name: 単体テスト (Node / Rust)
+      - name: Run Node.js and Rust tests
         env:
           CARGO_PROFILE_TEST_DEBUG: "0"
         shell: bash
@@ -120,12 +127,12 @@ jobs:
           cargo test --locked --manifest-path src-tauri/Cargo.toml
 
       # 開発版のバージョンは Cargo.toml を書き換えるため、--locked のテストより後に行う
-      - name: 開発版のバージョン
+      - name: Set development version
         if: inputs.release != true
         shell: bash
         run: node scripts/dev-version.mjs
 
-      - name: Tauri をビルド
+      - name: Build Tauri app
         shell: bash
         env:
           BUILD_MODE: ${{ inputs.release == true && 'release' || 'debug' }}
@@ -138,7 +145,7 @@ jobs:
             npx tauri build --features debug-diag
           fi
 
-      - name: Windows インストーラーを検査
+      - name: Verify Windows installers
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
@@ -147,7 +154,7 @@ jobs:
           $bytes = [System.IO.File]::ReadAllBytes($installers[0].FullName)
           if ($bytes[0] -ne 0x4d -or $bytes[1] -ne 0x5a) { throw "Invalid Windows installer header" }
 
-      - name: Linux パッケージを検査
+      - name: Verify Linux packages
         if: runner.os == 'Linux'
         run: |
           shopt -s nullglob
@@ -159,19 +166,20 @@ jobs:
           test -x "$unpacked/usr/bin/pawkemoviewer"
           test -n "$(find "$unpacked/usr/share/icons" -type f -name '*.png' -print -quit)"
 
-      - name: 配布用ファイル名を設定
+      - name: Set release filenames
         env:
           BUILD_MODE: ${{ inputs.release == true && 'release' || 'debug' }}
         run: node scripts/ci/stage-desktop-assets.mjs desktop "$BUILD_MODE" src-tauri/target/release/bundle dist-packages
         shell: bash
 
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: PawKemoViewer-${{ matrix.runner }}
           path: dist-packages/*
           if-no-files-found: error
 
-      - name: Linux のインストールと起動を検証
+      - name: Verify Linux installation and launch
         if: runner.os == 'Linux' && inputs.linux_smoke
         timeout-minutes: 10
         run: |
@@ -181,9 +189,9 @@ jobs:
           xvfb-run -a --server-args="-screen 0 1280x900x24" dbus-run-session -- \
             /usr/bin/python3 tests/linux_installed_smoke.py
           xvfb-run -a --server-args="-screen 0 1280x900x24" dbus-run-session -- \
-            node tests/linux_external_smoke.mjs
+            node tests/linux-external-smoke.mjs
 
-      - name: Windows にインストールして起動
+      - name: Verify Windows installation and launch
         if: runner.os == 'Windows' && inputs.windows_smoke
         shell: pwsh
         timeout-minutes: 12
@@ -206,16 +214,18 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
 
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+      - name: Download build artifacts
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           pattern: PawKemoViewer-*
           path: artifacts
 
-      - name: GitHub Releases に公開
+      - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           BUILD_MODE: ${{ inputs.release == true && 'release' || 'debug' }}

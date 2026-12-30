@@ -13,11 +13,4 @@ export {
   type CreatorCacheInfo,
 } from "./db/creator-index"
 export { getMeta } from "./db/meta"
-export {
-  setSeen,
-  updateSeenCheck,
-  getSeen,
-  getAllSeen,
-  replaceSeen,
-  type SeenEntry,
-} from "./db/seen"
+export { setSeen, updateSeenCheck, getSeen, getAllSeen, replaceSeen, type SeenEntry } from "./db/seen"

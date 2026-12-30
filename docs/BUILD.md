@@ -11,16 +11,22 @@ PawKemoViewer 0.7.0 のローカルビルド、GitHub Actions、パッケージ�
 
 ## ワークフロー
 
-| ワークフロー | push で実行 | 手動 input | 主な成果物 |
-|---|---|---|---|
-| Build Tauri (`tauri.yml`) | `main` と `X.Y.Z` ブランチ、対象パス変更時 | `release` / `windows_smoke` / `linux_smoke` / `artifact_only` | Windows setup / msi、Linux AppImage / deb / rpm |
-| Android Build (`android.yml`) | 同上 | `release` / `locale_test` / `artifact_only` | universal / ABI APK |
-| iOS Build (`ios.yml`) | なし | `release` / `locale_test` / `artifact_only` | 未署名 IPA |
-| macOS Build (`macos.yml`) | なし | `release` / `installed_smoke` / `artifact_only` | DMG / app.tar.gz |
-| Wiki Sync (`wiki.yml`) | default branch の `docs/**`、README、同期スクリプト等 | なし | GitHub Wiki |
-| 紹介サイト (`pages.yml`) | 4 ビルドの成功時 | なし | `gh-pages/release.json` |
+[命名と整形](DEVELOPMENT.md) に従います。Actions 成果物の旧名 `pawchive-android` と `pawchive-ios` は、それぞれ `PawKemoViewer-android` と `PawKemoViewer-ios` に変わりました。過去の実行分には旧名を使います。
 
-pull_request トリガーはありません。PR の検証はローカルまたは手動ワークフローで行います。
+| ワークフロー | 自動実行 | 手動 input | 主な成果物 |
+|---|---|---|---|
+| Build Desktop (`tauri.yml`) | `main` と `X.Y.Z` ブランチ、対象パス変更時 | `release` / `windows_smoke` / `linux_smoke` / `artifact_only` | Windows setup / msi、Linux AppImage / deb / rpm |
+| Build Android (`android.yml`) | 同上 | `release` / `locale_test` / `artifact_only` | universal / ABI APK |
+| Build iOS (`ios.yml`) | なし | `release` / `locale_test` / `simulator_smoke` / `artifact_only` | 未署名 IPA |
+| Build macOS (`macos.yml`) | なし | `release` / `installed_smoke` / `artifact_only` | DMG / app.tar.gz |
+| Verify changes (`verify.yml`) | PR 時 | なし | 検証のみ |
+| Publish AltStore (`altstore.yml`) | リリース公開時 | `tag` | AltStore |
+| Publish F-Droid (`fdroid.yml`) | リリース公開時 | `tag` | F-Droid |
+| Publish Linux repositories (`linux-repo.yml`) | リリース公開時 | `tag` | apt / rpm |
+| Sync Wiki (`wiki.yml`) | default branch の `docs/**`、README、同期スクリプト等 | なし | GitHub Wiki |
+| Publish Pages (`pages.yml`) | 4 ビルドの成功時 | なし | `gh-pages/release.json` |
+
+`pull_request` では Verify changes が整形、規約、テスト、フロントエンドのビルドを検証します。公開は行いません。
 
 ## ローカルビルド（検証用）
 
@@ -74,7 +80,7 @@ Android の開発版は `bundle.android.debugApplicationIdSuffix` により、ap
 ```bash
 npm version 0.7.0 --no-git-tag-version
 npm run sync:version
-npm run version:check
+npm run check:version
 ```
 
 ### 開発版の表示
@@ -90,7 +96,7 @@ CI は `scripts/dev-version.mjs` で `git rev-list --count HEAD` を使い、`X.
 
 ### Cargo.lock
 
-`src-tauri/Cargo.lock` は追跡しています。clean checkout の CI でも同じ依存集合を使います。`npm run sync:version` は `Cargo.toml`・`Cargo.lock`・`package-lock.json` の版を `package.json` に合わせ、`npm run version:check` が差分を検査します。
+`src-tauri/Cargo.lock` は追跡しています。clean checkout の CI でも同じ依存集合を使います。`npm run sync:version` は `Cargo.toml`・`Cargo.lock`・`package-lock.json` の版を `package.json` に合わせ、`npm run check:version` が差分を検査します。
 
 ## 開発ブランチとリリース
 
@@ -145,10 +151,10 @@ macOS の debug app.tar.gz は `PawKemoViewer_aarch64.app.tar.gz`、DMG は Taur
 
 | workflow | artifact | publish をスキップする条件 |
 |---|---|---|
-| Build Tauri | `PawKemoViewer-windows-latest` / `PawKemoViewer-ubuntu-24.04` | `artifact_only=true`、`windows_smoke=true`、`linux_smoke=true` |
-| Android Build | `pawchive-android` | `artifact_only=true`、`locale_test=true` |
-| iOS Build | `pawchive-ios` | `artifact_only=true`、`locale_test=true` |
-| macOS Build | `PawKemoViewer-macos` | `artifact_only=true`、`installed_smoke=true` |
+| Build Desktop | `PawKemoViewer-windows-latest` / `PawKemoViewer-ubuntu-24.04` | `artifact_only=true`、`windows_smoke=true`、`linux_smoke=true` |
+| Build Android | `PawKemoViewer-android` | `artifact_only=true`、`locale_test=true` |
+| Build iOS | `PawKemoViewer-ios` | `artifact_only=true`、`locale_test=true` |
+| Build macOS | `PawKemoViewer-macos` | `artifact_only=true`、`installed_smoke=true` |
 
 `release=true` と smoke / locale_test の併用は拒否されます。成果物だけを検証する場合は `release=false` にしてください。
 
@@ -198,7 +204,7 @@ macOS の debug app.tar.gz は `PawKemoViewer_aarch64.app.tar.gz`、DMG は Taur
 
 CI は init / build 前に生成し、Android / iOS では init 後に dark を再適用して代替アイコンと Manifest / XcodeGen を仕上げます。詳細は[アイコン設計](architecture/icons.md)を参照してください。
 
-## Wiki Sync
+## Sync Wiki
 
 - 正本: `docs/wiki/` のトップレベル Markdown
 - 生成物: GitHub Wiki remote
@@ -239,7 +245,7 @@ node scripts/sync-wiki.mjs <出力先>
    - デバッグ用の上流 (`nsmr0604/PawKemoViewer`): `https://www.nsmr0604.geek.jp/PawKemoViewer`
    - 未設定の場合は `<owner>.github.io/<repo>`
 4. **Settings → Pages** の公開元を `gh-pages` ブランチにする。
-5. 同期後、Build Tauri / Android Build / iOS Build / macOS Build を `release=true` で実行する。デスクトップと Android は push でも開発ビルドが走る。
+5. 同期後、Build Desktop / Build Android / Build iOS / Build macOS を `release=true` で実行する。デスクトップと Android は push でも開発ビルドが走る。
 
 各リポジトリの `pages.yml` / `fdroid.yml` / `altstore.yml` は `PAGES_BASE_URL` を基準に
 サイト・F-Droid index・AltStore の URL を生成します。上流とフォークで別々の場所を指すため、
@@ -251,7 +257,7 @@ gh-pages は同期せず、それぞれのリポジトリで生成してくだ�
 1. 版本、Cargo.toml、lock ファイルを同期し、コミット / push。
 2. ローカルで[検証コマンド](verification.md#自動テスト)を実行。
 3. `main` へ統合。
-4. Build Tauri / Android Build / iOS Build / macOS Build を `release=true` で実行。
+4. Build Desktop / Build Android / Build iOS / Build macOS を `release=true` で実行。
 5. 4 workflow の success を確認。
 6. `pawkemoviewer-vX.Y.Z` の 10 アセット（固定名 10 件: exe / msi / deb / rpm / AppImage / dmg / app.tar.gz / apk / arm64 apk / ipa）を確認。
 7. 紹介サイトの `release.json` と各リンクを確認。

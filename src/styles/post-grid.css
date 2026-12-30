@@ -19,7 +19,9 @@
   overflow: hidden;
   background: var(--bg2);
   border: 1px solid transparent;
-  transition: border-color 0.15s, transform 0.15s;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
 }
 .post-card:hover {
   border-color: var(--bg3);

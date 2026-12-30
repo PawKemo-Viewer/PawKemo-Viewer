@@ -25,7 +25,10 @@ test("thumbnails, videos, data and non-http URLs are excluded", () => {
   const base = "https://example.com/post"
   assert.equal(isThumbnailUrl(new URL("https://img.pawchive.pw/thumbnail/x.jpg")), true)
   assert.equal(resolveImageUrl("https://img.pawchive.pw/thumbnail/x.jpg", base), null)
-  assert.equal(resolveImageUrl("https://img.pawchive.pw/images/x.jpg", base), "https://img.pawchive.pw/images/x.jpg")
+  assert.equal(
+    resolveImageUrl("https://img.pawchive.pw/images/x.jpg", base),
+    "https://img.pawchive.pw/images/x.jpg",
+  )
   for (const source of [
     "",
     "   ",
@@ -42,13 +45,7 @@ test("thumbnails, videos, data and non-http URLs are excluded", () => {
 
 test("duplicate URLs are kept once and order is preserved", () => {
   const images = collectImageUrls(
-    [
-      "/a.png",
-      "https://example.com/b.png",
-      "/a.png",
-      "https://example.com/b.png",
-      "/c.png",
-    ],
+    ["/a.png", "https://example.com/b.png", "/a.png", "https://example.com/b.png", "/c.png"],
     "https://example.com/post",
   )
   assert.deepEqual(

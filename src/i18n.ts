@@ -98,10 +98,19 @@ export async function refreshLocales(repository: LocaleRepository | undefined): 
 
 /** 選択できる言語の一覧 (同梱 + 外部)。日本語を先頭に */
 export function availableLocales(): LocaleInfo[] {
-  const codes = new Set<string>(["ja", ...Object.keys(BUNDLED_LOADERS), ...external.keys(), ...secondary.keys()])
+  const codes = new Set<string>([
+    "ja",
+    ...Object.keys(BUNDLED_LOADERS),
+    ...external.keys(),
+    ...secondary.keys(),
+  ])
   return [...codes].map((code) => ({
     code,
-    name: secondary.get(code)?.["locale.name"] || external.get(code)?.["locale.name"] || BUNDLED_NAMES[code] || code,
+    name:
+      secondary.get(code)?.["locale.name"] ||
+      external.get(code)?.["locale.name"] ||
+      BUNDLED_NAMES[code] ||
+      code,
     external: external.has(code),
   }))
 }
@@ -111,9 +120,9 @@ export function secondaryLocaleFolder(): string {
   return secondaryDir
 }
 export function invalidLocaleFiles(): string[] {
-  return invalidFiles.map((file) => typeof file === "string"
-    ? file
-    : `${file.filename} (${formatLocaleIssues(file.issues)})`)
+  return invalidFiles.map((file) =>
+    typeof file === "string" ? file : `${file.filename} (${formatLocaleIssues(file.issues)})`,
+  )
 }
 
 /** 言語の辞書: 同梱 (あれば) に外部 (あれば) を重ねる。どちらも無ければ null */
@@ -153,8 +162,9 @@ export function t(key: TranslationKey, vars?: Record<string, string | number>): 
 }
 
 export function formatLocaleIssues(issues: LocaleIssue[]): string {
-  const shown = issues.slice(0, 3).map((issue) => t(`settings.localeIssue.${issue.kind}`,
-    "key" in issue ? { key: issue.key } : undefined))
+  const shown = issues
+    .slice(0, 3)
+    .map((issue) => t(`settings.localeIssue.${issue.kind}`, "key" in issue ? { key: issue.key } : undefined))
   if (issues.length > shown.length) {
     shown.push(t("settings.localeIssue.more", { count: issues.length - shown.length }))
   }

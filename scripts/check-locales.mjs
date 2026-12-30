@@ -6,7 +6,8 @@ const read = (name) => readFileSync(new URL(name, directory), "utf8")
 const reference = validateLocale(read("ja.json"))
 
 function report(name, issues) {
-  for (const issue of issues) console.error(`${name}: ${issue.kind}${"key" in issue ? ` (${issue.key})` : ""}`)
+  for (const issue of issues)
+    console.error(`${name}: ${issue.kind}${"key" in issue ? ` (${issue.key})` : ""}`)
   if (issues.length) process.exitCode = 1
 }
 

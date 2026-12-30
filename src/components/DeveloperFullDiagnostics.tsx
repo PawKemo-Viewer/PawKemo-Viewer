@@ -13,8 +13,9 @@ export function DeveloperFullDiagnostics() {
   const [probeResult, setProbeResult] = useState<string | null>(null)
   const [externalResult, setExternalResult] = useState<string | null>(null)
   const { descriptor } = getPlatformRuntime()
-  const showIOSProbe = descriptor.isNative && (descriptor.os === "ios" ||
-    (descriptor.os === "macos" && navigator.maxTouchPoints > 1))
+  const showIOSProbe =
+    descriptor.isNative &&
+    (descriptor.os === "ios" || (descriptor.os === "macos" && navigator.maxTouchPoints > 1))
 
   const runIOSProbe = async () => {
     setExternalResult("外部ページを起動しています…")
@@ -29,7 +30,10 @@ export function DeveloperFullDiagnostics() {
   const saveIOSReport = async () => {
     try {
       const result = await saveIOSExternalPageReport()
-      if (result.kind === "saved") setExternalResult(`「ファイル」アプリに保存しました。PawKemoViewer / ${result.path ?? "Logs/external-page-diagnostic.txt"}`)
+      if (result.kind === "saved")
+        setExternalResult(
+          `「ファイル」アプリに保存しました。PawKemoViewer / ${result.path ?? "Logs/external-page-diagnostic.txt"}`,
+        )
     } catch {
       setExternalResult("診断ログを保存できませんでした。")
     }
@@ -70,14 +74,29 @@ export function DeveloperFullDiagnostics() {
           <span>{t("settings.logFolder")}</span>
           <small>{t("settings.logFolderDesc")}</small>
         </div>
-        <button className="btn" onClick={() => void debugOpenLogFolder().then((path) => setLogResult(t("settings.folderResult", { path }))).catch((error) => setLogResult(t("settings.failedMsg", { msg: error instanceof Error ? error.message : String(error) })))}>{t("settings.open")}</button>
+        <button
+          className="btn"
+          onClick={() =>
+            void debugOpenLogFolder()
+              .then((path) => setLogResult(t("settings.folderResult", { path })))
+              .catch((error) =>
+                setLogResult(
+                  t("settings.failedMsg", { msg: error instanceof Error ? error.message : String(error) }),
+                ),
+              )
+          }
+        >
+          {t("settings.open")}
+        </button>
       </div>
       <div className="setting-item">
         <div className="setting-text">
           <span>{t("settings.backupDump")}</span>
           <small>{t("settings.backupDumpDesc")}</small>
         </div>
-        <button className="btn" onClick={() => void dumpBackup()}>{t("settings.dump")}</button>
+        <button className="btn" onClick={() => void dumpBackup()}>
+          {t("settings.dump")}
+        </button>
       </div>
       <div className="setting-item">
         <div className="setting-text">
@@ -85,8 +104,12 @@ export function DeveloperFullDiagnostics() {
           <small>{t("settings.pkvProbeDesc")}</small>
         </div>
         <div className="settings-actions">
-          <button className="btn" onClick={() => void probeExternal()}>{t("settings.pkvProbeExternal")}</button>
-          <button className="btn" onClick={() => void probeBlocked()}>{t("settings.pkvProbeBlocked")}</button>
+          <button className="btn" onClick={() => void probeExternal()}>
+            {t("settings.pkvProbeExternal")}
+          </button>
+          <button className="btn" onClick={() => void probeBlocked()}>
+            {t("settings.pkvProbeBlocked")}
+          </button>
         </div>
       </div>
       {showIOSProbe && (
@@ -96,14 +119,30 @@ export function DeveloperFullDiagnostics() {
             <small>テストページを開き、投稿リンクで起きた問題と合わせてログを保存します。</small>
           </div>
           <div className="settings-actions">
-            <button className="btn" onClick={() => void runIOSProbe()}>テストページを開く</button>
-            <button className="btn" onClick={() => void saveIOSReport()}>診断ログを保存</button>
+            <button className="btn" onClick={() => void runIOSProbe()}>
+              テストページを開く
+            </button>
+            <button className="btn" onClick={() => void saveIOSReport()}>
+              診断ログを保存
+            </button>
           </div>
         </div>
       )}
-      {externalResult && <span className="small" role="status">{externalResult}</span>}
-      {probeResult && <span className="small" role="status">{probeResult}</span>}
-      {logResult && <span className="small" role="status">{logResult}</span>}
+      {externalResult && (
+        <span className="small" role="status">
+          {externalResult}
+        </span>
+      )}
+      {probeResult && (
+        <span className="small" role="status">
+          {probeResult}
+        </span>
+      )}
+      {logResult && (
+        <span className="small" role="status">
+          {logResult}
+        </span>
+      )}
     </>
   )
 }

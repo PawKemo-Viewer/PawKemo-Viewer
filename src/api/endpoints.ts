@@ -58,9 +58,11 @@ export const api = {
     // 投稿詳細と同じ識別子を使い、URL segment ごとに encode して要求する。
     // 不正な識別子は /undefined/... のような API URL に変換しない。
     if (!isValidPostContext({ service, creatorId, postId })) {
-      return Promise.reject(new InvalidPostContextError(
-        `Invalid post revision context: service=${String(service)} creatorId=${String(creatorId)} postId=${String(postId)}`,
-      ))
+      return Promise.reject(
+        new InvalidPostContextError(
+          `Invalid post revision context: service=${String(service)} creatorId=${String(creatorId)} postId=${String(postId)}`,
+        ),
+      )
     }
     return request<PawRevision[]>(
       `/${encodeURIComponent(service)}/user/${encodeURIComponent(creatorId)}/post/${encodeURIComponent(postId)}/revisions`,
@@ -81,13 +83,7 @@ export const api = {
     type: "post" | "artist",
     sessionKey = getSettings().sessionKey,
     useCache = sessionKey === getSettings().sessionKey,
-  ) =>
-    request<AccountFavorite[]>(
-      `/account/favorites?type=${type}`,
-      undefined,
-      sessionKey,
-      useCache,
-    ),
+  ) => request<AccountFavorite[]>(`/account/favorites?type=${type}`, undefined, sessionKey, useCache),
 
   favPostAdd: (service: string, creatorId: string, postId: string) =>
     request<void>(`/favorites/post/${service}/${creatorId}/${postId}`, { method: "POST" }),
@@ -110,11 +106,7 @@ export const api = {
   /** 元サービス (fanbox / patreon) の投稿 URL。fanbox は slug サブドメイン (クリエイター
    *  索引から取得・実測: https://{slug}.fanbox.cc/posts/{id} = 200)。patreon は bare ID で
    *  実ブラウザが canonical URL へリダイレクト (実測 2026-11-18)。構成不可なら null */
-  originalPostUrl: async (
-    service: string,
-    creatorId: string,
-    postId: string,
-  ): Promise<string | null> => {
+  originalPostUrl: async (service: string, creatorId: string, postId: string): Promise<string | null> => {
     if (service === "fanbox") {
       const slug = await fanboxSlug(creatorId)
       if (!slug) return null

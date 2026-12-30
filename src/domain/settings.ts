@@ -48,20 +48,37 @@ export function validateSettingsPatch(value: unknown): Partial<Settings> {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {}
   const source = value as Record<string, unknown>
   const patch: Partial<Settings> = {}
-  if (typeof source.sessionKey === "string" && source.sessionKey.length <= 8192) patch.sessionKey = source.sessionKey
-  if (typeof source.accountId === "string" && source.accountId.length <= 256) patch.accountId = source.accountId
+  if (typeof source.sessionKey === "string" && source.sessionKey.length <= 8192)
+    patch.sessionKey = source.sessionKey
+  if (typeof source.accountId === "string" && source.accountId.length <= 256)
+    patch.accountId = source.accountId
   if (source.theme === "dark" || source.theme === "light") patch.theme = source.theme
-  if (source.layoutMode === "auto" || source.layoutMode === "desktop" || source.layoutMode === "mobile") patch.layoutMode = source.layoutMode
+  if (source.layoutMode === "auto" || source.layoutMode === "desktop" || source.layoutMode === "mobile")
+    patch.layoutMode = source.layoutMode
   if (typeof source.noImageMode === "boolean") patch.noImageMode = source.noImageMode
-  if (THUMBNAIL_CACHE_LIMITS.some((limit) => limit === source.thumbnailCacheLimit)) patch.thumbnailCacheLimit = source.thumbnailCacheLimit as number
-  if (source.postViewMode === "grid" || source.postViewMode === "list") patch.postViewMode = source.postViewMode
-  if (typeof source.timeoutSecs === "number" && Number.isFinite(source.timeoutSecs) && source.timeoutSecs >= 1 && source.timeoutSecs <= 300) patch.timeoutSecs = source.timeoutSecs
+  if (THUMBNAIL_CACHE_LIMITS.some((limit) => limit === source.thumbnailCacheLimit))
+    patch.thumbnailCacheLimit = source.thumbnailCacheLimit as number
+  if (source.postViewMode === "grid" || source.postViewMode === "list")
+    patch.postViewMode = source.postViewMode
+  if (
+    typeof source.timeoutSecs === "number" &&
+    Number.isFinite(source.timeoutSecs) &&
+    source.timeoutSecs >= 1 &&
+    source.timeoutSecs <= 300
+  )
+    patch.timeoutSecs = source.timeoutSecs
   if (typeof source.proxyImages === "boolean") patch.proxyImages = source.proxyImages
   if (typeof source.postFileListMode === "boolean") patch.postFileListMode = source.postFileListMode
-  if (source.userAgentMode === "device" || source.userAgentMode === "app" || source.userAgentMode === "desktop") patch.userAgentMode = source.userAgentMode
+  if (
+    source.userAgentMode === "device" ||
+    source.userAgentMode === "app" ||
+    source.userAgentMode === "desktop"
+  )
+    patch.userAgentMode = source.userAgentMode
   if (typeof source.excludeFanboxCover === "boolean") patch.excludeFanboxCover = source.excludeFanboxCover
   if (typeof source.excludeAiPosts === "boolean") patch.excludeAiPosts = source.excludeAiPosts
-  if (typeof source.developerToolsEnabled === "boolean") patch.developerToolsEnabled = source.developerToolsEnabled
+  if (typeof source.developerToolsEnabled === "boolean")
+    patch.developerToolsEnabled = source.developerToolsEnabled
   if (typeof source.locale === "string" && LOCALE_PATTERN.test(source.locale)) patch.locale = source.locale
   if (typeof source.ageVerified === "boolean") patch.ageVerified = source.ageVerified
   return patch

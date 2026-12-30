@@ -47,7 +47,8 @@ h3,
 }
 
 .content {
-  padding: var(--space-2xl) var(--space-2xl) calc(var(--space-5xl) + var(--space-xl) + env(safe-area-inset-bottom));
+  padding: var(--space-2xl) var(--space-2xl)
+    calc(var(--space-5xl) + var(--space-xl) + env(safe-area-inset-bottom));
 }
 
 .app-desktop .content {
@@ -165,7 +166,10 @@ h3,
   background: var(--bg3);
   color: var(--fg);
   font-weight: 600;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .btn:hover {
@@ -232,7 +236,9 @@ textarea,
   background: var(--bg2);
   color: var(--fg);
   font-size: var(--text-md);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 textarea {
@@ -268,7 +274,10 @@ textarea:focus,
   background: var(--bg2);
   color: var(--fg2);
   padding: var(--space-xs) var(--space-md);
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .chip:hover {
@@ -542,7 +551,8 @@ textarea:focus,
 
 @media (max-width: 767px) {
   .content {
-    padding: var(--space-lg) var(--space-md) calc(var(--space-5xl) + var(--space-xl) + env(safe-area-inset-bottom));
+    padding: var(--space-lg) var(--space-md)
+      calc(var(--space-5xl) + var(--space-xl) + env(safe-area-inset-bottom));
   }
   .page {
     gap: var(--space-lg);
@@ -788,7 +798,8 @@ textarea:focus,
 }
 
 @keyframes skeleton-pulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 0.55;
   }
   50% {

@@ -35,7 +35,9 @@ function focusPostSearch() {
 export default function App() {
   const route = useRoute()
   const [followCount, setFollowCount] = useState(loadFollows().length)
-  const [isWideLayout, setIsWideLayout] = useState(typeof window !== "undefined" ? window.innerWidth >= 768 : true)
+  const [isWideLayout, setIsWideLayout] = useState(
+    typeof window !== "undefined" ? window.innerWidth >= 768 : true,
+  )
   // 設定変更を検知して再レンダリングする (getSettings() はモジュール変数なので
   // これが無いとレイアウトモード等の変更が次の遷移まで反映されない)
   const [settingsRev, setSettingsRev] = useState(0)
@@ -50,7 +52,7 @@ export default function App() {
       frame = requestAnimationFrame(() => {
         frame = 0
         const nextIsWide = window.innerWidth >= 768
-        setIsWideLayout((current) => current === nextIsWide ? current : nextIsWide)
+        setIsWideLayout((current) => (current === nextIsWide ? current : nextIsWide))
       })
     }
     window.addEventListener("resize", onResize, { passive: true })
@@ -72,9 +74,10 @@ export default function App() {
     void loadLocale(settings.locale).then(() => setSettingsRev((n) => n + 1))
   }, [settings.locale])
   useEffect(() => {
-    if (settings.sessionKey) syncFollowsWithAccount().catch(() => {
-      // オフライン時は次回起動またはフォロー画面表示時に再試行する。
-    })
+    if (settings.sessionKey)
+      syncFollowsWithAccount().catch(() => {
+        // オフライン時は次回起動またはフォロー画面表示時に再試行する。
+      })
   }, [settings.sessionKey])
   const layout: ResolvedLayout = resolveLayout(settings.layoutMode, isWideLayout ? 768 : 767)
 
@@ -114,9 +117,10 @@ export default function App() {
       // WebView の履歴がある場合はルート種別に関係なく履歴を戻す。
       // 履歴がない場合はアプリ終了を試み、外部履歴への誤遷移を防ぐ。
       if (canGoBack) history.back()
-      else void lifecycle.exit().catch(() => {
-        // Web adapter などアプリ終了を提供しない環境では未対応。
-      })
+      else
+        void lifecycle.exit().catch(() => {
+          // Web adapter などアプリ終了を提供しない環境では未対応。
+        })
     })
   }, [])
 
@@ -208,11 +212,7 @@ export default function App() {
       break
     case "post":
       content = (
-        <PostPage
-          service={route.params.service}
-          creatorId={route.params.creator}
-          postId={route.params.id}
-        />
+        <PostPage service={route.params.service} creatorId={route.params.creator} postId={route.params.id} />
       )
       break
     case "invalid-post":
@@ -235,16 +235,25 @@ export default function App() {
       content = <HomePage query={route.query} />
   }
 
-  const routeKey = route.path === "creator"
-    ? `creator:${route.params.service}:${route.params.id}`
-    : route.path === "post"
-      ? `post:${route.params.service}:${route.params.creator}:${route.params.id}`
-      : route.path
+  const routeKey =
+    route.path === "creator"
+      ? `creator:${route.params.service}:${route.params.id}`
+      : route.path === "post"
+        ? `post:${route.params.service}:${route.params.creator}:${route.params.id}`
+        : route.path
 
   return (
-    <AppShell headerIcon={headerIcon} layout={layout} currentPath={route.path} routeKey={routeKey} followCount={followCount}
-      hasSession={!!settings.sessionKey} accountId={settings.accountId} onSearch={focusPostSearch}
-      onShowShortcuts={() => setHelpOpen(true)}>
+    <AppShell
+      headerIcon={headerIcon}
+      layout={layout}
+      currentPath={route.path}
+      routeKey={routeKey}
+      followCount={followCount}
+      hasSession={!!settings.sessionKey}
+      accountId={settings.accountId}
+      onSearch={focusPostSearch}
+      onShowShortcuts={() => setHelpOpen(true)}
+    >
       <div className="route-view" key={routeKey}>
         {content}
       </div>

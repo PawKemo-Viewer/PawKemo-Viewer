@@ -2,11 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from "react"
 import { createPortal } from "react-dom"
 import { t as tr } from "../i18n"
 import { cancelImageDownload } from "../downloads/controller"
-import {
-  getDownloadStatus,
-  resetDownloadStatus,
-  subscribeDownloadStatus,
-} from "../downloads/status"
+import { getDownloadStatus, resetDownloadStatus, subscribeDownloadStatus } from "../downloads/status"
 import { DownloadHistory } from "./DownloadHistory"
 import { downloadResultMessage } from "./download-presentation"
 
@@ -14,11 +10,7 @@ const IDLE_RESET_MS = 20_000
 
 /** 常時表示する保存ボタン (右下)。実行中は件数を表示する。 */
 export function DownloadFab() {
-  const status = useSyncExternalStore(
-    subscribeDownloadStatus,
-    getDownloadStatus,
-    getDownloadStatus,
-  )
+  const status = useSyncExternalStore(subscribeDownloadStatus, getDownloadStatus, getDownloadStatus)
   const [open, setOpen] = useState(false)
 
   // 画面遷移したらパネルは閉じる
@@ -52,14 +44,12 @@ export function DownloadFab() {
     <div className="download-fab-root">
       {open && (
         <section className="download-fab-panel" id="download-panel" aria-label={tr("download.fabTitle")}>
-          <p className="download-fab-heading" role="status">{title}</p>
-          {running && (
-            <p className="small">{tr("download.fabRunningHint")}</p>
-          )}
+          <p className="download-fab-heading" role="status">
+            {title}
+          </p>
+          {running && <p className="small">{tr("download.fabRunningHint")}</p>}
           {message && <p className="small download-fab-message">{message}</p>}
-          {status.phase === "idle" && (
-            <p className="small">{tr("download.fabIdle")}</p>
-          )}
+          {status.phase === "idle" && <p className="small">{tr("download.fabIdle")}</p>}
           <div className="download-fab-actions">
             {running && (
               <button className="btn btn-sm" onClick={() => void cancelImageDownload()}>

@@ -59,7 +59,9 @@ export function PostGrid({ posts, onEndReached, loading, done, newIds, viewMode 
     <div className="post-grid-wrap" aria-busy={Boolean(loading)}>
       {initialLoading ? (
         <>
-          <span className="sr-only" role="status">{t("common.loading")}</span>
+          <span className="sr-only" role="status">
+            {t("common.loading")}
+          </span>
           {currentView === "list" ? <SkeletonList /> : <SkeletonGrid />}
         </>
       ) : currentView === "list" ? (
@@ -114,7 +116,6 @@ function SkeletonList() {
   )
 }
 
-
 interface PostGridProps {
   posts: PawPost[]
   /** 続きを読み込む (末尾に到達したら呼ばれる) */
@@ -148,7 +149,9 @@ function PostCard({ post, isNew }: { post: PawPost; isNew?: boolean }) {
   // フォロー中クリエイター / お気に入り投稿のマーク (pawchive の ☆ / ★ と同期)
   const marks = usePostMarks(post.service, post.user, post.id)
   return (
-    <div className={`post-card${marks.faved ? " is-fav" : ""}${marks.followed ? " is-follow" : ""}`} onClick={onClick}
+    <div
+      className={`post-card${marks.faved ? " is-fav" : ""}${marks.followed ? " is-follow" : ""}`}
+      onClick={onClick}
       role="button"
       tabIndex={0}
       aria-label={post.title || t("common.untitled")}
@@ -157,7 +160,8 @@ function PostCard({ post, isNew }: { post: PawPost; isNew?: boolean }) {
           e.preventDefault()
           onClick()
         }
-      }}>
+      }}
+    >
       <div className="post-card-thumb">
         <PostThumbnail file={files[0]} />
         {isNew && <span className="badge-new">NEW</span>}
@@ -188,7 +192,9 @@ function PostRow({ post, isNew }: { post: PawPost; isNew?: boolean }) {
   const imageCount = files.length
   const marks = usePostMarks(post.service, post.user, post.id)
   return (
-    <div className={`post-row-item${marks.faved ? " is-fav" : ""}${marks.followed ? " is-follow" : ""}`} onClick={onClick}
+    <div
+      className={`post-row-item${marks.faved ? " is-fav" : ""}${marks.followed ? " is-follow" : ""}`}
+      onClick={onClick}
       role="button"
       tabIndex={0}
       aria-label={post.title || t("common.untitled")}
@@ -197,7 +203,8 @@ function PostRow({ post, isNew }: { post: PawPost; isNew?: boolean }) {
           e.preventDefault()
           onClick()
         }
-      }}>
+      }}
+    >
       <div className="post-row-thumb">
         <PostThumbnail file={files[0]} />
         {imageCount > 1 && <span className="badge-count-mini">🖼{imageCount}</span>}
@@ -211,7 +218,10 @@ function PostRow({ post, isNew }: { post: PawPost; isNew?: boolean }) {
         </div>
         <div className="post-row-meta">
           <span className="post-row-service">{post.service}</span>
-          <span className="post-row-user">{marks.followed ? "★" : ""}{post.user}</span>
+          <span className="post-row-user">
+            {marks.followed ? "★" : ""}
+            {post.user}
+          </span>
           <span className="post-row-date">{formatDate(post.published || post.added)}</span>
         </div>
       </div>

@@ -30,20 +30,23 @@ function allows(from, to, specifier) {
   }
   if (from.startsWith("domain/")) return to.startsWith("domain/")
   if (from.startsWith("application/") && from !== composition) {
-    return to.startsWith("domain/") ||
-      (to.startsWith("application/") && to !== composition) ||
-      to === "types.ts"
+    return (
+      to.startsWith("domain/") || (to.startsWith("application/") && to !== composition) || to === "types.ts"
+    )
   }
   if (from.startsWith("infrastructure/")) {
     if (isPresentation(to)) return false
     if (to.startsWith("application/")) return /^application\/[^/]+-repository\.ts$/.test(to)
   }
-  if (from.startsWith("components/") && (to.startsWith("pages/") || to === "App.tsx" || to === "main.tsx")) return false
-  if (from.startsWith("pages/") && (to.startsWith("pages/") || to === "App.tsx" || to === "main.tsx")) return false
+  if (from.startsWith("components/") && (to.startsWith("pages/") || to === "App.tsx" || to === "main.tsx"))
+    return false
+  if (from.startsWith("pages/") && (to.startsWith("pages/") || to === "App.tsx" || to === "main.tsx"))
+    return false
   if (isPresentation(from) && to.startsWith("infrastructure/")) return false
   if (from.startsWith("downloads/")) {
-    return !isPresentation(to) && to !== "i18n.ts" &&
-      !/^(react(?:-dom)?(?:\/|$)|@tauri-apps\/)/.test(specifier)
+    return (
+      !isPresentation(to) && to !== "i18n.ts" && !/^(react(?:-dom)?(?:\/|$)|@tauri-apps\/)/.test(specifier)
+    )
   }
   if (from.startsWith("platform/") && /^(application|infrastructure)\//.test(to)) return false
   return true

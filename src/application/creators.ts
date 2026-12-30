@@ -15,9 +15,10 @@ export function createCreatorUseCases(repository: CreatorIndexRepository) {
     async searchCreatorIndex(value: string) {
       const { rows, postId, service } = await repository.search(value, 100000)
       const first = rows[0]
-      const postLink = postId && service && first?.service === service
-        ? { service, creatorId: first.id, postId, name: first.name }
-        : null
+      const postLink =
+        postId && service && first?.service === service
+          ? { service, creatorId: first.id, postId, name: first.name }
+          : null
       return { rows, postLink }
     },
 
@@ -29,7 +30,10 @@ export function createCreatorUseCases(repository: CreatorIndexRepository) {
       signal?.throwIfAborted()
       const legacy = count > 0 ? await repository.legacyRows() : []
       signal?.throwIfAborted()
-      if (legacy.length && legacy.every((row) => row.publicIdLower !== undefined && row.updated !== undefined)) {
+      if (
+        legacy.length &&
+        legacy.every((row) => row.publicIdLower !== undefined && row.updated !== undefined)
+      ) {
         repository.resetIndex()
         await repository.save(legacy)
         return legacy.length

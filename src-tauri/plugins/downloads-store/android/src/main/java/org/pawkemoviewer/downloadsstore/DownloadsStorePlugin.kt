@@ -16,8 +16,8 @@ import java.io.File
 /**
  * アプリのキャッシュに書いた画像を、端末の共有 Downloads (`Download/`) へ移す。
  *
- * Android 10 以降はスコープドストレージのため、共有領域へは MediaStore 経由でしか
- * 書き込めない。Android 9 以下ではこの経路を使わず、Rust 側がアプリ専用領域へ保存する。
+ * Android 10 以降はスコープドストレージのため、共有領域へは MediaStore 経由でしか 書き込めない。Android 9 以下ではこの経路を使わず、Rust
+ * 側がアプリ専用領域へ保存する。
  */
 @InvokeArg
 class SaveArgs {
@@ -74,17 +74,19 @@ class DownloadsStorePlugin(private val activity: Activity) : Plugin(activity) {
         val existing = HashSet<String>()
         val collection = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
         val selection = "${MediaStore.MediaColumns.RELATIVE_PATH}=?"
-        activity.contentResolver.query(
-            collection,
-            arrayOf(MediaStore.MediaColumns.DISPLAY_NAME),
-            selection,
-            arrayOf("Download/$relative/"),
-            null,
-        )?.use { cursor ->
-            while (cursor.moveToNext()) {
-                existing.add(cursor.getString(0) ?: continue)
+        activity.contentResolver
+            .query(
+                collection,
+                arrayOf(MediaStore.MediaColumns.DISPLAY_NAME),
+                selection,
+                arrayOf("Download/$relative/"),
+                null,
+            )
+            ?.use { cursor ->
+                while (cursor.moveToNext()) {
+                    existing.add(cursor.getString(0) ?: continue)
+                }
             }
-        }
         if (!existing.contains(requested)) return requested
         val dot = requested.lastIndexOf('.')
         val stem = if (dot > 0) requested.substring(0, dot) else requested
@@ -98,16 +100,23 @@ class DownloadsStorePlugin(private val activity: Activity) : Plugin(activity) {
         return "$stem-${System.currentTimeMillis()}$extension"
     }
 
-    private fun saveWithMediaStore(source: File, relative: String, displayName: String, mimeType: String) {
+    private fun saveWithMediaStore(
+        source: File,
+        relative: String,
+        displayName: String,
+        mimeType: String,
+    ) {
         val resolver = activity.contentResolver
         val collection = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-        val values = ContentValues().apply {
-            put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
-            put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
-            put(MediaStore.MediaColumns.RELATIVE_PATH, "Download/$relative")
-            put(MediaStore.MediaColumns.IS_PENDING, 1)
-        }
-        val uri = resolver.insert(collection, values) ?: error("Could not create the download entry")
+        val values =
+            ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
+                put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
+                put(MediaStore.MediaColumns.RELATIVE_PATH, "Download/$relative")
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            }
+        val uri =
+            resolver.insert(collection, values) ?: error("Could not create the download entry")
         try {
             val output = resolver.openOutputStream(uri) ?: error("Could not open the download")
             output.use { out ->
@@ -117,15 +126,17 @@ class DownloadsStorePlugin(private val activity: Activity) : Plugin(activity) {
             resolver.delete(uri, null, null)
             throw error
         }
-        val finished = ContentValues().apply {
-            put(MediaStore.MediaColumns.IS_PENDING, 0)
-        }
-        val updated = try {
-            resolver.update(uri, finished, null, null)
-        } catch (error: Exception) {
-            resolver.delete(uri, null, null)
-            throw error
-        }
+        val finished =
+            ContentValues().apply {
+                put(MediaStore.MediaColumns.IS_PENDING, 0)
+            }
+        val updated =
+            try {
+                resolver.update(uri, finished, null, null)
+            } catch (error: Exception) {
+                resolver.delete(uri, null, null)
+                throw error
+            }
         if (updated <= 0) {
             resolver.delete(uri, null, null)
             error("Could not finalize the download")

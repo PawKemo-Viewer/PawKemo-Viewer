@@ -7,8 +7,8 @@
 //! Rust 側はいったんアプリのキャッシュへ書き、このプラグインにファイルパスを渡します。
 
 use tauri::{
-    plugin::{Builder, PluginHandle, TauriPlugin},
     AppHandle, Manager, Runtime,
+    plugin::{Builder, PluginHandle, TauriPlugin},
 };
 
 struct DownloadsStore<R: Runtime>(PluginHandle<R>);

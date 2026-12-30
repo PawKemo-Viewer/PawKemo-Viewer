@@ -46,18 +46,24 @@ function push(level: LogEntry["level"], msg: string) {
   if (entries.length > MAX_ENTRIES) entries.splice(0, entries.length - MAX_ENTRIES)
   // 詳細ファイルログはFull 開発診断を含むデバッグビルドだけでロードする。
   if (DEBUG_DIAG) {
-    try { getPlatformRuntime().services.logging?.append(formatEntry(entry)) } catch { /* bootstrap before runtime initialization */ }
+    try {
+      getPlatformRuntime().services.logging?.append(formatEntry(entry))
+    } catch {
+      /* bootstrap before runtime initialization */
+    }
   }
 }
 
 /** 1 エントリをテキスト化 (ファイルログ・書き出し共通の書式) */
 function formatEntry(e: LogEntry): string {
   const d = new Date(e.ts)
-  const t = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
-    d.getDate(),
-  ).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(
-    d.getMinutes(),
-  ).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")}`
+  const t = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(
+    2,
+    "0",
+  )} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(
+    2,
+    "0",
+  )}:${String(d.getSeconds()).padStart(2, "0")}`
   return `[${t}] [${e.level}] ${e.msg}`
 }
 
@@ -82,9 +88,10 @@ export function logApiFailure(path: string, method: string, message: string) {
   // Lite は API の宛先とステータスだけを保持する。応答本文は秘密情報を含み得る。
   const status = message.match(/STATUS=(\d+)/)?.[1]
   const destination = `https://pawchive.pw/api/v1/${path.replace(/^\//, "")}`
-  push("error", status
-    ? `API_ERROR destination=${destination} status=${status}`
-    : `API_ERROR destination=${destination}`)
+  push(
+    "error",
+    status ? `API_ERROR destination=${destination} status=${status}` : `API_ERROR destination=${destination}`,
+  )
 }
 
 /** 古い順の全エントリ */

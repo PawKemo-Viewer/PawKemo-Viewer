@@ -70,11 +70,7 @@ export function isInternalHost(host: string): boolean {
 }
 
 /** 投稿本文から外部ページの URL を集める (重複除去・最大 10 件) */
-export function collectExternalLinks(
-  hrefs: Iterable<string>,
-  baseUrl?: string,
-  limit = 10,
-): string[] {
+export function collectExternalLinks(hrefs: Iterable<string>, baseUrl?: string, limit = 10): string[] {
   const links: string[] = []
   const seen = new Set<string>()
   for (const href of hrefs) {

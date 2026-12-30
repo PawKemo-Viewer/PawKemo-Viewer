@@ -48,7 +48,10 @@ export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => v
           <summary>
             {t("error.detail", { info: status !== null ? `HTTP ${status}` : t("error.reasonUnknown") })}
           </summary>
-          <pre className="mono small">{body.slice(0, 2000)}{body.length > 2000 ? "…" : ""}</pre>
+          <pre className="mono small">
+            {body.slice(0, 2000)}
+            {body.length > 2000 ? "…" : ""}
+          </pre>
         </details>
       )}
       {onRetry && (

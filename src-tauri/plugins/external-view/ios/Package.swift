@@ -12,5 +12,12 @@ let package = Package(
     platforms: [.iOS(.v13)],
     products: [.library(name: "tauri-plugin-external-view", type: .static, targets: ["ExternalView"])],
     dependencies: [.package(name: "Tauri", path: "../.tauri/tauri-api")],
-    targets: [.target(name: "ExternalView", dependencies: [.byName(name: "Tauri")], path: "Sources", swiftSettings: diagnostics + simulatorSmoke)]
+    targets: [
+        .target(
+            name: "ExternalView",
+            dependencies: [.byName(name: "Tauri")],
+            path: "Sources",
+            swiftSettings: diagnostics + simulatorSmoke
+        )
+    ]
 )

@@ -1,5 +1,5 @@
-name: iOS Build
-run-name: ${{ github.workflow }} - ${{ inputs.release && 'manual release' || 'manual debug' }} - ${{ github.ref_name }}
+name: Build iOS
+run-name: ${{ github.workflow }} - ${{ inputs.release == true && 'release' || 'debug' }} - ${{ github.ref_name }}
 
 on:
   # コミット時はビルドしない (macOS runner の負荷・時間を抑えるため手動実行のみ)
@@ -45,14 +45,14 @@ jobs:
       VITE_BUILD_COMMIT: ${{ github.sha }}
 
     steps:
-      - name: Checkout
+      - name: Check out source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           # リリースノート / サマリに直近のコミットメッセージを表示するため履歴を取得
           fetch-depth: 0
           persist-credentials: false
 
-      - name: 製品版と検証モードの同時指定を拒否
+      - name: Validate build inputs
         if: inputs.release && (inputs.locale_test || inputs.simulator_smoke)
         run: |
           echo "Validation requires a debug build" >&2
@@ -67,13 +67,13 @@ jobs:
             echo
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Setup Node.js
+      - name: Set up Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24
           cache: npm
 
-      - name: 開発版のバージョン
+      - name: Set development version
         if: inputs.release != true
         shell: bash
         run: node scripts/dev-version.mjs
@@ -101,10 +101,10 @@ jobs:
       - name: Verify Xcode
         run: xcodebuild -version
 
-      - name: Install Dependencies
+      - name: Install dependencies
         run: npm ci
 
-      - name: 言語検証用のアプリ ID を設定
+      - name: Set locale test app ID
         if: inputs.locale_test
         run: node scripts/ci/set-locale-test-id.mjs
 
@@ -251,11 +251,11 @@ jobs:
                   raise SystemExit("The IPA is missing the iPad home screen icon")
           PYTHON
 
-      - name: Upload iOS artifact
+      - name: Upload build artifacts
         if: "!inputs.simulator_smoke"
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: pawchive-ios
+          name: PawKemoViewer-ios
           path: dist-ios/*.ipa
           if-no-files-found: error
 
@@ -282,16 +282,18 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
 
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+      - name: Download build artifacts
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: pawchive-ios
+          name: PawKemoViewer-ios
           path: artifacts
 
-      - name: GitHub Releases に公開
+      - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           BUILD_MODE: ${{ inputs.release == true && 'release' || 'debug' }}

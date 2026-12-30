@@ -19,7 +19,7 @@
 | `npm run check:boundaries` | 層間の静的インポート規約 |
 | `npm run check:locales` | 日本語・英語辞書のキーと差し込み変数の一致 |
 | `npm run check:design` | `DESIGN.md` と CSS トークンの一致、コントラスト比、生 px 指定の有無 |
-| `npm run version:check` | `package.json` / `Cargo.toml` / `Cargo.lock` / `package-lock.json` の版一致 |
+| `npm run check:version` | `package.json` / `Cargo.toml` / `Cargo.lock` / `package-lock.json` の版一致 |
 | `cargo test --lib --manifest-path src-tauri/Cargo.toml` | Rust の保存、HTML 抽出、ヘッダー、URL 検証などの単体テスト |
 
 LLVM がメモリ不足になる環境では、テストの debuginfo を落とします。

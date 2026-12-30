@@ -39,7 +39,9 @@ function idbGet(db: IDBDatabase, key: string): Promise<IconRecord | undefined> {
     const tx = db.transaction(STORE, "readonly")
     const r = tx.objectStore(STORE).get(key)
     let result: IconRecord | undefined
-    r.onsuccess = () => { result = r.result as IconRecord | undefined }
+    r.onsuccess = () => {
+      result = r.result as IconRecord | undefined
+    }
     r.onerror = () => reject(r.error)
     tx.oncomplete = () => resolve(result)
     tx.onerror = () => reject(tx.error || new Error("Icon cache transaction failed"))
@@ -96,14 +98,16 @@ async function prune(db: IDBDatabase): Promise<void> {
 let dbPromise: Promise<IDBDatabase> | null = null
 function db(): Promise<IDBDatabase> {
   if (!dbPromise) {
-    const opening = openDb().then((database) => {
-      database.onversionchange = () => database.close()
-      return database
-    }).catch((e) => {
-      if (dbPromise === opening) dbPromise = null
-      logError(`アイコンキャッシュ DB を開けません: ${String(e)}`)
-      throw e
-    })
+    const opening = openDb()
+      .then((database) => {
+        database.onversionchange = () => database.close()
+        return database
+      })
+      .catch((e) => {
+        if (dbPromise === opening) dbPromise = null
+        logError(`アイコンキャッシュ DB を開けません: ${String(e)}`)
+        throw e
+      })
     dbPromise = opening
   }
   return dbPromise

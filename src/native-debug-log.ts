@@ -11,4 +11,3 @@ export function debugAppendLog(line: string): void {
 export async function debugOpenLogFolder(): Promise<string> {
   return invoke<string>("debug_open_log_folder")
 }
-

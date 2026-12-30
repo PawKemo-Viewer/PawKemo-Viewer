@@ -133,7 +133,6 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use crate::proxy::{
         forbidden_host, is_allowed_referer, is_pawchive_host, is_proxyable, is_public_ip,
     };

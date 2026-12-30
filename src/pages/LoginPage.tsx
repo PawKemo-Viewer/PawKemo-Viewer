@@ -18,7 +18,8 @@ export function LoginPage() {
   const nativeApp = getPlatformRuntime().services.nativeApp
 
   useEffect(() => {
-    nativeApp?.version()
+    nativeApp
+      ?.version()
       .then(setAppVersion)
       .catch(() => setAppVersion(""))
   }, [nativeApp])
@@ -79,7 +80,9 @@ export function LoginPage() {
     <div className="page login-page">
       <div className="login-card">
         <div className="login-heading">
-          <span className="login-heading-icon"><NavIcon name="account" /></span>
+          <span className="login-heading-icon">
+            <NavIcon name="account" />
+          </span>
           <h1>{t("login.title")}</h1>
         </div>
         <p className="login-desc">{t("login.desc")}</p>
@@ -109,13 +112,14 @@ export function LoginPage() {
           </button>
         </form>
         {result && (
-          <div className={`login-result ${result.ok ? "ok" : "login-error"}`} role={result.ok ? "status" : "alert"}>{result.msg}</div>
-        )}
-        {sessionKey && (
-          <div className="login-status">
-            {t("login.sessionSet")}
+          <div
+            className={`login-result ${result.ok ? "ok" : "login-error"}`}
+            role={result.ok ? "status" : "alert"}
+          >
+            {result.msg}
           </div>
         )}
+        {sessionKey && <div className="login-status">{t("login.sessionSet")}</div>}
         <div className="login-links">
           <a
             className="btn btn-ghost"

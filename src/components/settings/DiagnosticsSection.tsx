@@ -4,9 +4,21 @@ import { DEBUG_DIAG } from "../../build-flags"
 import type { UserFilePicker } from "../../platform/contracts"
 import { SettingsSection } from "./SettingsSection"
 
-const DeveloperLocaleDiagnostics = DEBUG_DIAG ? lazy(() => import("../DeveloperLocaleDiagnostics").then((module) => ({ default: module.DeveloperLocaleDiagnostics }))) : null
-const DeveloperFullDiagnostics = DEBUG_DIAG ? lazy(() => import("../DeveloperFullDiagnostics").then((module) => ({ default: module.DeveloperFullDiagnostics }))) : null
-const DeveloperSessionTools = lazy(() => import("../DeveloperDiagnostics").then((module) => ({ default: module.DeveloperDiagnostics })))
+const DeveloperLocaleDiagnostics = DEBUG_DIAG
+  ? lazy(() =>
+      import("../DeveloperLocaleDiagnostics").then((module) => ({
+        default: module.DeveloperLocaleDiagnostics,
+      })),
+    )
+  : null
+const DeveloperFullDiagnostics = DEBUG_DIAG
+  ? lazy(() =>
+      import("../DeveloperFullDiagnostics").then((module) => ({ default: module.DeveloperFullDiagnostics })),
+    )
+  : null
+const DeveloperSessionTools = lazy(() =>
+  import("../DeveloperDiagnostics").then((module) => ({ default: module.DeveloperDiagnostics })),
+)
 
 interface DiagnosticsSectionProps {
   active: boolean
@@ -47,7 +59,11 @@ export function DiagnosticsSection({
         <div className="setting-text">
           <span>{t("settings.logTitle")}</span>
           <small>{t("settings.logDesc", { count: logCount })}</small>
-          <small>{appDirectory ? t("settings.logDefaultDesc", { path: mobileFolderLabel }) : t("settings.logSaveDesc")}</small>
+          <small>
+            {appDirectory
+              ? t("settings.logDefaultDesc", { path: mobileFolderLabel })
+              : t("settings.logSaveDesc")}
+          </small>
         </div>
         <div className="settings-actions">
           <button className="btn" onClick={onShowLog}>
@@ -69,11 +85,7 @@ export function DiagnosticsSection({
 
       {logResult && <span className="small">{logResult}</span>}
 
-      {logText !== null && (
-        <pre className="log-view mono">
-          {logText}
-        </pre>
-      )}
+      {logText !== null && <pre className="log-view mono">{logText}</pre>}
 
       <Suspense fallback={<span className="small">{t("common.loading")}</span>}>
         <DeveloperSessionTools />
@@ -86,7 +98,9 @@ export function DiagnosticsSection({
       )}
       {DEBUG_DIAG && DeveloperLocaleDiagnostics && active && (
         <Suspense fallback={null}>
-          <DeveloperLocaleDiagnostics {...{ locale, localeList, reloadLocales, filePickerBusy, setFilePickerBusy }} />
+          <DeveloperLocaleDiagnostics
+            {...{ locale, localeList, reloadLocales, filePickerBusy, setFilePickerBusy }}
+          />
         </Suspense>
       )}
     </SettingsSection>

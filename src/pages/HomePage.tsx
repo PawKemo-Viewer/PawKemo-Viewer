@@ -32,9 +32,10 @@ export function HomePage({ query }: { query: URLSearchParams }) {
   const searchInput = useRef<HTMLInputElement>(null)
   const tooShort = q.length > 0 && q.length < MIN_QUERY
   const scrollKey = `home:${q}:service=${serviceFilter}:excludeAi=${excludeAiPosts}`
-  const filteredPosts = useMemo(() => posts.filter((post) =>
-    serviceFilter === "all" || post.service === serviceFilter,
-  ), [posts, serviceFilter])
+  const filteredPosts = useMemo(
+    () => posts.filter((post) => serviceFilter === "all" || post.service === serviceFilter),
+    [posts, serviceFilter],
+  )
   const hasActiveFilters = serviceFilter !== "all"
 
   useEffect(() => {
@@ -143,7 +144,11 @@ export function HomePage({ query }: { query: URLSearchParams }) {
             {t("common.search")}
           </button>
         </form>
-        {showSearchError && <p id="home-search-error" className="search-error" role="alert">{t("home.tooShort")}</p>}
+        {showSearchError && (
+          <p id="home-search-error" className="search-error" role="alert">
+            {t("home.tooShort")}
+          </p>
+        )}
         {!q && history.length > 0 && (
           <div className="history-chips">
             {history.map((h) => (
@@ -167,10 +172,13 @@ export function HomePage({ query }: { query: URLSearchParams }) {
           <div className="home-filter-group">
             <div className="tag-chips" role="group" aria-label={t("home.serviceFilter")}>
               {(["all", "fanbox", "patreon"] as const).map((service) => (
-                <button key={service} type="button"
+                <button
+                  key={service}
+                  type="button"
                   className={`chip ${serviceFilter === service ? "chip-active" : ""}`}
                   aria-pressed={serviceFilter === service}
-                  onClick={() => setServiceFilter(service)}>
+                  onClick={() => setServiceFilter(service)}
+                >
                   {service === "all" ? t("home.allServices") : service === "fanbox" ? "fanbox" : "patreon"}
                 </button>
               ))}
@@ -178,10 +186,18 @@ export function HomePage({ query }: { query: URLSearchParams }) {
           </div>
           {hasActiveFilters && (
             <div className="hint-row">
-              <span className="small text-muted">{t("home.filteredCount", { shown: filteredPosts.length, total: posts.length })}</span>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => {
-                setServiceFilter("all")
-              }}>{t("home.clearFilters")}</button>
+              <span className="small text-muted">
+                {t("home.filteredCount", { shown: filteredPosts.length, total: posts.length })}
+              </span>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => {
+                  setServiceFilter("all")
+                }}
+              >
+                {t("home.clearFilters")}
+              </button>
             </div>
           )}
         </section>

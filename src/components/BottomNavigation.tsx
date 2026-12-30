@@ -17,7 +17,11 @@ export function BottomNavigation({ currentPath, followCount }: { currentPath: st
         >
           <span className="bottom-nav-icon">
             <NavIcon name={icon} />
-            {badge !== undefined && badge > 0 && <small className="bottom-nav-badge" aria-label={String(badge)}>{badge > 99 ? "99+" : badge}</small>}
+            {badge !== undefined && badge > 0 && (
+              <small className="bottom-nav-badge" aria-label={String(badge)}>
+                {badge > 99 ? "99+" : badge}
+              </small>
+            )}
           </span>
           <span>{label}</span>
         </button>

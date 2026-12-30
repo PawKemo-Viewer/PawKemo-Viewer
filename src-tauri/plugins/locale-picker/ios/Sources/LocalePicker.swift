@@ -45,7 +45,10 @@ private final class LocalePickerPlugin: Plugin, UIDocumentPickerDelegate {
                 invoke.reject("A JSON picker is already open")
                 return
             }
-            let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+            let directory = FileManager.default.temporaryDirectory.appendingPathComponent(
+                UUID().uuidString,
+                isDirectory: true
+            )
             do {
                 try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
                 let file = directory.appendingPathComponent(args.filename)
@@ -69,7 +72,12 @@ private final class LocalePickerPlugin: Plugin, UIDocumentPickerDelegate {
 
     private func filesDirectory(_ folder: String) throws -> URL {
         let manager = FileManager.default
-        let documents = try manager.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+        let documents = try manager.url(
+            for: .documentDirectory,
+            in: .userDomainMask,
+            appropriateFor: nil,
+            create: true
+        )
         let directory = documents.appendingPathComponent(folder, isDirectory: true)
         try manager.createDirectory(at: directory, withIntermediateDirectories: true)
         return directory

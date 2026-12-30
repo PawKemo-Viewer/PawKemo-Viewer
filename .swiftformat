@@ -1,0 +1,4 @@
+--rules indent,linebreaks,trailingSpace,consecutiveBlankLines,blankLinesAtEndOfScope,blankLinesAtStartOfScope,wrapArguments,spaceAroundBraces,spaceAroundOperators,linebreakAtEndOfFile
+--indent 4
+--linebreaks lf
+--maxwidth 110

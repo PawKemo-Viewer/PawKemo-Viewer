@@ -88,7 +88,8 @@ export function FavoritesPage({ section }: { section: string | null }) {
     indexed.sort((a, b) => {
       let result = 0
       if (followSort === "published") {
-        result = timestamp(a.follow.newest?.published || a.follow.newest?.added) -
+        result =
+          timestamp(a.follow.newest?.published || a.follow.newest?.added) -
           timestamp(b.follow.newest?.published || b.follow.newest?.added)
       } else if (followSort === "checked") {
         result = (a.follow.checkedAt || 0) - (b.follow.checkedAt || 0)
@@ -175,9 +176,7 @@ export function FavoritesPage({ section }: { section: string | null }) {
         const latestSeen = await updateSeenCheck(key, newestInfo)
         st.lastSeen = latestSeen.lastSeenPostId
         st.checkedAt = latestSeen.checkedAt
-        st.isNew = !!posts[0] &&
-          posts[0].id !== latestSeen.lastSeenPostId &&
-          isRecentPost(posts[0])
+        st.isNew = !!posts[0] && posts[0].id !== latestSeen.lastSeenPostId && isRecentPost(posts[0])
       } catch (e) {
         st.error = e instanceof Error ? e.message : String(e)
       }
@@ -240,7 +239,8 @@ export function FavoritesPage({ section }: { section: string | null }) {
         await checkNew(false)
       })
       .catch((e) => {
-        if (active) setSyncResult(t("favorites.syncFailed", { msg: e instanceof Error ? e.message : String(e) }))
+        if (active)
+          setSyncResult(t("favorites.syncFailed", { msg: e instanceof Error ? e.message : String(e) }))
       })
     return () => {
       active = false
@@ -257,7 +257,9 @@ export function FavoritesPage({ section }: { section: string | null }) {
     await setSeen(`${f.service}:${f.id}`, f.newest.id, info)
     setFollows((prev) =>
       prev.map((x) =>
-        x.service === f.service && x.id === f.id ? { ...x, lastSeen: f.newest!.id, isNew: false, checkedAt: Date.now() } : x,
+        x.service === f.service && x.id === f.id
+          ? { ...x, lastSeen: f.newest!.id, isNew: false, checkedAt: Date.now() }
+          : x,
       ),
     )
   }
@@ -273,7 +275,14 @@ export function FavoritesPage({ section }: { section: string | null }) {
         await setSeen(`${f.service}:${f.id}`, f.newest.id, info)
       }
     }
-    setFollows((prev) => prev.map((x) => ({ ...x, isNew: false, lastSeen: x.newest?.id, checkedAt: x.newest ? Date.now() : x.checkedAt })))
+    setFollows((prev) =>
+      prev.map((x) => ({
+        ...x,
+        isNew: false,
+        lastSeen: x.newest?.id,
+        checkedAt: x.newest ? Date.now() : x.checkedAt,
+      })),
+    )
   }
 
   const loadAccount = useCallback(async () => {
@@ -301,10 +310,20 @@ export function FavoritesPage({ section }: { section: string | null }) {
     <div className="page favorites-page">
       <h1 className="page-title">{t("nav.library")}</h1>
       <div className="tabs library-tabs" role="group" aria-label={t("nav.library")}>
-        <button type="button" className={`tab ${tab === "follows" ? "tab-active" : ""}`} aria-pressed={tab === "follows"} onClick={() => selectTab("follows")}>
+        <button
+          type="button"
+          className={`tab ${tab === "follows" ? "tab-active" : ""}`}
+          aria-pressed={tab === "follows"}
+          onClick={() => selectTab("follows")}
+        >
           {t("favorites.tabFollows")} {newCount > 0 && <span className="badge">{newCount}</span>}
         </button>
-        <button type="button" className={`tab ${tab === "account" ? "tab-active" : ""}`} aria-pressed={tab === "account"} onClick={() => selectTab("account")}>
+        <button
+          type="button"
+          className={`tab ${tab === "account" ? "tab-active" : ""}`}
+          aria-pressed={tab === "account"}
+          onClick={() => selectTab("account")}
+        >
           {t("favorites.tabAccount")}
         </button>
       </div>
@@ -327,26 +346,33 @@ export function FavoritesPage({ section }: { section: string | null }) {
           </div>
           {follows.length > 0 && (
             <>
-            <div className="hint-row">
-              <span>{t("favorites.count", { n: follows.length })}</span>
-              <div className="list-sort">
-                <select className="input" aria-label={t("creators.sortBy")} value={followSort}
-                  onChange={(event) => setFollowSort(event.target.value as typeof followSort)}>
-                  <option value="published">{t("favorites.sortLatestPost")}</option>
-                  <option value="checked">{t("favorites.sortChecked")}</option>
-                  <option value="name">{t("favorites.sortName")}</option>
-                  <option value="followed">{t("favorites.sortFollowed")}</option>
-                </select>
-                <button className="btn" type="button"
-                  onClick={() => setFollowOrder(followOrder === "desc" ? "asc" : "desc")}
-                  title={followOrder === "desc" ? t("favorites.orderAsc") : t("favorites.orderDesc")}>
-                  {followOrder === "desc" ? t("favorites.descOrder") : t("favorites.asc")}
+              <div className="hint-row">
+                <span>{t("favorites.count", { n: follows.length })}</span>
+                <div className="list-sort">
+                  <select
+                    className="input"
+                    aria-label={t("creators.sortBy")}
+                    value={followSort}
+                    onChange={(event) => setFollowSort(event.target.value as typeof followSort)}
+                  >
+                    <option value="published">{t("favorites.sortLatestPost")}</option>
+                    <option value="checked">{t("favorites.sortChecked")}</option>
+                    <option value="name">{t("favorites.sortName")}</option>
+                    <option value="followed">{t("favorites.sortFollowed")}</option>
+                  </select>
+                  <button
+                    className="btn"
+                    type="button"
+                    onClick={() => setFollowOrder(followOrder === "desc" ? "asc" : "desc")}
+                    title={followOrder === "desc" ? t("favorites.orderAsc") : t("favorites.orderDesc")}
+                  >
+                    {followOrder === "desc" ? t("favorites.descOrder") : t("favorites.asc")}
+                  </button>
+                </div>
+                <button className="btn btn-ghost" onClick={markAllRead}>
+                  {t("favorites.markAllRead")}
                 </button>
               </div>
-              <button className="btn btn-ghost" onClick={markAllRead}>
-                {t("favorites.markAllRead")}
-              </button>
-            </div>
             </>
           )}
           {follows.length === 0 && <Empty text={t("favorites.emptyFollows")} />}
@@ -354,7 +380,8 @@ export function FavoritesPage({ section }: { section: string | null }) {
             {sortedFollows.map((f) => (
               <div key={`${f.service}:${f.id}`} className="creator-row">
                 <div className="creator-row-content">
-                  <button type="button"
+                  <button
+                    type="button"
                     className="creator-row-main"
                     onClick={() => navigate(`/creator/${f.service}/${f.id}`)}
                   >
@@ -366,14 +393,19 @@ export function FavoritesPage({ section }: { section: string | null }) {
                       </span>
                       <span className="creator-sub">
                         {f.service}
-                        {f.newest ? ` · ${t("favorites.latest", { date: formatDate(f.newest.published || f.newest.added) })}` : ""}
+                        {f.newest
+                          ? ` · ${t("favorites.latest", { date: formatDate(f.newest.published || f.newest.added) })}`
+                          : ""}
                         {f.error ? ` · ${f.error}` : ""}
                       </span>
                     </span>
                   </button>
                   {f.newest && (
-                    <button type="button" className="creator-post-title link"
-                      onClick={() => navigate(`/post/${f.newest!.service}/${f.newest!.user}/${f.newest!.id}`)}>
+                    <button
+                      type="button"
+                      className="creator-post-title link"
+                      onClick={() => navigate(`/post/${f.newest!.service}/${f.newest!.user}/${f.newest!.id}`)}
+                    >
                       {f.newest.title || t("common.untitled")}
                     </button>
                   )}
@@ -391,7 +423,9 @@ export function FavoritesPage({ section }: { section: string | null }) {
                         await removeFollow(f.service, f.id)
                         await refresh()
                       } catch (e) {
-                        setSyncResult(t("favorites.unfollowFailed", { msg: e instanceof Error ? e.message : String(e) }))
+                        setSyncResult(
+                          t("favorites.unfollowFailed", { msg: e instanceof Error ? e.message : String(e) }),
+                        )
                       }
                     }}
                   >
@@ -407,15 +441,16 @@ export function FavoritesPage({ section }: { section: string | null }) {
       {tab === "account" && (
         <>
           <div className="hint-row library-toolbar">
-            <span>
-              {sessionKey ? t("favorites.accountDesc") : t("favorites.loginDesc")}
-            </span>
+            <span>{sessionKey ? t("favorites.accountDesc") : t("favorites.loginDesc")}</span>
             {sessionKey ? (
               <button className="btn" onClick={loadAccount}>
                 {t("favorites.fetch")}
               </button>
             ) : (
-              <button className="btn btn-primary" onClick={() => navigate(`/login?next=${encodeURIComponent("/favorites?tab=account")}`)}>
+              <button
+                className="btn btn-primary"
+                onClick={() => navigate(`/login?next=${encodeURIComponent("/favorites?tab=account")}`)}
+              >
                 {t("login.submit")}
               </button>
             )}
@@ -432,23 +467,28 @@ export function FavoritesPage({ section }: { section: string | null }) {
             <div className="hint-row">
               <span>{t("favorites.count", { n: accountFavs.length })}</span>
               <div className="list-sort">
-                <select className="input" aria-label={t("creators.sortBy")} value={favSort}
-                  onChange={(event) => setFavSort(event.target.value as typeof favSort)}>
+                <select
+                  className="input"
+                  aria-label={t("creators.sortBy")}
+                  value={favSort}
+                  onChange={(event) => setFavSort(event.target.value as typeof favSort)}
+                >
                   <option value="faved">{t("favorites.sortFaved")}</option>
                   <option value="published">{t("favorites.sortPublished")}</option>
                   <option value="added">{t("favorites.sortAdded")}</option>
                 </select>
-                <button className="btn" type="button"
+                <button
+                  className="btn"
+                  type="button"
                   onClick={() => setFavOrder(favOrder === "desc" ? "asc" : "desc")}
-                  title={favOrder === "desc" ? t("favorites.orderAsc") : t("favorites.orderDesc")}>
+                  title={favOrder === "desc" ? t("favorites.orderAsc") : t("favorites.orderDesc")}
+                >
                   {favOrder === "desc" ? t("favorites.descOrder") : t("favorites.asc")}
                 </button>
               </div>
             </div>
           )}
-          {sortedFavs.length > 0 && (
-            <PostGrid posts={sortedFavs as PawPost[]} />
-          )}
+          {sortedFavs.length > 0 && <PostGrid posts={sortedFavs as PawPost[]} />}
         </>
       )}
     </div>

@@ -2,7 +2,17 @@ import { getApplication } from "../application/composition"
 import { isValidPostContext } from "../domain/post-identity"
 import { normalizeFanboxSlug, originalPostReferer } from "../domain/post-referer"
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react"
-import { api, apiStatus, getSettings, updateSettings, clearApiCache, normalizeTags, directFileUrl, postUrl, isVideoFile } from "../api"
+import {
+  api,
+  apiStatus,
+  getSettings,
+  updateSettings,
+  clearApiCache,
+  normalizeTags,
+  directFileUrl,
+  postUrl,
+  isVideoFile,
+} from "../api"
 import { setFavoritePost } from "../post-favorites"
 import { CreatorAvatar } from "../components/CreatorAvatar"
 import { BrowserLink } from "../components/BrowserLink"
@@ -17,10 +27,20 @@ import { FollowButton } from "../components/FollowButton"
 import { logError, logInfo } from "../log"
 import { t as tr } from "../i18n"
 import { getPlatformRuntime } from "../platform/runtime"
-import { canOpenExternalPage, isAllowedExternalPageUrl, openExternalPage, takeExternalPageImages } from "../external-page"
+import {
+  canOpenExternalPage,
+  isAllowedExternalPageUrl,
+  openExternalPage,
+  takeExternalPageImages,
+} from "../external-page"
 import { getDownloadStatus, subscribeDownloadStatus } from "../downloads/status"
 import { saveImages } from "../downloads/controller"
-import { collectArticleImages, collectAttachmentImages, collectExternalPages, isImageFileName } from "../post-download"
+import {
+  collectArticleImages,
+  collectAttachmentImages,
+  collectExternalPages,
+  isImageFileName,
+} from "../post-download"
 import type { DownloadImage, DownloadOutcome } from "../domain/download"
 import { PostDownloadFeedback } from "../components/PostDownloadFeedback"
 import { DownloadPicker } from "../components/DownloadPicker"
@@ -47,7 +67,9 @@ export function PostPage({
   const validContext = isValidPostContext(postContext)
   const currentLoad = useRef<AbortController | null>(null)
   const linkRequest = useRef(0)
-  const [linkState, setLinkState] = useState<{ kind: "loading" } | { kind: "missing"; url: string } | null>(null)
+  const [linkState, setLinkState] = useState<{ kind: "loading" } | { kind: "missing"; url: string } | null>(
+    null,
+  )
 
   const [post, setPost] = useState<PawPost | null>(null)
   const [comments, setComments] = useState<PawComment[] | null>(null)
@@ -109,7 +131,15 @@ export function PostPage({
   // 外部リンクはモバイルのネイティブビューで実オリジンのまま開く。
   // pkv プロキシでは reCAPTCHA 付きのページを表示できないため。
   const openExternalLink = (event: MouseEvent<HTMLDivElement>) => {
-    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return
     const element = event.target as Element
     const anchor = element.closest?.("a[href]") as HTMLAnchorElement | null
     if (!anchor) return
@@ -122,15 +152,19 @@ export function PostPage({
       const requestId = ++linkRequest.current
       const current = currentLoad.current
       setLinkState({ kind: "loading" })
-      void resolveOriginalPost(postLink, postContext, anchor.textContent || "").catch(() => null).then((target) => {
-        if (requestId !== linkRequest.current || current?.signal.aborted) return
-        if (target) {
-          setLinkState(null)
-          navigate(`/post/${target.service}/${encodeURIComponent(target.creatorId)}/${encodeURIComponent(target.postId)}`)
-        } else {
-          setLinkState({ kind: "missing", url: anchor.href })
-        }
-      })
+      void resolveOriginalPost(postLink, postContext, anchor.textContent || "")
+        .catch(() => null)
+        .then((target) => {
+          if (requestId !== linkRequest.current || current?.signal.aborted) return
+          if (target) {
+            setLinkState(null)
+            navigate(
+              `/post/${target.service}/${encodeURIComponent(target.creatorId)}/${encodeURIComponent(target.postId)}`,
+            )
+          } else {
+            setLinkState({ kind: "missing", url: anchor.href })
+          }
+        })
       return
     }
     if (!proxyReferer) {
@@ -206,14 +240,19 @@ export function PostPage({
       openedAt: new Date().toISOString(),
     }
     try {
-      getPlatformRuntime().services.sessionStorage?.set("pawkemo-current-post-context", JSON.stringify(contextRecord))
+      getPlatformRuntime().services.sessionStorage?.set(
+        "pawkemo-current-post-context",
+        JSON.stringify(contextRecord),
+      )
     } catch {
       // sessionStorage が利用できない環境でも画面表示は継続する。
     }
     if (validContext) {
       logInfo(`投稿画面を開く service=${service} creatorId=${creatorId} postId=${postId}`)
     } else {
-      logError(`不正な投稿URL service=${String(service)} creatorId=${String(creatorId)} postId=${String(postId)}`)
+      logError(
+        `不正な投稿URL service=${String(service)} creatorId=${String(creatorId)} postId=${String(postId)}`,
+      )
     }
   }, [service, creatorId, postId, validContext])
 
@@ -248,11 +287,14 @@ export function PostPage({
       .catch(() => undefined)
       .then(async (row) => {
         if (!active) return
-        const name = row?.name?.trim() || (await getApplication().loadCreatorProfile(service, creatorId)).name?.trim()
+        const name =
+          row?.name?.trim() || (await getApplication().loadCreatorProfile(service, creatorId)).name?.trim()
         if (active && name) setCreator({ key: creatorKey, name })
       })
       .catch(() => {})
-    return () => { active = false }
+    return () => {
+      active = false
+    }
   }, [creatorKey, creatorId, service, validContext])
 
   // 元サービス投稿 URL の構成 (fanbox は索引の slug が必要)
@@ -309,8 +351,7 @@ export function PostPage({
   // ライトボックス表示中: Esc=閉じる / ←→=前後の画像
   // 通常表示中: ←→=前後の投稿へ遷移 / Esc=戻る)
   const filesCountRef = useRef(0)
-  filesCountRef.current =
-    (post ? (post.file?.path ? 1 : 0) : 0) + (post?.attachments?.length || 0)
+  filesCountRef.current = (post ? (post.file?.path ? 1 : 0) : 0) + (post?.attachments?.length || 0)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -409,7 +450,16 @@ export function PostPage({
       document.removeEventListener("visibilitychange", onChange)
       window.removeEventListener("focus", onChange)
     }
-  }, [runDownload, isDownloading, proxyReferer, originalUrl, creator, creatorKey, postContext.service, postContext.creatorId])
+  }, [
+    runDownload,
+    isDownloading,
+    proxyReferer,
+    originalUrl,
+    creator,
+    creatorKey,
+    postContext.service,
+    postContext.creatorId,
+  ])
 
   if (error) {
     return (
@@ -428,16 +478,13 @@ export function PostPage({
 
   const activeRevision =
     selectedRevisionId !== null && revisions
-      ? (revisions.find((r) => r.revision_id === selectedRevisionId) || null)
+      ? revisions.find((r) => r.revision_id === selectedRevisionId) || null
       : null
   const displayPost: PawPost = activeRevision || post
 
   /** 添付 (file / attachments) のうち画像だけを保存候補にする */
   const attachmentImages = (() => {
-    const files = [
-      ...(displayPost.file ? [displayPost.file] : []),
-      ...(displayPost.attachments || []),
-    ]
+    const files = [...(displayPost.file ? [displayPost.file] : []), ...(displayPost.attachments || [])]
     const candidates = files
       .filter((f) => !(postContext.service === "fanbox" && excludeFanboxCover && isFanboxCoverFile(f)))
       .filter((f) => !isVideoFile(f))
@@ -499,7 +546,11 @@ export function PostPage({
 
   const navPost = (targetId: string | null | undefined) => {
     // 前後の投稿は履歴に積まず置き換える (「戻る」で一覧へ戻れるようにする)
-    if (targetId && validContext) navigate(`/post/${postContext.service}/${encodeURIComponent(postContext.creatorId)}/${encodeURIComponent(targetId)}`, true)
+    if (targetId && validContext)
+      navigate(
+        `/post/${postContext.service}/${encodeURIComponent(postContext.creatorId)}/${encodeURIComponent(targetId)}`,
+        true,
+      )
   }
 
   /** お気に入りの追加/解除 (web の ☆ Favorite 相当) */
@@ -518,10 +569,14 @@ export function PostPage({
       clearApiCache()
       setFavoritePost(postContext.service, postContext.postId, next === "yes")
       setFaved(next)
-      logInfo(`お気に入り${next === "yes" ? "追加" : "解除"} service=${postContext.service} postId=${postContext.postId}`)
+      logInfo(
+        `お気に入り${next === "yes" ? "追加" : "解除"} service=${postContext.service} postId=${postContext.postId}`,
+      )
     } catch (e) {
       if (getSettings().sessionKey !== sessionKey) return
-      logError(`お気に入り操作失敗 service=${postContext.service} postId=${postContext.postId}: ${e instanceof Error ? e.message : String(e)}`)
+      logError(
+        `お気に入り操作失敗 service=${postContext.service} postId=${postContext.postId}: ${e instanceof Error ? e.message : String(e)}`,
+      )
       const st = apiStatus(e)
       if (st === 401) {
         setFaved("none") // セッション無効 → ボタン非表示 (設定で再設定を促す)
@@ -546,7 +601,13 @@ export function PostPage({
       <header className="post-title-wrap">
         <h1 className="post-title">{displayPost.title || tr("common.untitled")}</h1>
         <div className="post-meta">
-          <button type="button" className="post-creator-link" onClick={() => navigate(`/creator/${postContext.service}/${encodeURIComponent(postContext.creatorId)}`)}>
+          <button
+            type="button"
+            className="post-creator-link"
+            onClick={() =>
+              navigate(`/creator/${postContext.service}/${encodeURIComponent(postContext.creatorId)}`)
+            }
+          >
             <span aria-hidden="true">
               <CreatorAvatar service={postContext.service} id={postContext.creatorId} name={creatorName} />
             </span>
@@ -554,9 +615,15 @@ export function PostPage({
           </button>
           <span>
             {tr("post.published", { date: formatDate(displayPost.published) })}
-            {displayPost.edited && displayPost.edited !== displayPost.published && ` · ${tr("post.edited", { date: formatDate(displayPost.edited) })}`}
+            {displayPost.edited &&
+              displayPost.edited !== displayPost.published &&
+              ` · ${tr("post.edited", { date: formatDate(displayPost.edited) })}`}
             {displayPost.added && ` · ${tr("post.added", { date: formatDate(displayPost.added) })}`}
-            {revisions && revisions.length > 0 && (activeRevision ? ` · ${tr("post.oldVersion", { i: revisions.findIndex((r) => r.revision_id === activeRevision.revision_id) + 1, n: revisions.length })}` : ` · ${tr("post.latestVersion")}`)}
+            {revisions &&
+              revisions.length > 0 &&
+              (activeRevision
+                ? ` · ${tr("post.oldVersion", { i: revisions.findIndex((r) => r.revision_id === activeRevision.revision_id) + 1, n: revisions.length })}`
+                : ` · ${tr("post.latestVersion")}`)}
           </span>
         </div>
         {(() => {
@@ -569,7 +636,9 @@ export function PostPage({
                   type="button"
                   className="chip"
                   onClick={() =>
-                    navigate(`/creator/${postContext.service}/${encodeURIComponent(postContext.creatorId)}?tag=${encodeURIComponent(t)}`)
+                    navigate(
+                      `/creator/${postContext.service}/${encodeURIComponent(postContext.creatorId)}?tag=${encodeURIComponent(t)}`,
+                    )
                   }
                   title={tr("post.filterTag", { tag: String(t) })}
                 >
@@ -588,7 +657,13 @@ export function PostPage({
               disabled={faved === "checking" || faved === "busy"}
               title={faved === "err" ? tr("post.favError") : tr("post.favAdd")}
             >
-              {faved === "checking" ? "…" : faved === "yes" ? tr("post.favYes") : faved === "err" ? tr("post.favErrorShort") : tr("post.favNo")}
+              {faved === "checking"
+                ? "…"
+                : faved === "yes"
+                  ? tr("post.favYes")
+                  : faved === "err"
+                    ? tr("post.favErrorShort")
+                    : tr("post.favNo")}
             </button>
           )}
           <BrowserLink
@@ -608,21 +683,31 @@ export function PostPage({
             </button>
           )}
           {originalUrl && (
-            <BrowserLink
-              className="btn"
-              href={originalUrl}
-              title={tr("post.originalTitle")}
-            >
+            <BrowserLink className="btn" href={originalUrl} title={tr("post.originalTitle")}>
               {tr("common.openOn", { service: postContext.service })}
             </BrowserLink>
           )}
         </div>
         {(post.prev || post.next) && (
-          <div className="post-quick-nav post-reading-navigation" role="group" aria-label={tr("post.navigation")}>
-            <button className="btn" disabled={!post.prev} onClick={() => navPost(post.prev)} title={tr("post.prevTitle")}>
+          <div
+            className="post-quick-nav post-reading-navigation"
+            role="group"
+            aria-label={tr("post.navigation")}
+          >
+            <button
+              className="btn"
+              disabled={!post.prev}
+              onClick={() => navPost(post.prev)}
+              title={tr("post.prevTitle")}
+            >
               {tr("post.prev")}
             </button>
-            <button className="btn" disabled={!post.next} onClick={() => navPost(post.next)} title={tr("post.nextTitle")}>
+            <button
+              className="btn"
+              disabled={!post.next}
+              onClick={() => navPost(post.next)}
+              title={tr("post.nextTitle")}
+            >
               {tr("post.next")}
             </button>
           </div>
@@ -641,12 +726,25 @@ export function PostPage({
 
       {displayPost.content && (
         <>
-          <div className="post-content" onClick={openExternalLink} dangerouslySetInnerHTML={{ __html: sanitizePostContent(displayPost.content, postContext.service, postContext.postId, proxyReferer) }} />
+          <div
+            className="post-content"
+            onClick={openExternalLink}
+            dangerouslySetInnerHTML={{
+              __html: sanitizePostContent(
+                displayPost.content,
+                postContext.service,
+                postContext.postId,
+                proxyReferer,
+              ),
+            }}
+          />
           {linkState && (
             <div className="hint-row" role="status">
               {tr(linkState.kind === "loading" ? "common.loading" : "post.mirrorLinkMissing")}
               {linkState.kind === "missing" && (
-                <a className="btn" href={linkState.url} target="_blank" rel="noreferrer">{tr("post.openOriginalLink")}</a>
+                <a className="btn" href={linkState.url} target="_blank" rel="noreferrer">
+                  {tr("post.openOriginalLink")}
+                </a>
               )}
             </div>
           )}
@@ -697,20 +795,32 @@ export function PostPage({
         <pre className="post-embed">{JSON.stringify(displayPost.embed, null, 2)}</pre>
       )}
 
-      {(post.prev || post.next) && <div className="post-nav">
-        <button className="btn" disabled={!post.prev} onClick={() => navPost(post.prev)}>
-          {tr("post.prevPost")}
-        </button>
-        <button className="btn" disabled={!post.next} onClick={() => navPost(post.next)}>
-          {tr("post.nextPost")}
-        </button>
-      </div>}
+      {(post.prev || post.next) && (
+        <div className="post-nav">
+          <button className="btn" disabled={!post.prev} onClick={() => navPost(post.prev)}>
+            {tr("post.prevPost")}
+          </button>
+          <button className="btn" disabled={!post.next} onClick={() => navPost(post.next)}>
+            {tr("post.nextPost")}
+          </button>
+        </div>
+      )}
 
       <div className="section">
         <div className="section-row">
           <h3>{tr("post.other")}</h3>
-          <button className="btn btn-ghost" onClick={onFlag} disabled={flagged === "busy" || flagged === "ok" || flagged === "dup"}>
-            {flagged === "ok" ? tr("post.flagged") : flagged === "dup" ? tr("post.duplicate") : flagged === "err" ? tr("post.failed") : tr("post.flag")}
+          <button
+            className="btn btn-ghost"
+            onClick={onFlag}
+            disabled={flagged === "busy" || flagged === "ok" || flagged === "dup"}
+          >
+            {flagged === "ok"
+              ? tr("post.flagged")
+              : flagged === "dup"
+                ? tr("post.duplicate")
+                : flagged === "err"
+                  ? tr("post.failed")
+                  : tr("post.flag")}
           </button>
         </div>
       </div>

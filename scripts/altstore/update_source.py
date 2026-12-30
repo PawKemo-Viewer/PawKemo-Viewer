@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Update the AltStore/LiveContainer source JSON from an IPA file."""
+
 from __future__ import annotations
 
 import argparse
@@ -15,9 +16,7 @@ def read_ipa_info(path: str) -> dict:
         names = [
             name
             for name in archive.namelist()
-            if name.startswith("Payload/")
-            and name.count("/") == 2
-            and name.endswith(".app/Info.plist")
+            if name.startswith("Payload/") and name.count("/") == 2 and name.endswith(".app/Info.plist")
         ]
         if not names:
             raise SystemExit(f"Info.plist not found in {path}")
@@ -30,7 +29,9 @@ def main() -> None:
     parser.add_argument("--ipa", required=True)
     parser.add_argument("--url", required=True, help="public IPA download URL")
     parser.add_argument("--source", required=True, help="AltStore source JSON (gh-pages の repo/apps.json)")
-    parser.add_argument("--repository", default="", help="GitHub owner/repo (iconURL と developerName の書き換えに使う)")
+    parser.add_argument(
+        "--repository", default="", help="GitHub owner/repo (iconURL と developerName の書き換えに使う)"
+    )
     parser.add_argument(
         "--distribution-url",
         default="",

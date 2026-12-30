@@ -11,7 +11,9 @@ case "$platform" in
   android) extensions=(apk) ;;
   ios) extensions=(ipa) ;;
   macos) extensions=(dmg app.tar.gz) ;;
-  *) echo "Unknown build platform: $platform" >&2; exit 1 ;;
+  *)
+    echo "Unknown build platform: $platform" >&2; exit 1
+    ;;
 esac
 
 case "$mode" in
@@ -27,7 +29,9 @@ case "$mode" in
     notes="開発・診断機能を有効にしたプレリリースです。アプリ内のバージョン欄でビルドしたコミットを確認できます。"
     flags=(--prerelease)
     ;;
-  *) echo "Unknown build mode: $mode" >&2; exit 1 ;;
+  *)
+    echo "Unknown build mode: $mode" >&2; exit 1
+    ;;
 esac
 
 assets=()
@@ -90,7 +94,7 @@ if [[ "$mode" == release ]]; then
   published=$(gh release view "$tag" --json assets --jq '.assets[].name')
   complete=true
   for asset in "${required[@]}"; do
-    if ! grep -Fxq "$asset" <<< "$published"; then
+    if ! grep -Fxq "$asset" <<<"$published"; then
       complete=false
       break
     fi
@@ -98,7 +102,7 @@ if [[ "$mode" == release ]]; then
   if [[ "$complete" == true ]]; then
     latest=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
     if [[ "$latest" != pawkemoviewer-v* ]] ||
-       [[ "$(printf '%s\n' "$latest" "$tag" | sort -V | tail -1)" == "$tag" ]]; then
+      [[ "$(printf '%s\n' "$latest" "$tag" | sort -V | tail -1)" == "$tag" ]]; then
       gh release edit "$tag" --latest
     fi
   fi
@@ -116,9 +120,9 @@ else
         break
       fi
     done
-  done <<< "$published"
+  done <<<"$published"
 fi
 
 if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
-  printf '%s %s (%s)\n' "$platform" "$tag" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+  printf '%s %s (%s)\n' "$platform" "$tag" "$GITHUB_SHA" >>"$GITHUB_STEP_SUMMARY"
 fi

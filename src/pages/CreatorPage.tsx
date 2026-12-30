@@ -12,7 +12,6 @@ import { useScrollMemory } from "../hooks"
 import { parseHash } from "../router"
 import { t } from "../i18n"
 
-
 export function CreatorPage({ service, id }: { service: string; id: string }) {
   const [posts, setPosts] = useState<PawPost[]>([])
   const [originalUrl, setOriginalUrl] = useState<string | null>(null)
@@ -65,14 +64,17 @@ export function CreatorPage({ service, id }: { service: string; id: string }) {
     setDone(false)
     setError(null)
     load(0, true)
-    return () => { reqSeq.current++ }
+    return () => {
+      reqSeq.current++
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filterKey])
 
   useEffect(() => {
     let alive = true
     setTags(null)
-    getApplication().loadCreatorTags(service, id)
+    getApplication()
+      .loadCreatorTags(service, id)
       .then((t) => alive && setTags(t))
       .catch(() => alive && setTags([]))
     return () => {
@@ -84,7 +86,8 @@ export function CreatorPage({ service, id }: { service: string; id: string }) {
   useEffect(() => {
     let alive = true
     setOriginalUrl(null)
-    getApplication().loadOriginalCreatorUrl(service, id)
+    getApplication()
+      .loadOriginalCreatorUrl(service, id)
       .then((u) => {
         if (alive) setOriginalUrl(u)
       })

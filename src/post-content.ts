@@ -28,7 +28,12 @@ const URL_LIST_ATTRIBUTES = new Set(["srcset"])
  * - ホットリンク対策のストック画像は pkv 経由に書き換え
  * - 外部リンクには元 URL を残し、クリック時に実オリジンのビューへ渡す
  */
-export function sanitizePostContent(html: string, service?: string, postId?: string, refererUrl?: string): string {
+export function sanitizePostContent(
+  html: string,
+  service?: string,
+  postId?: string,
+  refererUrl?: string,
+): string {
   if (!html) return ""
   const doc = new DOMParser().parseFromString(html, "text/html")
   for (const el of Array.from(doc.querySelectorAll(DROPPED_TAGS))) {
@@ -87,7 +92,6 @@ export function sanitizePostContent(html: string, service?: string, postId?: str
   }
   return doc.body.innerHTML
 }
-
 
 /** コメントなどが HTML かプレーンテキストかをざっくり判別する。 */
 export function looksLikeHtml(value: string): boolean {

@@ -40,7 +40,15 @@ private final class ExternalPageController: UIViewController {
     /// 選択画面に出した候補。ここに無い URL は保存させない。
     fileprivate var candidates: [String] = []
 
-    init(url: URL, referer: String, creatorName: String, service: String, creatorId: String, postId: String, imageSelection: Channel) {
+    init(
+        url: URL,
+        referer: String,
+        creatorName: String,
+        service: String,
+        creatorId: String,
+        postId: String,
+        imageSelection: Channel
+    ) {
         self.pageURL = url
         self.referer = referer
         self.creatorName = creatorName
@@ -70,9 +78,9 @@ private final class ExternalPageController: UIViewController {
         }
         webView.navigationDelegate = self
         webView.uiDelegate = self
-#if PKV_EXTERNAL_DIAG
-        ExternalViewTrace.add("load_requested")
-#endif
+        #if PKV_EXTERNAL_DIAG
+            ExternalViewTrace.add("load_requested")
+        #endif
         webView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(webView)
         NSLayoutConstraint.activate([
@@ -327,7 +335,7 @@ extension ExternalPageController: WKNavigationDelegate {
             let b = octets[1]
             if a == 0 || a == 10 || a == 127 { return true }
             if a == 169 && b == 254 { return true }
-            if a == 172 && (16...31).contains(b) { return true }
+            if a == 172 && (16 ... 31).contains(b) { return true }
             if a == 192 && b == 168 { return true }
         }
         return false
@@ -356,85 +364,92 @@ extension ExternalPageController: WKNavigationDelegate {
     }
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
-#if PKV_EXTERNAL_DIAG
-        ExternalViewTrace.add("navigation_started")
-#endif
+        #if PKV_EXTERNAL_DIAG
+            ExternalViewTrace.add("navigation_started")
+        #endif
     }
 
-    func webView(_ webView: WKWebView, didReceiveServerRedirectForProvisionalNavigation navigation: WKNavigation!) {
-#if PKV_EXTERNAL_DIAG
-        ExternalViewTrace.add("navigation_redirect")
-#endif
+    func webView(
+        _ webView: WKWebView,
+        didReceiveServerRedirectForProvisionalNavigation navigation: WKNavigation!
+    ) {
+        #if PKV_EXTERNAL_DIAG
+            ExternalViewTrace.add("navigation_redirect")
+        #endif
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse,
                  decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
-#if PKV_EXTERNAL_DIAG
-        if response.isForMainFrame, let status = (response.response as? HTTPURLResponse)?.statusCode {
-            ExternalViewTrace.add("navigation_http status=\(status)")
-        }
-#endif
+        #if PKV_EXTERNAL_DIAG
+            if response.isForMainFrame, let status = (response.response as? HTTPURLResponse)?.statusCode {
+                ExternalViewTrace.add("navigation_http status=\(status)")
+            }
+        #endif
         decisionHandler(.allow)
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-#if PKV_EXTERNAL_DIAG
-        ExternalViewTrace.add("navigation_finished")
-#endif
+        #if PKV_EXTERNAL_DIAG
+            ExternalViewTrace.add("navigation_finished")
+        #endif
     }
 
-    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-#if PKV_EXTERNAL_DIAG
-        ExternalViewTrace.failure("navigation_provisional_failed", error)
-#endif
+    func webView(
+        _ webView: WKWebView,
+        didFailProvisionalNavigation navigation: WKNavigation!,
+        withError error: Error
+    ) {
+        #if PKV_EXTERNAL_DIAG
+            ExternalViewTrace.failure("navigation_provisional_failed", error)
+        #endif
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-#if PKV_EXTERNAL_DIAG
-        ExternalViewTrace.failure("navigation_failed", error)
-#endif
+        #if PKV_EXTERNAL_DIAG
+            ExternalViewTrace.failure("navigation_failed", error)
+        #endif
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-#if PKV_EXTERNAL_DIAG
-        ExternalViewTrace.add("web_content_terminated")
-#endif
+        #if PKV_EXTERNAL_DIAG
+            ExternalViewTrace.add("web_content_terminated")
+        #endif
     }
 }
 
 #if PKV_EXTERNAL_DIAG
-private struct ExternalViewReport: Encodable {
-    let device: String
-    let osVersion: String
-    let events: [String]
-}
-
-// Accessed on the main queue by UIKit, WebKit and the plugin commands.
-private enum ExternalViewTrace {
-    static var lines: [String] = []
-
-    static func add(_ event: String) {
-        lines.append("\(Int(Date().timeIntervalSince1970 * 1000)) native \(event)")
-        if lines.count > 100 { lines.removeFirst() }
+    private struct ExternalViewReport: Encodable {
+        let device: String
+        let osVersion: String
+        let events: [String]
     }
 
-    static func failure(_ phase: String, _ error: Error) {
-        let error = error as NSError
-        let domain = [NSURLErrorDomain, WKError.errorDomain].contains(error.domain) ? error.domain : "other"
-        add("\(phase) domain=\(domain) code=\(error.code)")
-    }
-}
-#endif
+    // Accessed on the main queue by UIKit, WebKit and the plugin commands.
+    private enum ExternalViewTrace {
+        static var lines: [String] = []
 
-private final class ExternalViewPlugin: Plugin {
-#if targetEnvironment(simulator) && PKV_SIMULATOR_SMOKE
-    override func load(webview: WKWebView) {
-        guard ProcessInfo.processInfo.arguments.contains("--external-view-smoke") else { return }
-        Task { @MainActor in
-            await ExternalViewSimulatorSmoke.run(main: webview) { self.manager.viewController }
+        static func add(_ event: String) {
+            lines.append("\(Int(Date().timeIntervalSince1970 * 1000)) native \(event)")
+            if lines.count > 100 { lines.removeFirst() }
+        }
+
+        static func failure(_ phase: String, _ error: Error) {
+            let error = error as NSError
+            let domain = [NSURLErrorDomain, WKError.errorDomain].contains(error.domain) ? error.domain : "other"
+            add("\(phase) domain=\(domain) code=\(error.code)")
         }
     }
 #endif
+
+private final class ExternalViewPlugin: Plugin {
+    #if targetEnvironment(simulator) && PKV_SIMULATOR_SMOKE
+        override func load(webview: WKWebView) {
+            guard ProcessInfo.processInfo.arguments.contains("--external-view-smoke") else { return }
+            Task { @MainActor in
+                await ExternalViewSimulatorSmoke.run(main: webview) { self.manager.viewController }
+            }
+        }
+    #endif
 
     @objc public func openBrowser(_ invoke: Invoke) throws {
         let args = try invoke.parseArgs(BrowserArguments.self)
@@ -453,34 +468,34 @@ private final class ExternalViewPlugin: Plugin {
         }
     }
 
-#if PKV_EXTERNAL_DIAG
-    @objc public func diagnosticEvents(_ invoke: Invoke) {
-        DispatchQueue.main.async {
-            let idiom = UIDevice.current.userInterfaceIdiom == .pad ? "pad" : "other"
-            invoke.resolve(ExternalViewReport(
-                device: idiom, osVersion: UIDevice.current.systemVersion, events: ExternalViewTrace.lines
-            ))
+    #if PKV_EXTERNAL_DIAG
+        @objc public func diagnosticEvents(_ invoke: Invoke) {
+            DispatchQueue.main.async {
+                let idiom = UIDevice.current.userInterfaceIdiom == .pad ? "pad" : "other"
+                invoke.resolve(ExternalViewReport(
+                    device: idiom, osVersion: UIDevice.current.systemVersion, events: ExternalViewTrace.lines
+                ))
+            }
         }
-    }
-#endif
+    #endif
 
     @objc public func open(_ invoke: Invoke) throws {
         let args = try invoke.parseArgs(OpenArguments.self)
         DispatchQueue.main.async {
-#if PKV_EXTERNAL_DIAG
-            ExternalViewTrace.add("open_received")
-#endif
+            #if PKV_EXTERNAL_DIAG
+                ExternalViewTrace.add("open_received")
+            #endif
             guard let host = self.manager.viewController else {
-#if PKV_EXTERNAL_DIAG
-                ExternalViewTrace.add("presenter_missing")
-#endif
+                #if PKV_EXTERNAL_DIAG
+                    ExternalViewTrace.add("presenter_missing")
+                #endif
                 invoke.reject("Could not find a view controller to present the page")
                 return
             }
             guard let url = URL(string: args.url) else {
-#if PKV_EXTERNAL_DIAG
-                ExternalViewTrace.add("url_invalid")
-#endif
+                #if PKV_EXTERNAL_DIAG
+                    ExternalViewTrace.add("url_invalid")
+                #endif
                 invoke.reject("Invalid URL")
                 return
             }
@@ -497,19 +512,21 @@ private final class ExternalViewPlugin: Plugin {
             navigation.modalPresentationStyle = .fullScreen
             // 既に別のモーダルがあると present が完了せず invoke が宙に浮くため、先に失敗させる
             guard host.presentedViewController == nil else {
-#if PKV_EXTERNAL_DIAG
-                ExternalViewTrace.add("presenter_busy")
-#endif
+                #if PKV_EXTERNAL_DIAG
+                    ExternalViewTrace.add("presenter_busy")
+                #endif
                 invoke.reject("Another screen is already presented")
                 return
             }
-#if PKV_EXTERNAL_DIAG
-            ExternalViewTrace.add("present_requested attached=\(host.viewIfLoaded?.window != nil) busy=false")
-#endif
+            #if PKV_EXTERNAL_DIAG
+                ExternalViewTrace.add(
+                    "present_requested attached=\(host.viewIfLoaded?.window != nil) busy=false"
+                )
+            #endif
             host.present(navigation, animated: true) {
-#if PKV_EXTERNAL_DIAG
-                ExternalViewTrace.add("present_completed")
-#endif
+                #if PKV_EXTERNAL_DIAG
+                    ExternalViewTrace.add("present_completed")
+                #endif
                 invoke.resolve()
             }
         }
@@ -533,5 +550,3 @@ extension ExternalPageController: WKUIDelegate {
         return nil
     }
 }
-
-

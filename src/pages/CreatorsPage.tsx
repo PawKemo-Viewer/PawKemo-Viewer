@@ -23,7 +23,12 @@ export function CreatorsPage() {
   const [error, setError] = useState<unknown>(null)
   const [clipCreator, setClipCreator] = useState<ExtractedCreator | null>(null)
   const [history, setHistory] = useState<string[]>(getSearchHistory)
-  const [postLink, setPostLink] = useState<{ service: string; creatorId: string; postId: string; name: string } | null>(null)
+  const [postLink, setPostLink] = useState<{
+    service: string
+    creatorId: string
+    postId: string
+    name: string
+  } | null>(null)
   const qRef = useRef(q)
   qRef.current = q
   const searchSeq = useRef(0)
@@ -103,9 +108,12 @@ export function CreatorsPage() {
     [runSearch],
   )
 
-  useEffect(() => () => {
-    if (searchTimer.current !== null) window.clearTimeout(searchTimer.current)
-  }, [])
+  useEffect(
+    () => () => {
+      if (searchTimer.current !== null) window.clearTimeout(searchTimer.current)
+    },
+    [],
+  )
 
   /** Enter で確定した場合のみ履歴に追加 (キー入力ごとの追加を避ける) */
   const onSearchSubmit = (e: React.FormEvent) => {
@@ -123,8 +131,10 @@ export function CreatorsPage() {
         .filter((row) => serviceFilter === "all" || row.service === serviceFilter)
         .filter((row) => !followingOnly || isFollowed(row.service, row.id))
         .sort((a, b) => {
-          if (sortBy === "updated") return (b.updated || 0) - (a.updated || 0) || (b.favorited || 0) - (a.favorited || 0)
-          if (sortBy === "popular") return (b.favorited || 0) - (a.favorited || 0) || (b.updated || 0) - (a.updated || 0)
+          if (sortBy === "updated")
+            return (b.updated || 0) - (a.updated || 0) || (b.favorited || 0) - (a.favorited || 0)
+          if (sortBy === "popular")
+            return (b.favorited || 0) - (a.favorited || 0) || (b.updated || 0) - (a.updated || 0)
           return a.name.localeCompare(b.name, undefined, { sensitivity: "base" })
         }),
     [rows, serviceFilter, followingOnly, sortBy],
@@ -160,78 +170,107 @@ export function CreatorsPage() {
       )}
 
       <div className="discovery-panel creator-discovery">
-      <form className="search-bar" role="search" onSubmit={onSearchSubmit}>
-        <input
-          type="search"
-          aria-label={t("creators.searchPlaceholder")}
-          placeholder={t("creators.searchPlaceholder")}
-          value={q}
-          onChange={(e) => onSearch(e.target.value)}
-        />
-        {q && (
-          <button type="button" className="btn btn-ghost" aria-label={t("common.clear")} onClick={() => onSearch("")}>
-            ×
-          </button>
-        )}
-        <button type="button" className="btn btn-sm" onClick={() => void checkClip()}>
-          {t("creators.readClipboard")}
-        </button>
-      </form>
-      {!q && history.length > 0 && (
-        <div className="history-chips">
-          {history.map((h) => (
-            <button key={h} className="chip" onClick={() => onSearch(h)}>
-              {h}
-            </button>
-          ))}
-          <button
-            className="chip chip-more"
-            title={t("creators.historyClear")}
-            onClick={() => {
-              clearSearchHistory()
-              setHistory([])
-            }}
-          >
-            {t("creators.historyClearShort")}
-          </button>
-        </div>
-      )}
-      <div className="creator-list-controls">
-        <div className="home-filter-group">
-          <div className="tag-chips" role="group" aria-label={t("creators.serviceFilter")}>
-            {(["all", "fanbox", "patreon"] as const).map((service) => (
-              <button key={service} type="button"
-                className={`chip ${serviceFilter === service ? "chip-active" : ""}`}
-                aria-pressed={serviceFilter === service}
-                onClick={() => { setServiceFilter(service); setVisibleCount(60) }}>
-                {service === "all" ? t("creators.allServices") : service === "fanbox" ? "fanbox" : "patreon"}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="home-filter-group">
-          <div className="tag-chips" role="group" aria-label={t("creators.followingOnly")}>
+        <form className="search-bar" role="search" onSubmit={onSearchSubmit}>
+          <input
+            type="search"
+            aria-label={t("creators.searchPlaceholder")}
+            placeholder={t("creators.searchPlaceholder")}
+            value={q}
+            onChange={(e) => onSearch(e.target.value)}
+          />
+          {q && (
             <button
               type="button"
-              className={`chip ${followingOnly ? "chip-active" : ""}`}
-              aria-pressed={followingOnly}
-              onClick={() => { setFollowingOnly((value) => !value); setVisibleCount(60) }}
+              className="btn btn-ghost"
+              aria-label={t("common.clear")}
+              onClick={() => onSearch("")}
             >
-              {t("creators.followingOnly")}
+              ×
+            </button>
+          )}
+          <button type="button" className="btn btn-sm" onClick={() => void checkClip()}>
+            {t("creators.readClipboard")}
+          </button>
+        </form>
+        {!q && history.length > 0 && (
+          <div className="history-chips">
+            {history.map((h) => (
+              <button key={h} className="chip" onClick={() => onSearch(h)}>
+                {h}
+              </button>
+            ))}
+            <button
+              className="chip chip-more"
+              title={t("creators.historyClear")}
+              onClick={() => {
+                clearSearchHistory()
+                setHistory([])
+              }}
+            >
+              {t("creators.historyClearShort")}
             </button>
           </div>
+        )}
+        <div className="creator-list-controls">
+          <div className="home-filter-group">
+            <div className="tag-chips" role="group" aria-label={t("creators.serviceFilter")}>
+              {(["all", "fanbox", "patreon"] as const).map((service) => (
+                <button
+                  key={service}
+                  type="button"
+                  className={`chip ${serviceFilter === service ? "chip-active" : ""}`}
+                  aria-pressed={serviceFilter === service}
+                  onClick={() => {
+                    setServiceFilter(service)
+                    setVisibleCount(60)
+                  }}
+                >
+                  {service === "all"
+                    ? t("creators.allServices")
+                    : service === "fanbox"
+                      ? "fanbox"
+                      : "patreon"}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="home-filter-group">
+            <div className="tag-chips" role="group" aria-label={t("creators.followingOnly")}>
+              <button
+                type="button"
+                className={`chip ${followingOnly ? "chip-active" : ""}`}
+                aria-pressed={followingOnly}
+                onClick={() => {
+                  setFollowingOnly((value) => !value)
+                  setVisibleCount(60)
+                }}
+              >
+                {t("creators.followingOnly")}
+              </button>
+            </div>
+          </div>
+          <div className="home-filter-group">
+            <label className="small text-muted" htmlFor="creator-sort">
+              {t("creators.sortBy")}
+            </label>
+            <select
+              id="creator-sort"
+              className="input"
+              value={sortBy}
+              onChange={(e) => {
+                setSortBy(e.target.value as typeof sortBy)
+                setVisibleCount(60)
+              }}
+            >
+              <option value="updated">{t("creators.sortUpdated")}</option>
+              <option value="popular">{t("creators.sortPopular")}</option>
+              <option value="name">{t("creators.sortName")}</option>
+            </select>
+          </div>
+          <div className="small text-muted">
+            {t("creators.resultCount", { shown: displayedRows.length, total: visibleRows.length })}
+          </div>
         </div>
-        <div className="home-filter-group">
-          <label className="small text-muted" htmlFor="creator-sort">{t("creators.sortBy")}</label>
-          <select id="creator-sort" className="input" value={sortBy}
-            onChange={(e) => { setSortBy(e.target.value as typeof sortBy); setVisibleCount(60) }}>
-            <option value="updated">{t("creators.sortUpdated")}</option>
-            <option value="popular">{t("creators.sortPopular")}</option>
-            <option value="name">{t("creators.sortName")}</option>
-          </select>
-        </div>
-        <div className="small text-muted">{t("creators.resultCount", { shown: displayedRows.length, total: visibleRows.length })}</div>
-      </div>
       </div>
       <div className="hint-row">
         <span>
@@ -267,15 +306,15 @@ export function CreatorsPage() {
       </div>
       {building && built === null && <Spinner label={t("creators.loading")} />}
       {error !== null && <ErrorBox error={error} onRetry={() => onSearch(q)} />}
-      {ready && error === null && visibleRows.length === 0 && !building && <Empty text={t("creators.empty")} />}
+      {ready && error === null && visibleRows.length === 0 && !building && (
+        <Empty text={t("creators.empty")} />
+      )}
       <div className="hint-row">
         {postLink && (
           <div className="clipboard-banner" style={{ width: "100%" }}>
             <div className="clipboard-banner-info">
               <span className="clipboard-badge">🔗 {t("creators.postLink")}</span>
-              <span className="clipboard-text">
-                {t("creators.postLinkText", { name: postLink.name })}
-              </span>
+              <span className="clipboard-text">{t("creators.postLinkText", { name: postLink.name })}</span>
             </div>
             <button
               className="btn btn-primary btn-sm"
@@ -305,7 +344,9 @@ export function CreatorsPage() {
             <CreatorAvatar service={r.service} id={r.id} name={r.name} />
             <div className="creator-row-main">
               <div className="creator-name">
-                {isFollowed(r.service, r.id) && <span className="badge-new inline">{t("creators.following")}</span>}
+                {isFollowed(r.service, r.id) && (
+                  <span className="badge-new inline">{t("creators.following")}</span>
+                )}
                 {r.name}
               </div>
               <div className="creator-sub">
@@ -318,7 +359,10 @@ export function CreatorsPage() {
       </div>
       {visibleCount < visibleRows.length && (
         <div className="hint-row">
-          <button className="btn" onClick={() => setVisibleCount((n) => Math.min(n + 60, visibleRows.length))}>
+          <button
+            className="btn"
+            onClick={() => setVisibleCount((n) => Math.min(n + 60, visibleRows.length))}
+          >
             {t("creators.showMore", { count: Math.min(60, visibleRows.length - visibleCount) })}
           </button>
         </div>

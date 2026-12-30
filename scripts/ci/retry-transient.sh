@@ -20,7 +20,7 @@ while true; do
     exit 0
   fi
   if [[ "$attempt" -ge "$max_attempts" ]] ||
-     ! grep -qE 'status code 429|Too Many Requests|Could not GET .*Received status code 429' "$log"; then
+    ! grep -qE 'status code 429|Too Many Requests|Could not GET .*Received status code 429' "$log"; then
     exit "$status"
   fi
   attempt=$((attempt + 1))

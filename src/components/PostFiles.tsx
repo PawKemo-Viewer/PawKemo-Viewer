@@ -32,7 +32,10 @@ export function PostFileGallery({
   return (
     <div className="post-files">
       <div className="section-row">
-        <span className="small">{t("post.filesCount", { n: files.length })} · {t(loadOriginalImages ? "post.originalImage" : "post.thumbnail")}</span>
+        <span className="small">
+          {t("post.filesCount", { n: files.length })} ·{" "}
+          {t(loadOriginalImages ? "post.originalImage" : "post.thumbnail")}
+        </span>
         {service === "fanbox" && (
           <label className="small">
             <input
@@ -69,10 +72,14 @@ export function PostFileGallery({
                 const full = fileUrl(f, service, postId, proxyReferer)
                 const src = el.getAttribute("src") || ""
                 if (src !== full) {
-                  logWarn(`投稿画像サムネイル取得失敗 service=${service} creatorId=${creatorId} postId=${postId} file=${f.path}; full URL で再試行`)
+                  logWarn(
+                    `投稿画像サムネイル取得失敗 service=${service} creatorId=${creatorId} postId=${postId} file=${f.path}; full URL で再試行`,
+                  )
                   el.setAttribute("src", full)
                 } else {
-                  logError(`投稿画像取得失敗 service=${service} creatorId=${creatorId} postId=${postId} file=${f.path}`)
+                  logError(
+                    `投稿画像取得失敗 service=${service} creatorId=${creatorId} postId=${postId} file=${f.path}`,
+                  )
                   el.style.display = "none"
                 }
               }}
@@ -158,9 +165,19 @@ export function PostFileList({
             </div>
             {loadedFiles.has(i) &&
               (isVideoFile(f) ? (
-                <video src={fileUrl(f, service, postId, proxyReferer)} controls preload="metadata" playsInline />
+                <video
+                  src={fileUrl(f, service, postId, proxyReferer)}
+                  controls
+                  preload="metadata"
+                  playsInline
+                />
               ) : (
-                <img loading="lazy" decoding="async" src={loadOriginalImages ? fileUrl(f, service, postId, proxyReferer) : thumbUrl(f)} alt={f.name} />
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  src={loadOriginalImages ? fileUrl(f, service, postId, proxyReferer) : thumbUrl(f)}
+                  alt={f.name}
+                />
               ))}
           </li>
         ))}

@@ -47,7 +47,7 @@
 ## 必須の確認
 
 - [ ] `git diff --check`
-- [ ] `npm run check`（boundaries / locales / design / version:check）
+- [ ] `npm run check`（boundaries / locales / design / check:version / check:conventions）
 - [ ] `npm run test`
 - [ ] `npm run verify`（check + test + 製品版 / 診断版フロントエンドビルド）
 - [ ] `cargo check --manifest-path src-tauri/Cargo.toml`

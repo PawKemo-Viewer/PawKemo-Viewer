@@ -91,9 +91,7 @@ class PortableContractsTest(unittest.TestCase):
                 self.assertEqual(decode_download_history(case["json"]), case["expected"])
 
     def test_download_history_limit(self):
-        first_record = next(
-            case["expected"][0] for case in FIXTURES["downloadHistory"] if case["expected"]
-        )
+        first_record = next(case["expected"][0] for case in FIXTURES["downloadHistory"] if case["expected"])
         limit = FIXTURES["historyLimit"]
         rows = [dict(first_record, finishedAt=index) for index in range(limit + 1)]
         self.assertEqual(decode_download_history(json.dumps(rows)), rows[:limit])

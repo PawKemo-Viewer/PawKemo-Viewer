@@ -106,10 +106,10 @@ tests/
   ui_layout_smoke.py
   desktop_installed_smoke.py
   linux_installed_smoke.py
-  android_installed_smoke.mjs
+  android-installed-smoke.mjs / windows-installed-smoke.mjs / linux-external-smoke.mjs
 
 scripts/
-  check-boundaries.mjs / check-locales.mjs
+  check-boundaries.mjs / check-locales.mjs / check-design.mjs / check-conventions.mjs
   dev-version.mjs / sync-version.mjs
   generate-icons.mjs / app-icon/
   sync-wiki.mjs
@@ -147,6 +147,37 @@ npm run tauri:android:dev
 - IndexedDB への直接アクセスは UI から行わず、`db.ts` / `icons.ts` / `post-thumbnail-cache.ts` のヘルパーを使う。
 - 既存 API のフィールド名、保存形式、ストレージキー、バックアップ形式を維持する。
 - コミットメッセージは端的にし、秘密情報を含めない。
+
+### ファイル名と整形
+
+エントリは `src/main.tsx`。テストは `kebab-case.test.mjs`、JS / CSS / シェルは
+`kebab-case`、Python は `snake_case`、Kotlin / Swift の型ファイルは
+`PascalCase` とします。生成ファイル、外部 API のキー、既存の配布ファイル名は改名しません。
+
+`.editorconfig` と `.gitattributes` で UTF-8、LF を基本にします。JS / TS は
+ダブルクォート、セミコロンなし、原則 110 桁です。幅と改行は各整形ツールに従います。
+
+| 対象 | 整形 | 検査 |
+|---|---|---|
+| TS / TSX / JS / CSS / HTML / フロントの JSON / Actions | `npm run format` | `npm run check:format` |
+| Rust (プラグイン含む) | `cargo fmt --manifest-path src-tauri/Cargo.toml --all` | 末尾に `-- --check` |
+| Python | `ruff format scripts tests` (0.17.8) | `ruff format --check scripts tests` |
+| Bash | `shfmt -i 2 -ci -w scripts` (3.15.0) | `-w` を `-d` に変更 |
+| Kotlin / Gradle | `ktfmt --kotlinlang-style $(git ls-files '*.kt' '*.kts')` (0.65.1) | `--dry-run --set-exit-if-changed` を追加 |
+| Swift | `swiftformat $(git ls-files '*.swift')` (0.64.8) | `--lint` を追加 |
+
+`npm run check:conventions` はファイル名、Actions の表示名、ID、成果物の受け渡し、
+Pages の起動条件と [ビルドガイド](BUILD.md) の対応を検査します。
+`npm run verify` は Prettier と規約検査を含みます。PR では Rust と Python の整形も検査します。
+
+### GitHub Actions
+
+- ファイル名は `kebab-case.yml`。既存の手動実行用ファイル名は維持します。
+- 表示名は英語の動詞 (Build / Publish / Sync / Verify) と対象。ステップも英語の動詞で開始します。
+- 実行名は「表示名 - ブランチまたはタグ」。ビルドのみ中央に `release` / `debug` を入れます。
+- job / step ID と入力キーは `snake_case`。手動入力の説明は日本語です。
+- Actions 内の成果物は `PawKemoViewer-<対象>`。配布用の APK や IPA のファイル名とは別です。
+- ビルド名を変更するときは `pages.yml` の `workflow_run.workflows` とガイドの表も更新します。
 
 ## 実装上の重要な規約
 

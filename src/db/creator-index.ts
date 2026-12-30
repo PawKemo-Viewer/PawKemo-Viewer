@@ -24,43 +24,129 @@ const FIELD_SEP = "\u001f"
 
 /** カタカナ -> ひらがな (kanaToRomaji 内部用) */
 function kataToHira(value: string): string {
-  return value.replace(/[\u30A1-\u30F6]/g, (character) =>
-    String.fromCharCode(character.charCodeAt(0) - 0x60))
+  return value.replace(/[\u30A1-\u30F6]/g, (character) => String.fromCharCode(character.charCodeAt(0) - 0x60))
 }
 
 const ROMA_BASE: Record<string, string> = {
-  あ: "a", い: "i", う: "u", え: "e", お: "o",
-  か: "ka", き: "ki", く: "ku", け: "ke", こ: "ko",
-  さ: "sa", し: "shi", す: "su", せ: "se", そ: "so",
-  た: "ta", ち: "chi", つ: "tsu", て: "te", と: "to",
-  な: "na", に: "ni", ぬ: "nu", ね: "ne", の: "no",
-  は: "ha", ひ: "hi", ふ: "fu", へ: "he", ほ: "ho",
-  ま: "ma", み: "mi", む: "mu", め: "me", も: "mo",
-  や: "ya", ゆ: "yu", よ: "yo",
-  ら: "ra", り: "ri", る: "ru", れ: "re", ろ: "ro",
-  わ: "wa", ゐ: "wi", ゑ: "we", を: "wo", ん: "n",
-  が: "ga", ぎ: "gi", ぐ: "gu", げ: "ge", ご: "go",
-  ざ: "za", じ: "ji", ず: "zu", ぜ: "ze", ぞ: "zo",
-  だ: "da", ぢ: "di", づ: "du", で: "de", ど: "do",
-  ば: "ba", び: "bi", ぶ: "bu", べ: "be", ぼ: "bo",
-  ぱ: "pa", ぴ: "pi", ぷ: "pu", ぺ: "pe", ぽ: "po",
+  あ: "a",
+  い: "i",
+  う: "u",
+  え: "e",
+  お: "o",
+  か: "ka",
+  き: "ki",
+  く: "ku",
+  け: "ke",
+  こ: "ko",
+  さ: "sa",
+  し: "shi",
+  す: "su",
+  せ: "se",
+  そ: "so",
+  た: "ta",
+  ち: "chi",
+  つ: "tsu",
+  て: "te",
+  と: "to",
+  な: "na",
+  に: "ni",
+  ぬ: "nu",
+  ね: "ne",
+  の: "no",
+  は: "ha",
+  ひ: "hi",
+  ふ: "fu",
+  へ: "he",
+  ほ: "ho",
+  ま: "ma",
+  み: "mi",
+  む: "mu",
+  め: "me",
+  も: "mo",
+  や: "ya",
+  ゆ: "yu",
+  よ: "yo",
+  ら: "ra",
+  り: "ri",
+  る: "ru",
+  れ: "re",
+  ろ: "ro",
+  わ: "wa",
+  ゐ: "wi",
+  ゑ: "we",
+  を: "wo",
+  ん: "n",
+  が: "ga",
+  ぎ: "gi",
+  ぐ: "gu",
+  げ: "ge",
+  ご: "go",
+  ざ: "za",
+  じ: "ji",
+  ず: "zu",
+  ぜ: "ze",
+  ぞ: "zo",
+  だ: "da",
+  ぢ: "di",
+  づ: "du",
+  で: "de",
+  ど: "do",
+  ば: "ba",
+  び: "bi",
+  ぶ: "bu",
+  べ: "be",
+  ぼ: "bo",
+  ぱ: "pa",
+  ぴ: "pi",
+  ぷ: "pu",
+  ぺ: "pe",
+  ぽ: "po",
   ゔ: "vu",
 }
 
 const ROMA_COMBO: Record<string, string> = {
-  きゃ: "kya", きゅ: "kyu", きょ: "kyo",
-  しゃ: "sha", しゅ: "shu", しょ: "sho",
-  ちゃ: "cha", ちゅ: "chu", ちょ: "cho",
-  にゃ: "nya", にゅ: "nyu", にょ: "nyo",
-  ひゃ: "hya", ひゅ: "hyu", ひょ: "hyo",
-  みゃ: "mya", みゅ: "myu", みょ: "myo",
-  りゃ: "rya", りゅ: "ryu", りょ: "ryo",
-  ぎゃ: "gya", ぎゅ: "gyu", ぎょ: "gyo",
-  じゃ: "ja", じゅ: "ju", じょ: "jo",
-  びゃ: "bya", びゅ: "byu", びょ: "byo",
-  ぴゃ: "pya", ぴゅ: "pyu", ぴょ: "pyo",
-  ふぁ: "fa", ふぃ: "fi", ふぇ: "fe", ふぉ: "fo",
-  てぃ: "thi", でぃ: "dhi", とぅ: "tu", うぇ: "we", うぃ: "wi",
+  きゃ: "kya",
+  きゅ: "kyu",
+  きょ: "kyo",
+  しゃ: "sha",
+  しゅ: "shu",
+  しょ: "sho",
+  ちゃ: "cha",
+  ちゅ: "chu",
+  ちょ: "cho",
+  にゃ: "nya",
+  にゅ: "nyu",
+  にょ: "nyo",
+  ひゃ: "hya",
+  ひゅ: "hyu",
+  ひょ: "hyo",
+  みゃ: "mya",
+  みゅ: "myu",
+  みょ: "myo",
+  りゃ: "rya",
+  りゅ: "ryu",
+  りょ: "ryo",
+  ぎゃ: "gya",
+  ぎゅ: "gyu",
+  ぎょ: "gyo",
+  じゃ: "ja",
+  じゅ: "ju",
+  じょ: "jo",
+  びゃ: "bya",
+  びゅ: "byu",
+  びょ: "byo",
+  ぴゃ: "pya",
+  ぴゅ: "pyu",
+  ぴょ: "pyo",
+  ふぁ: "fa",
+  ふぃ: "fi",
+  ふぇ: "fe",
+  ふぉ: "fo",
+  てぃ: "thi",
+  でぃ: "dhi",
+  とぅ: "tu",
+  うぇ: "we",
+  うぃ: "wi",
 }
 
 /** ひらがな/カタカナ混在文字列 -> ローマ字 (検索クエリ変換用)。
@@ -143,16 +229,18 @@ function encodePack(rows: CreatorRow[]): string {
     return a.id < b.id ? -1 : a.id > b.id ? 1 : 0
   })
   return sorted
-    .map((row) => [
-      sanitizeField(row.service),
-      sanitizeField(row.id),
-      sanitizeField(row.name),
-      sanitizeField(row.nameLower),
-      sanitizeField(row.publicIdLower || ""),
-      String(row.favorited || 0),
-      String(row.updated || 0),
-      String(row.indexed || 0),
-    ].join(FIELD_SEP))
+    .map((row) =>
+      [
+        sanitizeField(row.service),
+        sanitizeField(row.id),
+        sanitizeField(row.name),
+        sanitizeField(row.nameLower),
+        sanitizeField(row.publicIdLower || ""),
+        String(row.favorited || 0),
+        String(row.updated || 0),
+        String(row.indexed || 0),
+      ].join(FIELD_SEP),
+    )
     .join(ROW_SEP)
 }
 
@@ -233,13 +321,21 @@ function rankRow(row: CreatorRow, query: string, queryRomaji: string, service?: 
   for (const tier of [0, 1, 2]) {
     for (const value of [row.id, row.publicIdLower].filter(Boolean) as string[]) {
       for (const candidate of queries) {
-        if ((tier === 0 && value === candidate) || (tier === 1 && value.startsWith(candidate)) || (tier === 2 && value.includes(candidate))) {
+        if (
+          (tier === 0 && value === candidate) ||
+          (tier === 1 && value.startsWith(candidate)) ||
+          (tier === 2 && value.includes(candidate))
+        ) {
           return tier
         }
       }
     }
     const name = row.nameLower
-    if ((tier === 0 && name === query) || (tier === 1 && name.startsWith(query)) || (tier === 2 && name.includes(query))) {
+    if (
+      (tier === 0 && name === query) ||
+      (tier === 1 && name.startsWith(query)) ||
+      (tier === 2 && name.includes(query))
+    ) {
       return tier
     }
   }

@@ -57,7 +57,7 @@ F-Droid のメタデータ (`fdroid/metadata/`) も gh-pages にあります。�
 
 ## 3. APK のビルドと署名
 
-GitHub Actions の Android Build を `release=true` で実行するか、ローカルでビルドします。
+GitHub Actions の Build Android を `release=true` で実行するか、ローカルでビルドします。
 
 ```bash
 npm run tauri -- android build --apk
@@ -75,10 +75,10 @@ apksigner verify --print-certs PawKemoViewer.apk
 
 ## 4. リポジトリの生成
 
-GitHub Actions の **F-Droid repository** (`fdroid.yml`) を使うのが標準です。
+GitHub Actions の **Publish F-Droid** (`fdroid.yml`) を使うのが標準です。
 
 1. リリース (`pawkemoviewer-vX.Y.Z`) を公開する
-2. Actions の `F-Droid repository` を、tag を指定して実行する
+2. Actions の `Publish F-Droid` を、tag を指定して実行する
    (リリース公開時にも自動で実行されます)
 
 ワークフローは release から universal APK を取得し、`gh-pages` の `repo/index*` を
@@ -144,7 +144,7 @@ APK の署名鍵が変わると更新できないため、リリース鍵を固�
 ## 更新フロー
 
 1. バージョンを上げる
-2. `release=true` で Android Build を実行し、APK を GitHub Releases に添付
+2. `release=true` で Build Android を実行し、APK を GitHub Releases に添付
 3. 必要に応じて `scripts/fdroid/build-repo.sh` でリポジトリを更新
 4. `fdroid/repo/` の中身を公開先の `repo/` へコピー
 

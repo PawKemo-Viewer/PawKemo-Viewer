@@ -41,7 +41,12 @@ export async function buildBackup(): Promise<string> {
 
 /** バックアップ JSON を検証してパースする */
 function parseBackup(text: string): BackupData {
-  if (typeof text !== "string" || text.length > MAX_BACKUP_BYTES || new TextEncoder().encode(text).length > MAX_BACKUP_BYTES) throw new Error("バックアップファイルが大きすぎます")
+  if (
+    typeof text !== "string" ||
+    text.length > MAX_BACKUP_BYTES ||
+    new TextEncoder().encode(text).length > MAX_BACKUP_BYTES
+  )
+    throw new Error("バックアップファイルが大きすぎます")
   let j: unknown
   try {
     j = JSON.parse(text)
@@ -60,7 +65,8 @@ function parseBackup(text: string): BackupData {
   if (Array.isArray(b.follows) && b.follows.length > 100000) throw new Error("フォロー情報が多すぎます")
   if (b.seen && !Array.isArray(b.seen)) throw new Error("既読情報の形式が不正です")
   if (Array.isArray(b.seen) && b.seen.length > 100000) throw new Error("既読情報が多すぎます")
-  if (b.settings && (typeof b.settings !== "object" || Array.isArray(b.settings))) throw new Error("設定情報の形式が不正です")
+  if (b.settings && (typeof b.settings !== "object" || Array.isArray(b.settings)))
+    throw new Error("設定情報の形式が不正です")
   return {
     type: BACKUP_TYPE,
     version,
@@ -84,8 +90,19 @@ export async function applyBackup(text: string): Promise<{
   // フォロー (先に妥当性フィルタ)
   const followsByKey = new Map<string, FollowEntry>()
   for (const f of b.follows) {
-    if (!f || (f.service !== "fanbox" && f.service !== "patreon") || typeof f.id !== "string" || !f.id.trim() || f.id.length > 256) continue
-    const entry: FollowEntry = { service: f.service, id: f.id.trim(), name: typeof f.name === "string" && f.name.trim() ? f.name.trim().slice(0, 512) : f.id.trim() }
+    if (
+      !f ||
+      (f.service !== "fanbox" && f.service !== "patreon") ||
+      typeof f.id !== "string" ||
+      !f.id.trim() ||
+      f.id.length > 256
+    )
+      continue
+    const entry: FollowEntry = {
+      service: f.service,
+      id: f.id.trim(),
+      name: typeof f.name === "string" && f.name.trim() ? f.name.trim().slice(0, 512) : f.id.trim(),
+    }
     followsByKey.set(`${entry.service}:${entry.id}`, entry)
   }
   const follows = [...followsByKey.values()]
@@ -102,14 +119,25 @@ export async function applyBackup(text: string): Promise<{
     seenByKey.set(key, {
       key,
       lastSeenPostId: typeof s.lastSeenPostId === "string" ? s.lastSeenPostId.slice(0, 256) : "",
-      checkedAt: typeof s.checkedAt === "number" && Number.isFinite(s.checkedAt) && s.checkedAt >= 0 ? s.checkedAt : Date.now(),
-      ...(s.newest && typeof s.newest === "object" && typeof s.newest.id === "string" && s.newest.id.length > 0 && s.newest.id.length <= 256 ? {
-        newest: {
-          id: s.newest.id,
-          ...(typeof s.newest.title === "string" ? { title: s.newest.title.slice(0, 1024) } : {}),
-          ...(typeof s.newest.published === "string" ? { published: s.newest.published.slice(0, 128) } : {}),
-        },
-      } : {}),
+      checkedAt:
+        typeof s.checkedAt === "number" && Number.isFinite(s.checkedAt) && s.checkedAt >= 0
+          ? s.checkedAt
+          : Date.now(),
+      ...(s.newest &&
+      typeof s.newest === "object" &&
+      typeof s.newest.id === "string" &&
+      s.newest.id.length > 0 &&
+      s.newest.id.length <= 256
+        ? {
+            newest: {
+              id: s.newest.id,
+              ...(typeof s.newest.title === "string" ? { title: s.newest.title.slice(0, 1024) } : {}),
+              ...(typeof s.newest.published === "string"
+                ? { published: s.newest.published.slice(0, 128) }
+                : {}),
+            },
+          }
+        : {}),
     })
   }
   const seenEntries: SeenEntry[] = [...seenByKey.values()]

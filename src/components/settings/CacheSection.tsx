@@ -32,9 +32,16 @@ export function CacheSection({
           <span>{t("settings.thumbnailCacheLimit")}</span>
           <small>{t("settings.thumbnailCacheLimitDesc")}</small>
         </span>
-        <select className="locale-select" value={thumbnailCacheLimit} onChange={(event) => onThumbnailCacheLimit(Number(event.target.value))}>
-          {THUMBNAIL_CACHE_LIMITS.map((limit) =>
-            <option key={limit} value={limit}>{limit.toLocaleString(locale)}</option>)}
+        <select
+          className="locale-select"
+          value={thumbnailCacheLimit}
+          onChange={(event) => onThumbnailCacheLimit(Number(event.target.value))}
+        >
+          {THUMBNAIL_CACHE_LIMITS.map((limit) => (
+            <option key={limit} value={limit}>
+              {limit.toLocaleString(locale)}
+            </option>
+          ))}
         </select>
       </label>
 
@@ -59,7 +66,10 @@ export function CacheSection({
             <span>{t("settings.creatorIcon")}</span>
             <small>
               {iconCache
-                ? t("settings.iconInfo", { count: iconCache.count.toLocaleString(), size: fmtBytes(iconCache.bytes) })
+                ? t("settings.iconInfo", {
+                    count: iconCache.count.toLocaleString(),
+                    size: fmtBytes(iconCache.bytes),
+                  })
                 : t("common.loading")}
             </small>
           </div>

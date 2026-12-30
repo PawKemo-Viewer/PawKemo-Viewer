@@ -1,7 +1,11 @@
 #![cfg(any(target_os = "android", target_os = "ios"))]
 
 use std::sync::OnceLock;
-use tauri::{AppHandle, Emitter, Manager, Runtime, ipc::Channel, plugin::{Builder, PluginHandle, TauriPlugin}};
+use tauri::{
+    AppHandle, Emitter, Manager, Runtime,
+    ipc::Channel,
+    plugin::{Builder, PluginHandle, TauriPlugin},
+};
 
 static IMAGE_SELECTION: OnceLock<Channel<serde_json::Value>> = OnceLock::new();
 
@@ -14,7 +18,8 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("external-view")
         .setup(|app, api| {
             #[cfg(target_os = "android")]
-            let handle = api.register_android_plugin("org.pawkemoviewer.externalview", "ExternalViewPlugin")?;
+            let handle = api
+                .register_android_plugin("org.pawkemoviewer.externalview", "ExternalViewPlugin")?;
             #[cfg(target_os = "ios")]
             let handle = api.register_ios_plugin(init_plugin_external_view)?;
             app.manage(ExternalView(handle));
@@ -24,7 +29,9 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
 }
 
 #[cfg(all(target_os = "ios", feature = "debug-diag"))]
-pub async fn diagnostic_events<R: Runtime>(app: &AppHandle<R>) -> Result<serde_json::Value, String> {
+pub async fn diagnostic_events<R: Runtime>(
+    app: &AppHandle<R>,
+) -> Result<serde_json::Value, String> {
     app.state::<ExternalView<R>>()
         .0
         .run_mobile_plugin_async("diagnosticEvents", ())

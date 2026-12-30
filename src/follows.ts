@@ -122,7 +122,9 @@ export function syncFollowsWithAccount(): Promise<number> {
     return synced.length
   })()
 
-  return syncInFlight.finally(() => { syncInFlight = null })
+  return syncInFlight.finally(() => {
+    syncInFlight = null
+  })
 }
 
 /** フォロー一覧に保存済みの表示名を更新する (一覧に無ければ何もしない) */

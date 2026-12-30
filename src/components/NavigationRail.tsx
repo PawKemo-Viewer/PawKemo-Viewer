@@ -15,7 +15,14 @@ export interface NavigationRailProps {
   onShowShortcuts: () => void
 }
 
-export function NavigationRail({ currentPath, followCount, hasSession, accountLabel, onSearch, onShowShortcuts }: NavigationRailProps) {
+export function NavigationRail({
+  currentPath,
+  followCount,
+  hasSession,
+  accountLabel,
+  onSearch,
+  onShowShortcuts,
+}: NavigationRailProps) {
   const items = navigationItems(currentPath, followCount)
 
   return (
@@ -30,8 +37,15 @@ export function NavigationRail({ currentPath, followCount, hasSession, accountLa
       </div>
 
       <nav className="nav-rail-items" aria-label={t("nav.primary")}>
-        <button type="button" className="nav-rail-btn nav-rail-search" onClick={onSearch} title={t("nav.searchShortcut")}>
-          <span className="nav-rail-icon"><NavIcon name="search" /></span>
+        <button
+          type="button"
+          className="nav-rail-btn nav-rail-search"
+          onClick={onSearch}
+          title={t("nav.searchShortcut")}
+        >
+          <span className="nav-rail-icon">
+            <NavIcon name="search" />
+          </span>
           <span className="nav-rail-label">{t("common.search")}</span>
         </button>
         {items.map((item) => (
@@ -42,7 +56,9 @@ export function NavigationRail({ currentPath, followCount, hasSession, accountLa
             onClick={() => navigate(item.path)}
             aria-current={item.active ? "page" : undefined}
           >
-            <span className="nav-rail-icon"><NavIcon name={item.icon} /></span>
+            <span className="nav-rail-icon">
+              <NavIcon name={item.icon} />
+            </span>
             <span className="nav-rail-label">{item.label}</span>
             {item.badge !== undefined && item.badge > 0 && (
               <span className="nav-rail-badge">{item.badge > 99 ? "99+" : item.badge}</span>
@@ -59,9 +75,13 @@ export function NavigationRail({ currentPath, followCount, hasSession, accountLa
           title={t("shortcuts.open")}
           aria-label={t("shortcuts.open")}
         >
-          <span className="nav-rail-icon"><NavIcon name="help" /></span>
+          <span className="nav-rail-icon">
+            <NavIcon name="help" />
+          </span>
           <span className="nav-rail-label">{t("shortcuts.railLabel")}</span>
-          <span className="kbd nav-rail-help-key" aria-hidden="true">?</span>
+          <span className="kbd nav-rail-help-key" aria-hidden="true">
+            ?
+          </span>
         </button>
         <button
           type="button"
@@ -70,7 +90,9 @@ export function NavigationRail({ currentPath, followCount, hasSession, accountLa
           aria-label={hasSession ? t("settings.accountTitle") : accountLabel}
           title={accountLabel}
         >
-          <span className="nav-rail-account-icon"><NavIcon name="account" /></span>
+          <span className="nav-rail-account-icon">
+            <NavIcon name="account" />
+          </span>
           <span className="nav-rail-account-copy">
             <strong>{accountLabel}</strong>
             <small>{hasSession ? t("nav.accountConnected") : t("nav.accountGuest")}</small>

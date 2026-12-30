@@ -85,14 +85,21 @@ FIXTURE = """
 
 
 def test_page(browser, *, width, mobile=False, init_script=None, seed_storage=None):
-    mobile_options = {
-        "has_touch": True,
-        "is_mobile": True,
-        "user_agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36",
-    } if mobile else {}
+    mobile_options = (
+        {
+            "has_touch": True,
+            "is_mobile": True,
+            "user_agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36",
+        }
+        if mobile
+        else {}
+    )
     page = browser.new_page(viewport={"width": width, "height": 800}, **mobile_options)
     page.set_default_timeout(5000)
-    page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(f"{APP_URL}/") else route.abort())
+    page.route(
+        "**/*",
+        lambda route: route.continue_() if route.request.url.startswith(f"{APP_URL}/") else route.abort(),
+    )
     if seed_storage:
         seed_url = f"{APP_URL}/storage-fixture"
         page.route(seed_url, lambda route: route.fulfill(content_type="text/html", body="<!doctype html>"))
@@ -236,7 +243,9 @@ def mobile_matrix(browser):
             '(row) => getComputedStyle(row).flexDirection === "column"'
         )
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        path = page.locator("#settings-language small").filter(has_text="com.nsmr0604.pawkemoviewer/files/Documents/Languages")
+        path = page.locator("#settings-language small").filter(
+            has_text="com.nsmr0604.pawkemoviewer/files/Documents/Languages"
+        )
         expect(path).to_be_visible()
         assert path.evaluate("(label) => label.scrollWidth <= label.clientWidth")
         page.locator(".settings-back").tap()
@@ -249,7 +258,11 @@ def mobile_matrix(browser):
 
 
 def long_follow_list_matrix(browser):
-    page = test_page(browser, width=390, mobile=True, init_script="""
+    page = test_page(
+        browser,
+        width=390,
+        mobile=True,
+        init_script="""
         localStorage.setItem("pawkemo-follows", JSON.stringify(
             Array.from({length: 80}, (_, index) => ({
                 id: String(index + 1), service: "patreon", name: "Follow " + (index + 1)
@@ -261,7 +274,8 @@ def long_follow_list_matrix(browser):
             offsetTop: { value: 0 },
         })
         Object.defineProperty(window, "visualViewport", { value: viewport })
-    """)
+    """,
+    )
     try:
         bottom = page.locator(".bottom-nav")
         bottom.get_by_role("button", name="ライブラリ", exact=False).tap()
@@ -270,7 +284,9 @@ def long_follow_list_matrix(browser):
         library_tabs.get_by_role("button", name="投稿お気に入り", exact=False).tap()
         expect(page.locator(".library-toolbar").get_by_role("button", name="ログイン")).to_be_visible()
         page.go_back()
-        expect(library_tabs.get_by_role("button", name="フォロー中")).to_have_attribute("aria-pressed", "true")
+        expect(library_tabs.get_by_role("button", name="フォロー中")).to_have_attribute(
+            "aria-pressed", "true"
+        )
         expect(page.locator(".creator-row")).to_have_count(80)
         page.evaluate("window.scrollTo({top: document.body.scrollHeight, behavior: 'instant'})")
         assert page.evaluate("window.scrollY > innerHeight")
@@ -434,7 +450,10 @@ def download_matrix(browser):
 
 
 def legacy_storage_matrix(browser):
-    page = test_page(browser, width=1280, seed_storage="""() => new Promise((resolve, reject) => {
+    page = test_page(
+        browser,
+        width=1280,
+        seed_storage="""() => new Promise((resolve, reject) => {
         localStorage.setItem("pawkemo-settings", JSON.stringify({ theme: "dark", postViewMode: "list" }));
         const open = indexedDB.open("pawkemo-post-thumbnails", 1);
         open.onupgradeneeded = () => {
@@ -444,7 +463,8 @@ def legacy_storage_matrix(browser):
         };
         open.onerror = () => reject(open.error);
         open.onsuccess = () => { open.result.close(); resolve(); };
-    })""")
+    })""",
+    )
     try:
         assert page.evaluate("JSON.parse(localStorage.getItem('pawkemo-settings')).timeoutSecs") == 30
         page.locator(".nav-rail").get_by_role("button", name="設定", exact=True).click()
@@ -493,9 +513,7 @@ def legacy_storage_matrix(browser):
                 thumbnails: await read("pawkemo-post-thumbnails", "thumbnails"),
             };
         }""")
-        assert storage["seen"] == [
-            {"key": "fanbox:43", "lastSeenPostId": "125", "checkedAt": 1735689600000}
-        ]
+        assert storage["seen"] == [{"key": "fanbox:43", "lastSeenPostId": "125", "checkedAt": 1735689600000}]
         assert storage["thumbnails"] == {"version": 2, "indexes": ["path", "savedAt"], "rows": []}
     finally:
         page.context.close()
@@ -574,4 +592,6 @@ if __name__ == "__main__":
             keyboard_navigation_matrix(browser)
         finally:
             browser.close()
-    print("PASS: adaptive UI, settings, account, mirrored links, external page, downloads, legacy storage and keyboard navigation")
+    print(
+        "PASS: adaptive UI, settings, account, mirrored links, external page, downloads, legacy storage and keyboard navigation"
+    )

@@ -7,7 +7,11 @@ function postPage(posts: PawPost[]) {
 }
 
 type HomePosts = (options: { q?: string; o: number }) => Promise<PawPost[]>
-type CreatorPosts = (service: string, id: string, options: { tag?: string[]; o: number }) => Promise<PawPost[]>
+type CreatorPosts = (
+  service: string,
+  id: string,
+  options: { tag?: string[]; o: number },
+) => Promise<PawPost[]>
 
 export function createHomePostUseCase(posts: HomePosts) {
   return async ({ query, offset }: { query: string; offset: number }) => {
@@ -16,7 +20,17 @@ export function createHomePostUseCase(posts: HomePosts) {
 }
 
 export function createCreatorPostUseCase(posts: CreatorPosts) {
-  return async ({ service, id, tags, offset }: { service: string; id: string; tags: string[]; offset: number }) => {
+  return async ({
+    service,
+    id,
+    tags,
+    offset,
+  }: {
+    service: string
+    id: string
+    tags: string[]
+    offset: number
+  }) => {
     return postPage(await posts(service, id, { tag: tags.length ? tags : undefined, o: offset }))
   }
 }

@@ -16,8 +16,12 @@ DEB_DIR="${1:-$ROOT/dist-deb}"
 RPM_DIR="${2:-$ROOT/dist-rpm}"
 OUT_DIR="${3:-$ROOT/linux-repo}"
 
-[[ -d "$DEB_DIR" ]] || { echo "deb directory not found: $DEB_DIR" >&2; exit 1; }
-[[ -d "$RPM_DIR" ]] || { echo "rpm directory not found: $RPM_DIR" >&2; exit 1; }
+[[ -d "$DEB_DIR" ]] || {
+  echo "deb directory not found: $DEB_DIR" >&2; exit 1
+}
+[[ -d "$RPM_DIR" ]] || {
+  echo "rpm directory not found: $RPM_DIR" >&2; exit 1
+}
 
 KEY_ID="${LINUX_REPO_GPG_KEY_ID:-}"
 GPG_ARGS=(--batch --yes)
@@ -43,7 +47,7 @@ fi
 (
   cd "$APT_DIR"
   apt-ftparchive packages pool
-) > "$APT_DIR/dists/stable/main/binary-amd64/Packages"
+) >"$APT_DIR/dists/stable/main/binary-amd64/Packages"
 gzip -9 -kf "$APT_DIR/dists/stable/main/binary-amd64/Packages"
 
 release_tmp="$(mktemp)"
@@ -54,7 +58,7 @@ apt-ftparchive \
   -o APT::FTPArchive::Release::Codename="stable" \
   -o APT::FTPArchive::Release::Architectures="amd64" \
   -o APT::FTPArchive::Release::Components="main" \
-  release "$APT_DIR/dists/stable" > "$release_tmp"
+  release "$APT_DIR/dists/stable" >"$release_tmp"
 mv "$release_tmp" "$APT_DIR/dists/stable/Release"
 
 if [[ -n "$KEY_ID" ]]; then
@@ -62,7 +66,7 @@ if [[ -n "$KEY_ID" ]]; then
     -o "$APT_DIR/dists/stable/InRelease" "$APT_DIR/dists/stable/Release"
   gpg "${GPG_ARGS[@]}" --local-user "$KEY_ID" -abs \
     -o "$APT_DIR/dists/stable/Release.gpg" "$APT_DIR/dists/stable/Release"
-  gpg "${GPG_ARGS[@]}" --armor --export "$KEY_ID" > "$APT_DIR/public.key"
+  gpg "${GPG_ARGS[@]}" --armor --export "$KEY_ID" >"$APT_DIR/public.key"
 else
   echo "WARNING: LINUX_REPO_GPG_KEY_ID is not set; apt repository is unsigned." >&2
 fi
@@ -81,7 +85,7 @@ createrepo_c "$RPM_REPO_DIR"
 if [[ -n "$KEY_ID" ]]; then
   gpg "${GPG_ARGS[@]}" --local-user "$KEY_ID" --detach-sign --armor \
     -o "$RPM_REPO_DIR/repodata/repomd.xml.asc" "$RPM_REPO_DIR/repodata/repomd.xml"
-  gpg "${GPG_ARGS[@]}" --armor --export "$KEY_ID" > "$RPM_REPO_DIR/RPM-GPG-KEY-pawkemoviewer"
+  gpg "${GPG_ARGS[@]}" --armor --export "$KEY_ID" >"$RPM_REPO_DIR/RPM-GPG-KEY-pawkemoviewer"
 else
   echo "WARNING: LINUX_REPO_GPG_KEY_ID is not set; rpm repository is unsigned." >&2
 fi
