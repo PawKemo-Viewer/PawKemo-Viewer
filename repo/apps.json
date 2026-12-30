@@ -21,6 +21,15 @@
       "category": "entertainment",
       "versions": [
         {
+          "version": "0.7.0",
+          "buildVersion": "0.7.0",
+          "date": "2026-12-30",
+          "localizedDescription": "Release pawkemoviewer-v0.7.0",
+          "downloadURL": "https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/download/pawkemoviewer-v0.7.0/PawKemoViewer.ipa",
+          "size": 11204385,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "0.6.2",
           "buildVersion": "0.6.2",
           "date": "2026-11-28",
@@ -39,16 +48,24 @@
           "minOSVersion": "15.0"
         }
       ],
-      "version": "0.6.2",
-      "versionDate": "2026-11-28",
-      "versionDescription": "Release pawkemoviewer-v0.6.2",
-      "downloadURL": "https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/download/pawkemoviewer-v0.6.2/PawKemoViewer.ipa",
-      "size": 11116348,
+      "version": "0.7.0",
+      "versionDate": "2026-12-30",
+      "versionDescription": "Release pawkemoviewer-v0.7.0",
+      "downloadURL": "https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/download/pawkemoviewer-v0.7.0/PawKemoViewer.ipa",
+      "size": 11204385,
       "minOSVersion": "15.0",
       "appPermissions": {}
     }
   ],
   "news": [
+    {
+      "title": "0.7.0",
+      "identifier": "release-0.7.0-0.7.0",
+      "caption": "Release pawkemoviewer-v0.7.0",
+      "date": "2026-12-30",
+      "tintColor": "#1E88E5",
+      "appID": "com.nsmr0604.pawkemoviewer"
+    },
     {
       "title": "0.6.2",
       "identifier": "release-0.6.2-0.6.2",
