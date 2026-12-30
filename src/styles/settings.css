@@ -105,7 +105,9 @@
   border-radius: var(--radius-pill);
   background: var(--bg3);
   cursor: pointer;
-  transition: background 0.18s ease, border-color 0.18s ease;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease;
 }
 .toggle-switch.is-on {
   background: var(--accent);

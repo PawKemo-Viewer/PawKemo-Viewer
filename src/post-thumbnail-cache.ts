@@ -26,9 +26,24 @@ async function cropThumbnail(path: string, size: number): Promise<Blob> {
     const context = canvas.getContext("2d")
     if (!context) throw new Error("Canvas unavailable")
     const side = Math.min(image.width, image.height)
-    context.drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, size, size)
+    context.drawImage(
+      image,
+      (image.width - side) / 2,
+      (image.height - side) / 2,
+      side,
+      side,
+      0,
+      0,
+      size,
+      size,
+    )
     return await new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Thumbnail encoding failed")), "image/webp", 0.8))
+      canvas.toBlob(
+        (blob) => (blob ? resolve(blob) : reject(new Error("Thumbnail encoding failed"))),
+        "image/webp",
+        0.8,
+      ),
+    )
   } finally {
     image.close()
     canvas.width = canvas.height = 0
@@ -37,13 +52,15 @@ async function cropThumbnail(path: string, size: number): Promise<Blob> {
 
 async function openCache() {
   const storage = getPlatformRuntime().services.indexedDatabase
-  return storage?.open("pawkemo-post-thumbnails", 2, (database) => {
-    // v1 はパスで引ける索引が無かったため、作り直して近いサイズを索引で探す
-    if (database.objectStoreNames.contains(STORE)) database.deleteObjectStore(STORE)
-    const store = database.createObjectStore(STORE)
-    store.createIndex("savedAt", "savedAt")
-    store.createIndex("path", "path")
-  }).catch(() => undefined)
+  return storage
+    ?.open("pawkemo-post-thumbnails", 2, (database) => {
+      // v1 はパスで引ける索引が無かったため、作り直して近いサイズを索引で探す
+      if (database.objectStoreNames.contains(STORE)) database.deleteObjectStore(STORE)
+      const store = database.createObjectStore(STORE)
+      store.createIndex("savedAt", "savedAt")
+      store.createIndex("path", "path")
+    })
+    .catch(() => undefined)
 }
 
 function readCache(db: IDBDatabase | undefined, key: string) {
@@ -101,7 +118,8 @@ function limitCache(db: IDBDatabase, entry?: { key: string; image: Blob; path: s
   return new Promise<void>((resolve) => {
     const tx = db.transaction(STORE, "readwrite")
     const store = tx.objectStore(STORE)
-    if (entry) store.put({ image: entry.image, savedAt: Date.now(), path: entry.path, size: entry.size }, entry.key)
+    if (entry)
+      store.put({ image: entry.image, savedAt: Date.now(), path: entry.path, size: entry.size }, entry.key)
     const count = store.count()
     count.onsuccess = () => {
       let excess = count.result - getThumbnailCacheLimit()

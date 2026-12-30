@@ -1,6 +1,6 @@
 # ライセンス
 
-PawKemoViewer 0.7.0 が利用するソフトウェアの帰属とライセンスです。版番号は 2026-12-30 時点の lock / manifest スナップショットです。
+PawKemoViewer 0.7.0 が利用するソフトウェアの帰属とライセンスです。版番号は 2026-12-31 時点の lock / manifest スナップショットです。
 
 ## アプリケーション
 
@@ -47,8 +47,10 @@ Copyright (c) 2026 nsmr0604
 | `@types/react` | 19.3.4 | MIT | 型定義 |
 | `@types/react-dom` | 19.3.0 | MIT | 型定義 |
 | `@vitejs/plugin-react` | 6.4.0 | MIT | Vite React プラグイン |
+| `prettier` | 3.10.3 | MIT | コード整形 |
 | `typescript` | 7.1.2 | Apache-2.0 | 型検査 |
 | `vite` | 8.4.6 | MIT | バンドラ |
+| `yaml` | 2.9.1 | ISC | ワークフローの規約検査 |
 
 ビルド依存の解決版は [package-lock.json](../package-lock.json) を参照してください。
 

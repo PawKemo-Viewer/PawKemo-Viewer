@@ -16,7 +16,10 @@ export function PostRevisions({ revisions, error, selectedRevisionId, onSelect }
   return (
     <div className="section">
       <div className="section-row">
-        <h3>{t("post.revisions")}{revisions && revisions.length > 0 ? ` (${revisions.length})` : ""}</h3>
+        <h3>
+          {t("post.revisions")}
+          {revisions && revisions.length > 0 ? ` (${revisions.length})` : ""}
+        </h3>
         {revisions && revisions.length > 0 && (
           <label className="revision-selector-label">
             <span className="small">{t("post.revisionSelect")}</span>
@@ -31,7 +34,8 @@ export function PostRevisions({ revisions, error, selectedRevisionId, onSelect }
               <option value="latest">{t("post.latestOption")}</option>
               {revisions.map((revision, index) => (
                 <option key={revision.revision_id} value={String(revision.revision_id)}>
-                  {t("post.oldOption", { i: index + 1 })} · {formatDate(revision.added)} · {revision.title || t("common.untitled")}
+                  {t("post.oldOption", { i: index + 1 })} · {formatDate(revision.added)} ·{" "}
+                  {revision.title || t("common.untitled")}
                 </option>
               ))}
             </select>

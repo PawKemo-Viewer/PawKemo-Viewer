@@ -11,8 +11,7 @@ import { fileURLToPath } from "node:url"
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const explicit = process.argv[2]
-const buildNumber =
-  explicit ?? execSync("git rev-list --count HEAD", { cwd: root }).toString().trim()
+const buildNumber = explicit ?? execSync("git rev-list --count HEAD", { cwd: root }).toString().trim()
 if (!/^\d+$/.test(buildNumber)) {
   throw new Error(`Invalid build number: ${buildNumber}`)
 }
@@ -39,7 +38,7 @@ const before = readFileSync(cargoPath, "utf8")
 const after = before.replace(/^version = "[^"]+"/m, `version = "${next}"`)
 if (after !== before) writeFileSync(cargoPath, after)
 
-// Cargo.lock も揃えないと version:check と cargo test --locked が失敗する
+// Cargo.lock も揃えないと check:version と cargo test --locked が失敗する
 const cargoLockPath = join(root, "src-tauri", "Cargo.lock")
 try {
   const lockBefore = readFileSync(cargoLockPath, "utf8")

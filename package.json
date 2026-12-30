@@ -10,30 +10,34 @@
   },
   "scripts": {
     "dev": "vite",
-    "test:platform": "node --test tests/platform.test.mjs",
-    "test:application": "node --test tests/application.test.mjs",
-    "test:domain": "node --test tests/domain.test.mjs",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css,json}\" \"{scripts,tests}/**/*.mjs\" \"src-tauri/assets/*.js\" \".github/workflows/*.yml\" \"*.ts\" \"*.json\" \"!package-lock.json\" \"index.html\" \"public/*.html\"",
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "check:locales": "node scripts/check-locales.mjs",
     "check:design": "node scripts/check-design.mjs",
-    "check": "npm run check:boundaries && npm run check:locales && npm run check:design && npm run version:check",
+    "check": "npm run check:boundaries && npm run check:locales && npm run check:design && npm run check:version && npm run check:conventions",
+    "check:version": "node scripts/sync-version.mjs --check",
+    "check:conventions": "node scripts/check-conventions.mjs",
+    "check:format": "prettier --check \"src/**/*.{ts,tsx,css,json}\" \"{scripts,tests}/**/*.mjs\" \"src-tauri/assets/*.js\" \".github/workflows/*.yml\" \"*.ts\" \"*.json\" \"!package-lock.json\" \"index.html\" \"public/*.html\"",
+    "test:platform": "node --test tests/platform.test.mjs",
+    "test:application": "node --test tests/application.test.mjs",
+    "test:domain": "node --test tests/domain.test.mjs",
     "test": "node --test tests/domain.test.mjs tests/application.test.mjs tests/platform.test.mjs tests/post-download.test.mjs tests/ui.test.mjs tests/docs.test.mjs",
     "test:python": "python tests/portable_contracts.py",
     "build:frontend": "tsc -b && vite build",
     "build:frontend:debug": "tsc -b && vite build --mode development",
     "build": "npm run check && npm run build:frontend",
     "build:debug": "npm run check && npm run build:frontend:debug",
-    "verify": "npm run check && npm run test && npm run build:frontend && vite build --mode development",
+    "verify": "npm run check:format && npm run check && npm run test && npm run build:frontend && vite build --mode development",
     "preview": "vite preview",
     "tauri": "tauri",
-    "icons:generate": "node scripts/generate-icons.mjs",
-    "icons:generate:android": "node scripts/app-icon/generate-android.mjs --config src-tauri/app-icons.json",
-    "icons:generate:ios": "node scripts/app-icon/generate-ios.mjs --config src-tauri/app-icons.json",
     "tauri:dev": "npm run icons:generate && tauri dev --features debug-diag",
     "tauri:build": "npm run icons:generate && tauri build",
     "tauri:android:dev": "npm run icons:generate && tauri android dev --features debug-diag",
+    "icons:generate": "node scripts/generate-icons.mjs",
+    "icons:generate:android": "node scripts/app-icon/generate-android.mjs --config src-tauri/app-icons.json",
+    "icons:generate:ios": "node scripts/app-icon/generate-ios.mjs --config src-tauri/app-icons.json",
     "sync:version": "node scripts/sync-version.mjs",
-    "version:check": "node scripts/sync-version.mjs --check",
+    "version:check": "npm run check:version",
     "postversion": "node scripts/sync-version.mjs"
   },
   "dependencies": {
@@ -48,8 +52,14 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "prettier": "3.10.3",
     "typescript": "^7.1.2",
-    "vite": "^8.4.6"
+    "vite": "^8.4.6",
+    "yaml": "2.9.1"
   },
-  "allowScripts": {}
+  "allowScripts": {
+    "esbuild@0.25.12": true,
+    "esbuild@0.17.19": true,
+    "sharp@0.33.5": true
+  }
 }

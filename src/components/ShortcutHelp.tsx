@@ -72,7 +72,9 @@ export function ShortcutHelp({ open, onClose }: { open: boolean; onClose: () => 
   if (!open) return null
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const focusables = dialogRef.current?.querySelectorAll<HTMLElement>("button, a[href], [tabindex]:not([tabindex='-1'])")
+    const focusables = dialogRef.current?.querySelectorAll<HTMLElement>(
+      "button, a[href], [tabindex]:not([tabindex='-1'])",
+    )
     const first = focusables && focusables.length > 0 ? focusables[0] : null
     const last = focusables && focusables.length > 0 ? focusables[focusables.length - 1] : null
     const action = shortcutDialogAction(
@@ -113,7 +115,9 @@ export function ShortcutHelp({ open, onClose }: { open: boolean; onClose: () => 
         <div className="shortcut-header">
           <div>
             <h2 id="shortcut-title">{t("shortcuts.title")}</h2>
-            <p id="shortcut-desc" className="small">{t("shortcuts.description")}</p>
+            <p id="shortcut-desc" className="small">
+              {t("shortcuts.description")}
+            </p>
           </div>
           <button ref={closeRef} type="button" className="btn btn-ghost btn-sm" onClick={onClose}>
             {t("common.close")}
@@ -130,7 +134,11 @@ export function ShortcutHelp({ open, onClose }: { open: boolean; onClose: () => 
                     <div key={item.labelKey} className="shortcut-row">
                       <dt>
                         <span className="shortcut-keys">
-                          {item.keys.map((key) => <kbd key={key} className="kbd">{key}</kbd>)}
+                          {item.keys.map((key) => (
+                            <kbd key={key} className="kbd">
+                              {key}
+                            </kbd>
+                          ))}
                         </span>
                       </dt>
                       <dd>{t(item.labelKey)}</dd>

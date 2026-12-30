@@ -39,9 +39,7 @@ export function collectExternalPages(html: string, baseUrl?: string): string[] {
  * 投稿の `file` / `attachments` から保存対象の画像を組み立てる。
  * URL はプロキシ変換前のもの (Rust 側で取得する)。
  */
-export function collectAttachmentImages(
-  files: { url: string; name?: string }[],
-): DownloadImage[] {
+export function collectAttachmentImages(files: { url: string; name?: string }[]): DownloadImage[] {
   const seen = new Set<string>()
   const images: DownloadImage[] = []
   for (const file of files) {

@@ -28,7 +28,15 @@ export function CreatorAvatar({
   }, [service, id])
   const letter = (name || id || "?").slice(0, 1).toUpperCase()
   if (icon) {
-    return <img className={`creator-avatar ${className}`} src={icon} alt={name || id} loading="lazy" decoding="async" />
+    return (
+      <img
+        className={`creator-avatar ${className}`}
+        src={icon}
+        alt={name || id}
+        loading="lazy"
+        decoding="async"
+      />
+    )
   }
   return <span className={`creator-avatar ${className}`}>{letter}</span>
 }

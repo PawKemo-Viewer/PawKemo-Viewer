@@ -4,15 +4,22 @@ import type { PostContext } from "./domain/post-identity"
 import type { OriginalPostLink } from "./original-post-link"
 
 export async function resolveOriginalPost(
-  link: OriginalPostLink, current: PostContext, label: string,
+  link: OriginalPostLink,
+  current: PostContext,
+  label: string,
 ): Promise<PostContext | null> {
   const { service, postId, creatorSlug } = link
   const candidates = new Set<string>()
   if (creatorSlug) {
-    const index = await getApplication().creators.searchCreatorIndex(creatorSlug).catch(() => null)
-    const exact = index?.rows.find(row => row.service === service && row.publicIdLower === creatorSlug)
-    const remote = exact ?? (await api.creators().catch(() => [])).find(row =>
-      row.service === service && row.public_id?.toLowerCase() === creatorSlug)
+    const index = await getApplication()
+      .creators.searchCreatorIndex(creatorSlug)
+      .catch(() => null)
+    const exact = index?.rows.find((row) => row.service === service && row.publicIdLower === creatorSlug)
+    const remote =
+      exact ??
+      (await api.creators().catch(() => [])).find(
+        (row) => row.service === service && row.public_id?.toLowerCase() === creatorSlug,
+      )
     if (remote) candidates.add(String(remote.id))
   }
 
@@ -26,11 +33,15 @@ export async function resolveOriginalPost(
 
   // 投稿だけの URL には投稿者 ID が無い。検索結果から投稿 ID を完全一致で確認する。
   const cleanedLabel = label.trim().slice(0, 120)
-  const queries = new Set([link.titleQuery, /^https?:/i.test(cleanedLabel) ? undefined : cleanedLabel, postId])
+  const queries = new Set([
+    link.titleQuery,
+    /^https?:/i.test(cleanedLabel) ? undefined : cleanedLabel,
+    postId,
+  ])
   for (const q of queries) {
     if (!q || q.length < 3) continue
     const posts = await api.posts({ q }).catch(() => [])
-    const post = posts.find(row => row.service === service && String(row.id) === postId && row.user)
+    const post = posts.find((row) => row.service === service && String(row.id) === postId && row.user)
     if (post) return { service, postId, creatorId: String(post.user) }
   }
   return null

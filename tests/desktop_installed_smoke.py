@@ -10,7 +10,7 @@ import time
 
 
 def confirm_age_macos(pid):
-    script = '''
+    script = """
 on run argv
     set appPID to (item 1 of argv) as integer
     tell application "System Events"
@@ -28,12 +28,16 @@ on run argv
     end tell
     return "waiting"
 end run
-'''
+"""
     deadline = time.monotonic() + 30
     while time.monotonic() < deadline:
         result = subprocess.run(
-            ["osascript", "-e", script, str(pid)], capture_output=True, text=True,
-            encoding="utf-8", timeout=8, check=False,
+            ["osascript", "-e", script, str(pid)],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=8,
+            check=False,
         )
         if result.returncode:
             raise SystemExit(f"macOS の年齢確認画面を操作できません: {result.stderr.strip()}")
@@ -64,13 +68,17 @@ def main():
         rb"status=(\d{3})[^\n]*bytes=([1-9]\d*)"
     )
     with subprocess.Popen(
-        [executable], cwd=executable.parent, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        [executable],
+        cwd=executable.parent,
+        env=env,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
     ) as app:
         try:
             deadline = time.monotonic() + 100
             if port is not None:
                 subprocess.run(
-                    ["node", str(Path(__file__).with_name("windows_installed_smoke.mjs")), str(port)],
+                    ["node", str(Path(__file__).with_name("windows-installed-smoke.mjs")), str(port)],
                     check=True,
                     timeout=45,
                     env=env,

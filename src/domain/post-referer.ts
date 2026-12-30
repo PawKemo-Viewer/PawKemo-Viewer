@@ -27,7 +27,5 @@ export function originalPostReferer(
   if (service === "patreon") return `https://www.patreon.com/posts/${id}`
   if (service !== "fanbox") return undefined
   const slug = normalizeFanboxSlug(fanboxSlug)
-  return slug
-    ? `https://www.fanbox.cc/@${slug}/posts/${id}`
-    : `https://www.fanbox.cc/posts/${id}`
+  return slug ? `https://www.fanbox.cc/@${slug}/posts/${id}` : `https://www.fanbox.cc/posts/${id}`
 }

@@ -4,7 +4,10 @@ import type { DownloadOutcome } from "../domain/download"
 import type { DownloadStatus } from "../downloads/status"
 import { downloadFailureDetails, downloadResultMessage } from "./download-presentation"
 
-export function PostDownloadFeedback({ progress, result }: {
+export function PostDownloadFeedback({
+  progress,
+  result,
+}: {
   progress: DownloadStatus
   result: DownloadOutcome | "empty" | null
 }) {
@@ -15,11 +18,21 @@ export function PostDownloadFeedback({ progress, result }: {
     <>
       {progress.phase === "running" && (
         <div className="hint-row" role="status">
-          <span>{progress.total > 0 ? t("post.downloadProgress", { done: progress.done, total: progress.total }) : t("common.loading")}</span>
-          <button type="button" className="btn btn-sm" onClick={() => void cancelImageDownload()}>{t("post.downloadCancel")}</button>
+          <span>
+            {progress.total > 0
+              ? t("post.downloadProgress", { done: progress.done, total: progress.total })
+              : t("common.loading")}
+          </span>
+          <button type="button" className="btn btn-sm" onClick={() => void cancelImageDownload()}>
+            {t("post.downloadCancel")}
+          </button>
         </div>
       )}
-      {message && <div className="hint-row" role="status">{message}</div>}
+      {message && (
+        <div className="hint-row" role="status">
+          {message}
+        </div>
+      )}
       {failures.length > 0 && (
         <ul className="download-failures small">
           {failures.map((failure, index) => (

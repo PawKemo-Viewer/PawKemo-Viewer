@@ -22,15 +22,21 @@ const files: FileExportService = {
 
 const locale: LocaleService = {
   listExternal: async () => null,
-  ...(DEBUG_DIAG ? {
-    write: async () => { throw new Error("External locale storage unavailable in browser runtime") },
-    delete: async () => false,
-  } : {}),
+  ...(DEBUG_DIAG
+    ? {
+        write: async () => {
+          throw new Error("External locale storage unavailable in browser runtime")
+        },
+        delete: async () => false,
+      }
+    : {}),
 }
 
 const lifecycle: LifecycleService = {
   onBackRequested: (_handler) => () => {},
-  exit: async () => { throw new Error("Exit is not supported by the browser platform adapter") },
+  exit: async () => {
+    throw new Error("Exit is not supported by the browser platform adapter")
+  },
 }
 
 /** Browser fallback adapter bundle. Services are selectively implemented during migration. */

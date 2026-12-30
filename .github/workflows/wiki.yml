@@ -1,4 +1,5 @@
-name: Wiki Sync
+name: Sync Wiki
+run-name: ${{ github.workflow }} - ${{ github.ref_name }}
 
 # docs/wiki/ の変更を GitHub Wiki (<repo>.wiki.git) へ自動同期する。
 # 正本は docs/wiki/。Wiki は生成物なので直接編集しない。
@@ -23,29 +24,29 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Checkout (main)
+      - name: Check out source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
 
-      - name: Checkout (wiki)
+      - name: Check out Wiki
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: ${{ github.repository }}.wiki
           path: wiki
           token: ${{ github.token }}
 
-      - name: Setup Node.js
+      - name: Set up Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24
 
-      - name: Generate wiki pages
+      - name: Generate Wiki pages
         env:
           REPOSITORY_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: node scripts/sync-wiki.mjs wiki
 
-      - name: Push wiki
+      - name: Push Wiki
         working-directory: wiki
         run: |
           set -e

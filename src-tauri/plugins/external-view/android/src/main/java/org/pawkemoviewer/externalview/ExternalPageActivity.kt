@@ -14,17 +14,15 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import app.tauri.plugin.JSObject
 import org.json.JSONArray
 import org.json.JSONTokener
-import app.tauri.plugin.JSObject
 
 /**
- * 実オリジンのまま外部ページを開く WebView。
- * Referer は初回リクエストにだけ必要 (以降は同一サイト内の遷移)。
- * reCAPTCHA などの JavaScript は実オリジンで動作する。
+ * 実オリジンのまま外部ページを開く WebView。 Referer は初回リクエストにだけ必要 (以降は同一サイト内の遷移)。 reCAPTCHA などの JavaScript
+ * は実オリジンで動作する。
  *
- * ツールバーの「画像を保存」は、いま表示しているページから画像候補を集めて
- * チェック式の選択画面を重ね、選んだ画像をメイン画面の保存処理に渡す。
+ * ツールバーの「画像を保存」は、いま表示しているページから画像候補を集めて チェック式の選択画面を重ね、選んだ画像をメイン画面の保存処理に渡す。
  */
 class ExternalPageActivity : Activity() {
     private var page: WebView? = null
@@ -57,31 +55,36 @@ class ExternalPageActivity : Activity() {
         creatorId = intent.getStringExtra(EXTRA_CREATOR_ID).orEmpty()
         postId = intent.getStringExtra(EXTRA_POST_ID).orEmpty()
 
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-        }
-        val bar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(28, 28, 28, 28)
-            setBackgroundColor(0xFF1A1B1E.toInt())
-        }
-        val title = TextView(this).apply {
-            text = url
-            setTextColor(0xFFE8E9EB.toInt())
-            textSize = 16f
-            isSingleLine = true
-            ellipsize = TextUtils.TruncateAt.END
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-        }
-        val save = Button(this).apply {
-            text = "画像を保存"
-            setOnClickListener { openPicker() }
-        }
+        val root =
+            LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+            }
+        val bar =
+            LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                setPadding(28, 28, 28, 28)
+                setBackgroundColor(0xFF1A1B1E.toInt())
+            }
+        val title =
+            TextView(this).apply {
+                text = url
+                setTextColor(0xFFE8E9EB.toInt())
+                textSize = 16f
+                isSingleLine = true
+                ellipsize = TextUtils.TruncateAt.END
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            }
+        val save =
+            Button(this).apply {
+                text = "画像を保存"
+                setOnClickListener { openPicker() }
+            }
         saveButton = save
-        val close = Button(this).apply {
-            text = "閉じる"
-            setOnClickListener { finish() }
-        }
+        val close =
+            Button(this).apply {
+                text = "閉じる"
+                setOnClickListener { finish() }
+            }
         bar.addView(title)
         bar.addView(save)
         bar.addView(close)
@@ -99,43 +102,50 @@ class ExternalPageActivity : Activity() {
             allowFileAccessFromFileURLs = false
             allowUniversalAccessFromFileURLs = false
         }
-        view.webViewClient = object : WebViewClient() {
-            override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
-                title.text = url
-                // ページ遷移したら候補と選択画面の状態は作り直す
-                candidates = emptyList()
-                pickerOpen = false
-            }
-
-            override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
-                title.text = url
-            }
-
-            override fun shouldOverrideUrlLoading(
-                view: WebView,
-                request: android.webkit.WebResourceRequest,
-            ): Boolean {
-                val target = request.url.toString()
-                if (target.startsWith(SAVE_SCHEME)) {
-                    captureSelection(view)
-                    return true
+        view.webViewClient =
+            object : WebViewClient() {
+                override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+                    title.text = url
+                    // ページ遷移したら候補と選択画面の状態は作り直す
+                    candidates = emptyList()
+                    pickerOpen = false
                 }
-                return isBlockedAddress(target)
-            }
 
-            @Deprecated("Deprecated in Java")
-            override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean {
-                if (url.startsWith(SAVE_SCHEME)) {
-                    captureSelection(view)
-                    return true
+                override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
+                    title.text = url
                 }
-                return isBlockedAddress(url)
+
+                override fun shouldOverrideUrlLoading(
+                    view: WebView,
+                    request: android.webkit.WebResourceRequest,
+                ): Boolean {
+                    val target = request.url.toString()
+                    if (target.startsWith(SAVE_SCHEME)) {
+                        captureSelection(view)
+                        return true
+                    }
+                    return isBlockedAddress(target)
+                }
+
+                @Deprecated("Deprecated in Java")
+                override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean {
+                    if (url.startsWith(SAVE_SCHEME)) {
+                        captureSelection(view)
+                        return true
+                    }
+                    return isBlockedAddress(url)
+                }
             }
-        }
         view.webChromeClient = WebChromeClient()
         CookieManager.getInstance().setAcceptCookie(true)
 
-        root.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        root.addView(
+            bar,
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ),
+        )
         root.addView(view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(root)
 
@@ -150,7 +160,8 @@ class ExternalPageActivity : Activity() {
         val scheme = uri.scheme?.lowercase()
         if (scheme != "http" && scheme != "https") return false
         val host = uri.host?.lowercase() ?: return true
-        if (host == "localhost" || host.endsWith(".localhost") || host.endsWith(".local")) return true
+        if (host == "localhost" || host.endsWith(".localhost") || host.endsWith(".local"))
+            return true
         if (host == "::1" || host == "0.0.0.0") return true
         val parts = host.split(".")
         if (parts.size == 4) {
@@ -171,7 +182,10 @@ class ExternalPageActivity : Activity() {
         val view = page ?: return
         if (pickerOpen) {
             // もう一度押したら閉じる (重ねて表示しない)
-            view.evaluateJavascript("if (window.__pawkemoPickerClose) window.__pawkemoPickerClose();", null)
+            view.evaluateJavascript(
+                "if (window.__pawkemoPickerClose) window.__pawkemoPickerClose();",
+                null,
+            )
             pickerOpen = false
             return
         }
@@ -206,10 +220,11 @@ class ExternalPageActivity : Activity() {
         return try {
             // evaluateJavascript の結果は JSON 文字列 (二重エンコード) で返る
             val inner = JSONTokener(result).nextValue()
-            val json = when (inner) {
-                is String -> inner
-                else -> JSONTokener(result).nextValue().toString()
-            }
+            val json =
+                when (inner) {
+                    is String -> inner
+                    else -> JSONTokener(result).nextValue().toString()
+                }
             val array = JSONArray(json)
             (0 until array.length()).mapNotNull { index ->
                 array.optString(index).takeIf { it.isNotEmpty() }
@@ -221,16 +236,18 @@ class ExternalPageActivity : Activity() {
 
     private fun submitSelection(urls: List<String>) {
         try {
-            val channel = ExternalViewPlugin.imageSelection ?: error("Image selection service unavailable")
-            val payload = JSObject().apply {
-                put("creatorName", creatorName)
-                put("service", service)
-                put("creatorId", creatorId)
-                put("postId", postId)
-                put("referer", referer)
-                put("pageUrl", page?.url.orEmpty())
-                put("images", JSONArray(urls))
-            }
+            val channel =
+                ExternalViewPlugin.imageSelection ?: error("Image selection service unavailable")
+            val payload =
+                JSObject().apply {
+                    put("creatorName", creatorName)
+                    put("service", service)
+                    put("creatorId", creatorId)
+                    put("postId", postId)
+                    put("referer", referer)
+                    put("pageUrl", page?.url.orEmpty())
+                    put("images", JSONArray(urls))
+                }
             channel.send(payload)
         } catch (_: Exception) {
             Toast.makeText(this, "保存を開始できませんでした", Toast.LENGTH_SHORT).show()
@@ -277,7 +294,8 @@ class ExternalPageActivity : Activity() {
         private const val SAVE_SCHEME = "pawkemo-save:"
 
         /** 表示中ページから保存対象の画像 URL を集める (アプリ側と同じ除外規則) */
-        private const val COLLECT_SCRIPT = """
+        private const val COLLECT_SCRIPT =
+            """
 (function () {
   var out = [];
   var seen = {};
@@ -326,11 +344,9 @@ class ExternalPageActivity : Activity() {
 })()
 """
 
-        /**
-         * チェック式の画像選択画面。__URLS__ に候補の JSON 配列を埋め込む。
-         * CSP の影響を受けないよう、スタイルは cssText で与える。
-         */
-        private const val PICKER_SCRIPT = """
+        /** チェック式の画像選択画面。__URLS__ に候補の JSON 配列を埋め込む。 CSP の影響を受けないよう、スタイルは cssText で与える。 */
+        private const val PICKER_SCRIPT =
+            """
 (function (urls) {
   if (window.__pawkemoPickerClose) window.__pawkemoPickerClose();
   var selected = [];
@@ -435,4 +451,3 @@ class ExternalPageActivity : Activity() {
 """
     }
 }
-

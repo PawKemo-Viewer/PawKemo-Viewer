@@ -11,9 +11,12 @@ let runtime: PlatformRuntime | null = null
 
 function createFamilyServices(family: PlatformFamily, os: PlatformDescriptor["os"]): PlatformServices {
   switch (family) {
-    case "desktop": return createDesktopServices()
-    case "mobile": return createMobileServices(os)
-    case "web": return createWebServices()
+    case "desktop":
+      return createDesktopServices()
+    case "mobile":
+      return createMobileServices(os)
+    case "web":
+      return createWebServices()
   }
 }
 

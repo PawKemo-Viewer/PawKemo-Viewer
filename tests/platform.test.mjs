@@ -21,8 +21,9 @@ function mockGlobal(t, key, value) {
   })
 }
 
-const { createDesktopServices, createMobileServices, createWebServices } =
-  await server.ssrLoadModule("/src/platform/families/index.ts")
+const { createDesktopServices, createMobileServices, createWebServices } = await server.ssrLoadModule(
+  "/src/platform/families/index.ts",
+)
 
 const { getPlatformRuntime, initializePlatformRuntime, resetPlatformRuntimeForTests } =
   await server.ssrLoadModule("/src/platform/runtime.ts")
@@ -60,14 +61,19 @@ test("all families reject blocked, failed, and unavailable IndexedDB opens", asy
   }
 
   globalThis.indexedDB = undefined
-  await assert.rejects(createWebServices().indexedDatabase.open("records", 2, () => {}), /IndexedDB unavailable/)
+  await assert.rejects(
+    createWebServices().indexedDatabase.open("records", 2, () => {}),
+    /IndexedDB unavailable/,
+  )
 })
 
 test("all families preserve clipboard text and handle denied access", async (t) => {
   let text = "  existing  "
   const clipboard = {
     readText: async () => text,
-    writeText: async (value) => { text = value },
+    writeText: async (value) => {
+      text = value
+    },
   }
   mockGlobal(t, "navigator", { clipboard })
   for (const createServices of [createDesktopServices, createMobileServices, createWebServices]) {
@@ -78,8 +84,12 @@ test("all families preserve clipboard text and handle denied access", async (t) 
     assert.equal(text, "new")
     globalThis.navigator = {
       clipboard: {
-        readText: async () => { throw new Error("denied") },
-        writeText: async () => { throw new Error("denied") },
+        readText: async () => {
+          throw new Error("denied")
+        },
+        writeText: async () => {
+          throw new Error("denied")
+        },
       },
     }
     assert.equal(await service.readText(), null)
@@ -149,7 +159,9 @@ test("native transport preserves command, camelCase arguments, response and erro
   }
 
   const failure = "STATUS=401 BODY=fixture"
-  window.__TAURI_INTERNALS__.invoke = async () => { throw failure }
+  window.__TAURI_INTERNALS__.invoke = async () => {
+    throw failure
+  }
   await assert.rejects(createDesktopServices().network.request(args), (error) => error === failure)
 })
 
@@ -163,7 +175,9 @@ test("all families adapt Web Storage methods and tolerate an inaccessible getter
   mockGlobal(t, "sessionStorage", undefined)
   Object.defineProperty(globalThis, "sessionStorage", {
     configurable: true,
-    get() { throw new DOMException("access denied", "SecurityError") },
+    get() {
+      throw new DOMException("access denied", "SecurityError")
+    },
   })
   for (const createServices of [createDesktopServices, createMobileServices, createWebServices]) {
     const { storage, sessionStorage } = createServices()
@@ -225,7 +239,9 @@ test("API still coalesces cached GETs and recovers native status in the consumer
     { path: "/posts", method: "GET", sessionKey: null, timeoutSecs: 30 },
   ])
 
-  window.__TAURI_INTERNALS__.invoke = async () => { throw "STATUS=401 BODY=fixture" }
+  window.__TAURI_INTERNALS__.invoke = async () => {
+    throw "STATUS=401 BODY=fixture"
+  }
   await assert.rejects(api.version(), (error) => apiStatus(error) === 401)
 })
 
@@ -245,15 +261,22 @@ test("backup restore leaves IndexedDB untouched when follow storage is unavailab
 
 test("API scheduler spaces starts and enforces the concurrency limit", async (t) => {
   const { api, clearApiCache } = await server.ssrLoadModule("/src/api.ts")
-  t.after(() => { resetPlatformRuntimeForTests(); clearApiCache() })
+  t.after(() => {
+    resetPlatformRuntimeForTests()
+    clearApiCache()
+  })
   const starts = []
   mockGlobal(t, "navigator", { userAgent: "Linux" })
-  mockGlobal(t, "window", { __TAURI_INTERNALS__: { invoke: (command, { path }) => {
-    assert.equal(command, "api_request")
-    const pending = Promise.withResolvers()
-    starts.push({ path, time: Date.now(), finish: pending.resolve })
-    return pending.promise
-  } } })
+  mockGlobal(t, "window", {
+    __TAURI_INTERNALS__: {
+      invoke: (command, { path }) => {
+        assert.equal(command, "api_request")
+        const pending = Promise.withResolvers()
+        starts.push({ path, time: Date.now(), finish: pending.resolve })
+        return pending.promise
+      },
+    },
+  })
   initializePlatformRuntime()
   const now = Date.now() + 1000
   t.mock.timers.enable({ apis: ["Date", "setTimeout"], now })
@@ -263,7 +286,10 @@ test("API scheduler spaces starts and enforces the concurrency limit", async (t)
   assert.equal(starts.length, 1)
   t.mock.timers.tick(1)
   t.mock.timers.tick(250)
-  assert.deepEqual(starts.map(({ time }) => time - now), [0, 250, 500])
+  assert.deepEqual(
+    starts.map(({ time }) => time - now),
+    [0, 250, 500],
+  )
   t.mock.timers.tick(500)
   assert.equal(starts.length, 3)
   starts[0].finish("[]")
@@ -276,14 +302,23 @@ test("API scheduler spaces starts and enforces the concurrency limit", async (t)
 
 test("GET cache expiry, failure retry and session invalidation preserve transport behavior", async (t) => {
   const { api, clearApiCache, getSettings, updateSettings } = await server.ssrLoadModule("/src/api.ts")
-  t.after(() => { updateSettings({ sessionKey: "" }); resetPlatformRuntimeForTests(); clearApiCache() })
+  t.after(() => {
+    updateSettings({ sessionKey: "" })
+    resetPlatformRuntimeForTests()
+    clearApiCache()
+  })
   const starts = []
   mockGlobal(t, "navigator", { userAgent: "Linux" })
-  mockGlobal(t, "window", { dispatchEvent() {}, __TAURI_INTERNALS__: { invoke: (_command, args) => {
-    const pending = Promise.withResolvers()
-    starts.push({ ...args, ...pending })
-    return pending.promise
-  } } })
+  mockGlobal(t, "window", {
+    dispatchEvent() {},
+    __TAURI_INTERNALS__: {
+      invoke: (_command, args) => {
+        const pending = Promise.withResolvers()
+        starts.push({ ...args, ...pending })
+        return pending.promise
+      },
+    },
+  })
   initializePlatformRuntime()
   t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: Date.now() + 10000 })
 
@@ -315,13 +350,20 @@ test("GET cache expiry, failure retry and session invalidation preserve transpor
 
 test("GET cache evicts the oldest inserted entry at its limit", async (t) => {
   const { api, clearApiCache } = await server.ssrLoadModule("/src/api.ts")
-  t.after(() => { resetPlatformRuntimeForTests(); clearApiCache() })
+  t.after(() => {
+    resetPlatformRuntimeForTests()
+    clearApiCache()
+  })
   const requests = []
   mockGlobal(t, "navigator", { userAgent: "Linux" })
-  mockGlobal(t, "window", { __TAURI_INTERNALS__: { invoke: async (_command, { path }) => {
-    requests.push(path)
-    return "[]"
-  } } })
+  mockGlobal(t, "window", {
+    __TAURI_INTERNALS__: {
+      invoke: async (_command, { path }) => {
+        requests.push(path)
+        return "[]"
+      },
+    },
+  })
   initializePlatformRuntime()
   // Start after the earlier fake-clock test and stay within one TTL window.
   t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: Date.now() + 120000 })
@@ -338,7 +380,10 @@ test("GET cache evicts the oldest inserted entry at its limit", async (t) => {
 
 test("revision requests preserve typed validation errors and encode valid arguments", async (t) => {
   const { api, clearApiCache } = await server.ssrLoadModule("/src/api.ts")
-  t.after(() => { resetPlatformRuntimeForTests(); clearApiCache() })
+  t.after(() => {
+    resetPlatformRuntimeForTests()
+    clearApiCache()
+  })
   const invoke = t.mock.fn(async () => "[]")
   mockGlobal(t, "navigator", { userAgent: "Linux" })
   mockGlobal(t, "window", { __TAURI_INTERNALS__: { invoke } })
@@ -346,7 +391,8 @@ test("revision requests preserve typed validation errors and encode valid argume
   // The earlier cache test advances the fake clock across a full cache window.
   t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: Date.now() + 200000 })
   await assert.rejects(api.postRevisions("fanbox", "42", "a/b"), {
-    name: "InvalidPostContextError", code: "invalid-post-context",
+    name: "InvalidPostContextError",
+    code: "invalid-post-context",
     message: /Invalid post revision context/,
   })
   assert.equal(invoke.mock.callCount(), 0)
@@ -355,11 +401,12 @@ test("revision requests preserve typed validation errors and encode valid argume
 })
 
 test("locale and backup file pickers share native commands and preserve cancellation", async (t) => {
-  const { createMobileServices, createWebServices, createDesktopServices } =
-    await server.ssrLoadModule("/src/platform/families/index.ts")
-  const invoke = t.mock.fn(async (command) => command === "pick_json_file"
-    ? { kind: "selected", name: "es.json", json: "{}" }
-    : { kind: "cancelled" })
+  const { createMobileServices, createWebServices, createDesktopServices } = await server.ssrLoadModule(
+    "/src/platform/families/index.ts",
+  )
+  const invoke = t.mock.fn(async (command) =>
+    command === "pick_json_file" ? { kind: "selected", name: "es.json", json: "{}" } : { kind: "cancelled" },
+  )
   mockGlobal(t, "window", { __TAURI_INTERNALS__: { invoke } })
   const mobile = createMobileServices("android")
   const desktop = createDesktopServices()
@@ -369,23 +416,30 @@ test("locale and backup file pickers share native commands and preserve cancella
   assert.equal((await desktop.userFiles.open("backup")).kind, "selected")
   assert.deepEqual(await mobile.userFiles.save("backup", "backup.json", "{}"), { kind: "cancelled" })
   assert.deepEqual(await desktop.userFiles.save("log", "log.txt", "message"), { kind: "cancelled" })
-  assert.deepEqual(invoke.mock.calls.map(({ arguments: args }) => args.slice(0, 2)), [
-    ["pick_json_file", { purpose: "locale" }],
-    ["save_user_file", { purpose: "locale", filename: "es.json", text: "{}" }],
-    ["pick_json_file", { purpose: "backup" }],
-    ["save_user_file", { purpose: "backup", filename: "backup.json", text: "{}" }],
-    ["save_user_file", { purpose: "log", filename: "log.txt", text: "message" }],
-  ])
+  assert.deepEqual(
+    invoke.mock.calls.map(({ arguments: args }) => args.slice(0, 2)),
+    [
+      ["pick_json_file", { purpose: "locale" }],
+      ["save_user_file", { purpose: "locale", filename: "es.json", text: "{}" }],
+      ["pick_json_file", { purpose: "backup" }],
+      ["save_user_file", { purpose: "backup", filename: "backup.json", text: "{}" }],
+      ["save_user_file", { purpose: "log", filename: "log.txt", text: "message" }],
+    ],
+  )
   assert.equal(createWebServices().localePicker, undefined)
   assert.equal(typeof desktop.localePicker.open, "function")
   assert.equal(createWebServices().userFiles, undefined)
 })
 
 test("mobile standard backup and log use the app documents directory", async (t) => {
-  const { createMobileServices, createDesktopServices } = await server.ssrLoadModule("/src/platform/families/index.ts")
-  const invoke = t.mock.fn(async (command) => command === "pick_json_file"
-    ? { kind: "missing" }
-    : { kind: "saved", path: "Logs/pawkemoviewer-log.txt" })
+  const { createMobileServices, createDesktopServices } = await server.ssrLoadModule(
+    "/src/platform/families/index.ts",
+  )
+  const invoke = t.mock.fn(async (command) =>
+    command === "pick_json_file"
+      ? { kind: "missing" }
+      : { kind: "saved", path: "Logs/pawkemoviewer-log.txt" },
+  )
   mockGlobal(t, "window", { __TAURI_INTERNALS__: { invoke } })
   assert.equal(createDesktopServices().userFiles.appDirectory, undefined)
   for (const os of ["android", "ios"]) {
@@ -396,10 +450,19 @@ test("mobile standard backup and log use the app documents directory", async (t)
   }
   const expected = [
     ["pick_json_file", { purpose: "backup", appDirectory: true }],
-    ["save_user_file", { purpose: "backup", filename: "pawkemoviewer-backup.json", text: "{}", appDirectory: true }],
-    ["save_user_file", { purpose: "log", filename: "pawkemoviewer-log.txt", text: "sample", appDirectory: true }],
+    [
+      "save_user_file",
+      { purpose: "backup", filename: "pawkemoviewer-backup.json", text: "{}", appDirectory: true },
+    ],
+    [
+      "save_user_file",
+      { purpose: "log", filename: "pawkemoviewer-log.txt", text: "sample", appDirectory: true },
+    ],
   ]
-  assert.deepEqual(invoke.mock.calls.map(({ arguments: args }) => args.slice(0, 2)), [...expected, ...expected])
+  assert.deepEqual(
+    invoke.mock.calls.map(({ arguments: args }) => args.slice(0, 2)),
+    [...expected, ...expected],
+  )
 })
 
 test("app-specific language export routes Android and iOS to native IPC", async (t) => {
@@ -410,7 +473,8 @@ test("app-specific language export routes Android and iOS to native IPC", async 
   const result = await createMobileServices("android").localePicker.saveToAppDirectory("es", "{}")
   assert.equal(result.path, "/app/Documents/Languages/es.json")
   assert.deepEqual(invoke.mock.calls[0].arguments.slice(0, 2), [
-    "save_locale_file_to_app_directory", { code: "es", json: "{}" },
+    "save_locale_file_to_app_directory",
+    { code: "es", json: "{}" },
   ])
 })
 

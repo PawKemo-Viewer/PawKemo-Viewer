@@ -1,4 +1,4 @@
-name: macOS Build
+name: Build macOS
 run-name: ${{ github.workflow }} - ${{ inputs.release == true && 'release' || 'debug' }} - ${{ github.ref_name }}
 
 on:
@@ -34,36 +34,41 @@ jobs:
       VITE_BUILD_COMMIT: ${{ github.sha }}
 
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: 製品版と起動検証の同時指定を拒否
+      - name: Validate build inputs
         if: inputs.release && inputs.installed_smoke
         run: |
           echo "installed_smoke requires a debug build" >&2
           exit 1
 
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24
           cache: npm
 
-      - name: 開発版のバージョン
+      - name: Set development version
         if: inputs.release != true
         shell: bash
         run: node scripts/dev-version.mjs
 
-      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           # Cargo.toml の rust-version と揃える
           toolchain: "1.100.0"
 
-      - run: npm ci
-      - run: npm run icons:generate
+      - name: Install dependencies
+        run: npm ci
+      - name: Generate native app icons
+        run: npm run icons:generate
 
-      - name: Tauri をビルド
+      - name: Build Tauri app
         shell: bash
         env:
           BUILD_MODE: ${{ inputs.release == true && 'release' || 'debug' }}
@@ -76,7 +81,7 @@ jobs:
             npx tauri build --features debug-diag
           fi
 
-      - name: macOS のアプリをアーカイブ
+      - name: Archive macOS app
         env:
           BUILD_MODE: ${{ inputs.release == true && 'release' || 'debug' }}
         run: |
@@ -96,18 +101,20 @@ jobs:
           tar -czf "artifacts/$archive" \
             -C src-tauri/target/release/bundle/macos PawKemoViewer.app
 
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: PawKemoViewer-macos
           path: artifacts/*
           if-no-files-found: error
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         if: inputs.installed_smoke
         with:
           python-version: "3.12"
 
-      - name: macOS に配置して起動
+      - name: Verify macOS installation and launch
         if: inputs.installed_smoke
         timeout-minutes: 12
         env:
@@ -133,16 +140,18 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
 
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+      - name: Download build artifacts
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           name: PawKemoViewer-macos
           path: artifacts
 
-      - name: GitHub Releases に公開
+      - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           BUILD_MODE: ${{ inputs.release == true && 'release' || 'debug' }}

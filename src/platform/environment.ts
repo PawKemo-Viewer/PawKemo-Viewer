@@ -1,6 +1,6 @@
 /**
  * プラットフォーム固有処理と共通インターフェースの分離
- * 
+ *
  * JHenTai / EhViewer / FANBOX Viewer の実測知見に基づくクロスプラットフォーム設計:
  * - デスクトップ (Windows/macOS/Linux) ⇔ モバイル (Android/iOS) の判別
  * - Layout Mode (デスクトップ: 左アイコンレール / モバイル: ボトムナビ)
@@ -38,12 +38,18 @@ function isDesktop(): boolean {
 export function getPlatformName(): string {
   const p = getPlatform()
   switch (p) {
-    case "android": return "Android"
-    case "windows": return "Windows"
-    case "macos": return "macOS"
-    case "linux": return "Linux"
-    case "ios": return "iOS"
-    default: return "Web / Unknown"
+    case "android":
+      return "Android"
+    case "windows":
+      return "Windows"
+    case "macos":
+      return "macOS"
+    case "linux":
+      return "Linux"
+    case "ios":
+      return "iOS"
+    default:
+      return "Web / Unknown"
   }
 }
 
@@ -111,7 +117,11 @@ export function extractCreatorFromText(text: string): ExtractedCreator | null {
 
   // https://www.patreon.com/m/slug または https://www.patreon.com/slug
   const patSlug = t.match(/https?:\/\/(?:www\.)?patreon\.com\/(?:m\/)?([a-zA-Z0-9_-]+)/i)
-  if (patSlug && patSlug[1] && !["home", "join", "login", "signup", "settings"].includes(patSlug[1].toLowerCase())) {
+  if (
+    patSlug &&
+    patSlug[1] &&
+    !["home", "join", "login", "signup", "settings"].includes(patSlug[1].toLowerCase())
+  ) {
     return { service: "patreon", idOrSlug: patSlug[1].toLowerCase(), originalUrl: t }
   }
 

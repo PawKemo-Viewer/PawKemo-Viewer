@@ -14,9 +14,11 @@ const server = await createServer({
 after(() => server.close())
 
 const { PostLightbox } = await server.ssrLoadModule("/src/components/PostLightbox.tsx")
-const { ShortcutHelp, SHORTCUT_GROUPS, shortcutDialogAction } =
-  await server.ssrLoadModule("/src/components/ShortcutHelp.tsx")
-const { routeDocumentTitle, routeLabelKey, routePageLabel } = await server.ssrLoadModule("/src/route-label.ts")
+const { ShortcutHelp, SHORTCUT_GROUPS, shortcutDialogAction } = await server.ssrLoadModule(
+  "/src/components/ShortcutHelp.tsx",
+)
+const { routeDocumentTitle, routeLabelKey, routePageLabel } =
+  await server.ssrLoadModule("/src/route-label.ts")
 const { t } = await server.ssrLoadModule("/src/i18n.ts")
 
 function renderLightbox(overrides = {}) {

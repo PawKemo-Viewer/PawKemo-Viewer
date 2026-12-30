@@ -41,7 +41,11 @@ export function PostLightbox({
         <img src={src} alt={file.name} onClick={(event) => event.stopPropagation()} />
       )}
       <div className="lightbox-caption" onClick={(event) => event.stopPropagation()}>
-        {total > 1 && <span className="lightbox-pos">{index + 1} / {total}</span>}
+        {total > 1 && (
+          <span className="lightbox-pos">
+            {index + 1} / {total}
+          </span>
+        )}
         <button
           className="btn"
           onClick={() => hasPrev && onNavigate(index - 1)}

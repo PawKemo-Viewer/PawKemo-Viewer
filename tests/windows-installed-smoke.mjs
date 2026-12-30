@@ -40,17 +40,19 @@ try {
           resolve(reply.result.result.value)
         }
       })
-      socket.send(JSON.stringify({
-        id: request,
-        method: "Runtime.evaluate",
-        params: {
-          expression: `(() => {
+      socket.send(
+        JSON.stringify({
+          id: request,
+          method: "Runtime.evaluate",
+          params: {
+            expression: `(() => {
             const approval = document.querySelector(".age-gate button.btn-primary");
             if (approval) approval.click();
             return Boolean(document.querySelector('input[type="search"]'));
           })()`,
-        },
-      }))
+          },
+        }),
+      )
     })
     if (result) {
       console.log("Installed Windows WebView shows Home")

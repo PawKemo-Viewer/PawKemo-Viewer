@@ -31,8 +31,6 @@ export function DeveloperDiagnostics() {
     }
   }
 
-
-
   return (
     <>
       <div className="setting-subsection">
@@ -40,14 +38,28 @@ export function DeveloperDiagnostics() {
         <p className="small">{t("settings.developerSessionDesc")}</p>
         <label className="field">
           <span>{t("settings.sessionLabel")}</span>
-          <input type="password" value={sessionKey} onChange={(event) => setSessionKey(event.target.value)} placeholder={t("settings.sessionPlaceholder")} autoComplete="off" />
+          <input
+            type="password"
+            value={sessionKey}
+            onChange={(event) => setSessionKey(event.target.value)}
+            placeholder={t("settings.sessionPlaceholder")}
+            autoComplete="off"
+          />
           <small>{t("settings.sessionHelp")}</small>
         </label>
         <div className="settings-actions">
-          <button className="btn" onClick={() => void testSession()}>{t("settings.testSession")}</button>
-          <button className="btn btn-primary" onClick={saveSession}>{t("settings.save")}</button>
+          <button className="btn" onClick={() => void testSession()}>
+            {t("settings.testSession")}
+          </button>
+          <button className="btn btn-primary" onClick={saveSession}>
+            {t("settings.save")}
+          </button>
           {saved && <span className="ok">{t("settings.saved")}</span>}
-          {testResult && <span className="small" role="status">{testResult}</span>}
+          {testResult && (
+            <span className="small" role="status">
+              {testResult}
+            </span>
+          )}
         </div>
       </div>
     </>

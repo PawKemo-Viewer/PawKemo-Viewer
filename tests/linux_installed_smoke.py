@@ -56,7 +56,9 @@ def run():
                     if matches:
                         api_status = int(matches[-1][0])
                     if webview_ready and api_status == 200:
-                        print("PASS: installed Linux WebView shows Home and the native public posts request returned HTTP 200")
+                        print(
+                            "PASS: installed Linux WebView shows Home and the native public posts request returned HTTP 200"
+                        )
                         return
                     time.sleep(1)
                 raise SystemExit(

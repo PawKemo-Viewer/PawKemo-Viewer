@@ -99,23 +99,44 @@ if (!skipApk) {
   execFileSync(
     "keytool",
     [
-      "-genkeypair", "-v", "-keystore", apkPath, "-storetype", "PKCS12",
-      "-alias", alias, "-keyalg", "RSA", "-keysize", keySize,
-      "-validity", validity, "-dname", dname,
-      "-storepass", password, "-keypass", password,
+      "-genkeypair",
+      "-v",
+      "-keystore",
+      apkPath,
+      "-storetype",
+      "PKCS12",
+      "-alias",
+      alias,
+      "-keyalg",
+      "RSA",
+      "-keysize",
+      keySize,
+      "-validity",
+      validity,
+      "-dname",
+      dname,
+      "-storepass",
+      password,
+      "-keypass",
+      password,
     ],
     { stdio: "inherit" },
   )
-  const list = execFileSync(
-    "keytool",
-    ["-list", "-v", "-keystore", apkPath, "-storepass", password],
-    { encoding: "utf8" },
-  )
+  const list = execFileSync("keytool", ["-list", "-v", "-keystore", apkPath, "-storepass", password], {
+    encoding: "utf8",
+  })
   const sha256 = list.match(/SHA256:\s*([0-9A-F:]+)/i)?.[1] ?? ""
   writeFileSync(join(outDir, "android-keystore.b64"), readFileSync(apkPath).toString("base64"))
-  writeFileSync(infoPath, JSON.stringify({
-    apk: { path: apkPath, alias, sha256, keySize: Number(keySize), validityDays: Number(validity) },
-  }, null, 2) + "\n")
+  writeFileSync(
+    infoPath,
+    JSON.stringify(
+      {
+        apk: { path: apkPath, alias, sha256, keySize: Number(keySize), validityDays: Number(validity) },
+      },
+      null,
+      2,
+    ) + "\n",
+  )
   console.log(`APK keystore: ${apkPath}`)
   console.log(`APK SHA-256: ${sha256}`)
 }
@@ -131,21 +152,41 @@ if (!skipGpg) {
   mkdirSync(home, { recursive: true })
   const env = { ...process.env, GNUPGHOME: home }
   const gpg = (gpgArgs, options = {}) =>
-    execFileSync("gpg", ["--batch", "--pinentry-mode", "loopback", "--passphrase", password, ...gpgArgs], { env, ...options })
+    execFileSync("gpg", ["--batch", "--pinentry-mode", "loopback", "--passphrase", password, ...gpgArgs], {
+      env,
+      ...options,
+    })
   const uid = `${gpgName} <${gpgEmail}>`
   gpg(["--quick-generate-key", uid, "rsa4096", "sign", gpgExpire], { stdio: "inherit" })
   const listing = gpg(["--list-secret-keys", "--with-colons"], { encoding: "utf8" })
-  const fingerprint = listing.split("\n").find(line => line.startsWith("fpr:"))?.split(":")[9]
+  const fingerprint = listing
+    .split("\n")
+    .find((line) => line.startsWith("fpr:"))
+    ?.split(":")[9]
   if (!fingerprint) fail("Could not read the GPG fingerprint.")
   writeFileSync(join(outDir, "linux-repo-private.asc"), gpg(["--armor", "--export-secret-keys", fingerprint]))
   writeFileSync(join(outDir, "linux-repo-public.asc"), gpg(["--armor", "--export", fingerprint]))
-  writeFileSync(join(outDir, "linux-repo-private.b64"), readFileSync(join(outDir, "linux-repo-private.asc")).toString("base64"))
+  writeFileSync(
+    join(outDir, "linux-repo-private.b64"),
+    readFileSync(join(outDir, "linux-repo-private.asc")).toString("base64"),
+  )
   writeFileSync(join(outDir, "linux-repo-key-id.txt"), `${fingerprint}\n`)
   const current = existsSync(infoPath) ? JSON.parse(readFileSync(infoPath, "utf8")) : {}
-  writeFileSync(infoPath, JSON.stringify({
-    ...current,
-    linuxRepo: { fingerprint, privateKey: join(outDir, "linux-repo-private.asc"), publicKey: join(outDir, "linux-repo-public.asc") },
-  }, null, 2) + "\n")
+  writeFileSync(
+    infoPath,
+    JSON.stringify(
+      {
+        ...current,
+        linuxRepo: {
+          fingerprint,
+          privateKey: join(outDir, "linux-repo-private.asc"),
+          publicKey: join(outDir, "linux-repo-public.asc"),
+        },
+      },
+      null,
+      2,
+    ) + "\n",
+  )
   console.log(`GPG fingerprint: ${fingerprint}`)
 }
 

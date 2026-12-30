@@ -4,12 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { getSettings, updateSettings, api, apiStatus, SETTINGS_CHANGED_EVENT } from "../api"
 import { getThumbnailCacheLimit, trimThumbnailCache } from "../post-thumbnail-cache"
 import { clearCreatorCache, creatorCacheInfo, type CreatorCacheInfo } from "../db"
-import {
-  getLogEntries,
-  clearLog,
-  formatLog,
-  logInfo,
-} from "../log"
+import { getLogEntries, clearLog, formatLog, logInfo } from "../log"
 import { DEBUG_DIAG } from "../build-flags"
 import { navigate, goBack } from "../router"
 import type { LayoutMode, ResolvedLayout } from "../platform/environment"
@@ -17,14 +12,7 @@ import { getSettingsGroups, SettingsNavigation } from "../components/SettingsNav
 import { applyBackup, buildBackup, MAX_BACKUP_BYTES } from "../backup"
 import { stripSessionFromBackup } from "../domain/backup-secrets"
 import { clearIconCache, creatorIconInfo } from "../icons"
-import {
-  t,
-  loadLocale,
-  availableLocales,
-  secondaryLocaleFolder,
-  type Locale,
-  type LocaleInfo,
-} from "../i18n"
+import { t, loadLocale, availableLocales, secondaryLocaleFolder, type Locale, type LocaleInfo } from "../i18n"
 import { getPlatformRuntime } from "../platform/runtime"
 import { applyHttpUserAgent, type UserAgentMode } from "../http-user-agent"
 import { AccountSection, type LoginStatus } from "../components/settings/AccountSection"
@@ -44,9 +32,10 @@ export function SettingsPage({ layout, section }: { layout: ResolvedLayout; sect
   const appDirectory = services.userFiles?.appDirectory
   const mobileFolderLabel = t(platform.os === "ios" ? "settings.appFilesIos" : "settings.appFilesAndroid")
   const secondaryFolder = secondaryLocaleFolder()
-  const folderLabel = secondaryFolder && platform.isNative && platform.os === "ios"
-    ? t("settings.localeFolderIos")
-    : secondaryFolder.replace(/^.*\/(Android\/data\/)/, "$1")
+  const folderLabel =
+    secondaryFolder && platform.isNative && platform.os === "ios"
+      ? t("settings.localeFolderIos")
+      : secondaryFolder.replace(/^.*\/(Android\/data\/)/, "$1")
 
   const [theme, setTheme] = useState<"dark" | "light">(s.theme)
   const [layoutMode, setLayoutModeState] = useState(s.layoutMode || "auto")
@@ -76,10 +65,15 @@ export function SettingsPage({ layout, section }: { layout: ResolvedLayout; sect
 
   useEffect(() => {
     const versionRequest = services.nativeApp?.version()
-    if (versionRequest) versionRequest.then(setAppVersion).catch(() => setAppVersion(t("settings.loadFailed")))
+    if (versionRequest)
+      versionRequest.then(setAppVersion).catch(() => setAppVersion(t("settings.loadFailed")))
     else setAppVersion(t("settings.loadFailed"))
-    creatorCacheInfo().then(setCache).catch(() => setCache(null))
-    creatorIconInfo().then(setIconCache).catch(() => setIconCache(null))
+    creatorCacheInfo()
+      .then(setCache)
+      .catch(() => setCache(null))
+    creatorIconInfo()
+      .then(setIconCache)
+      .catch(() => setIconCache(null))
   }, [services.nativeApp])
 
   // 保存済みセッションを検証し、セッション変更後も表示を更新する。
@@ -95,12 +89,15 @@ export function SettingsPage({ layout, section }: { layout: ResolvedLayout; sect
         return
       }
       setLoginStatus("checking")
-      api.accountFavorites("artist", sessionKey, false).then(() => {
-        if (active && getSettings().sessionKey === sessionKey) setLoginStatus("loggedIn")
-      }).catch((e) => {
-        if (!active || getSettings().sessionKey !== sessionKey) return
-        setLoginStatus(apiStatus(e) === 401 ? "loggedOut" : "unknown")
-      })
+      api
+        .accountFavorites("artist", sessionKey, false)
+        .then(() => {
+          if (active && getSettings().sessionKey === sessionKey) setLoginStatus("loggedIn")
+        })
+        .catch((e) => {
+          if (!active || getSettings().sessionKey !== sessionKey) return
+          setLoginStatus(apiStatus(e) === 401 ? "loggedOut" : "unknown")
+        })
     }
     verifySession(true)
     const onSettingsChanged = () => verifySession()
@@ -176,7 +173,9 @@ export function SettingsPage({ layout, section }: { layout: ResolvedLayout; sect
       }
       setLocaleFolderResult(t(exported ? "settings.localeFolderExported" : "settings.localeFolderUpdated"))
     } catch (error) {
-      setLocaleFolderResult(t("settings.failedMsg", { msg: error instanceof Error ? error.message : String(error) }))
+      setLocaleFolderResult(
+        t("settings.failedMsg", { msg: error instanceof Error ? error.message : String(error) }),
+      )
     } finally {
       setFilePickerBusy(false)
     }
@@ -223,10 +222,17 @@ export function SettingsPage({ layout, section }: { layout: ResolvedLayout; sect
 
   const describeExportPath = (path: string, inAppFolder: boolean) => {
     if (!inAppFolder) return path
-    return platform.os === "ios" ? `${mobileFolderLabel} / ${path}` : path.replace(/^.*\/(Android\/data\/)/, "$1")
+    return platform.os === "ios"
+      ? `${mobileFolderLabel} / ${path}`
+      : path.replace(/^.*\/(Android\/data\/)/, "$1")
   }
 
-  const saveUserFile = async (purpose: "backup" | "log", filename: string, text: string, chooseLocation: boolean) => {
+  const saveUserFile = async (
+    purpose: "backup" | "log",
+    filename: string,
+    text: string,
+    chooseLocation: boolean,
+  ) => {
     if (appDirectory && !chooseLocation) return appDirectory.save(purpose, filename, text)
     if (services.userFiles) return services.userFiles.save(purpose, filename, text)
     if (!services.files) throw new Error("File export service unavailable")
@@ -252,9 +258,14 @@ export function SettingsPage({ layout, section }: { layout: ResolvedLayout; sect
       } catch {
         /* ファイル保存の結果を優先する */
       }
-      setBackupResult(result.path
-        ? t("settings.exported", { path: describeExportPath(result.path, Boolean(appDirectory && !chooseLocation)), clip })
-        : t("settings.backupSaved", { clip }))
+      setBackupResult(
+        result.path
+          ? t("settings.exported", {
+              path: describeExportPath(result.path, Boolean(appDirectory && !chooseLocation)),
+              clip,
+            })
+          : t("settings.backupSaved", { clip }),
+      )
       logInfo("バックアップを書き出しました")
     } catch (e) {
       setBackupResult(t("settings.exportFailed", { msg: e instanceof Error ? e.message : String(e) }))
@@ -272,7 +283,9 @@ export function SettingsPage({ layout, section }: { layout: ResolvedLayout; sect
         if (file.size > MAX_BACKUP_BYTES) throw new Error(t("settings.backupTooLarge"))
         await doImport(new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer()))
       } else {
-        const result = fromAppFolder ? await appDirectory?.openBackup() : await services.userFiles?.open("backup")
+        const result = fromAppFolder
+          ? await appDirectory?.openBackup()
+          : await services.userFiles?.open("backup")
         if (result?.kind === "missing") setBackupResult(t("settings.backupMissing"))
         if (result?.kind === "selected") await doImport(result.json)
       }
@@ -338,9 +351,14 @@ export function SettingsPage({ layout, section }: { layout: ResolvedLayout; sect
     try {
       const result = await saveUserFile("log", "pawkemoviewer-log.txt", formatLog(), chooseLocation)
       if (result.kind === "saved") {
-        setLogResult(result.path
-          ? t("settings.exported", { path: describeExportPath(result.path, Boolean(appDirectory && !chooseLocation)), clip: "" })
-          : t("settings.logSaved"))
+        setLogResult(
+          result.path
+            ? t("settings.exported", {
+                path: describeExportPath(result.path, Boolean(appDirectory && !chooseLocation)),
+                clip: "",
+              })
+            : t("settings.logSaved"),
+        )
       }
     } catch (e) {
       setLogResult(t("settings.exportFailed", { msg: e instanceof Error ? e.message : String(e) }))
@@ -383,19 +401,26 @@ export function SettingsPage({ layout, section }: { layout: ResolvedLayout; sect
     <div className="page settings">
       <h1 className="page-title">{t("settings.title")}</h1>
       {mobile && activeSection && (
-        <button className="btn btn-ghost settings-back" onClick={() => {
-          goBack("/settings", "/settings")
-          window.scrollTo(0, 0)
-        }}>
+        <button
+          className="btn btn-ghost settings-back"
+          onClick={() => {
+            goBack("/settings", "/settings")
+            window.scrollTo(0, 0)
+          }}
+        >
           <span aria-hidden="true">←</span> {t("settings.sections")}
         </button>
       )}
       <div className="settings-layout">
         {(!mobile || !activeSection) && (
-          <SettingsNavigation groups={groups} activeSection={activeSection} onSelect={(id) => {
-            navigate("/settings?section=" + id, !mobile && validSection !== null)
-            window.scrollTo(0, 0)
-          }} />
+          <SettingsNavigation
+            groups={groups}
+            activeSection={activeSection}
+            onSelect={(id) => {
+              navigate("/settings?section=" + id, !mobile && validSection !== null)
+              window.scrollTo(0, 0)
+            }}
+          />
         )}
         <div className="settings-panels" hidden={!activeSection}>
           <AccountSection

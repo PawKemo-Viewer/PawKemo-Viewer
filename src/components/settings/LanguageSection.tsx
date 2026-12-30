@@ -59,7 +59,11 @@ export function LanguageSection({
           </button>
         )}
       </div>
-      {result && <span className="small" role="status">{result}</span>}
+      {result && (
+        <span className="small" role="status">
+          {result}
+        </span>
+      )}
     </SettingsSection>
   )
 }

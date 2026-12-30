@@ -54,7 +54,9 @@
   justify-content: center;
   gap: var(--space-xs);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
 .nav-rail-btn:hover {
@@ -188,7 +190,8 @@
   width: 100%;
   max-width: 1100px;
   margin: 0 auto;
-  padding: var(--space-lg) var(--space-lg) calc(var(--space-5xl) + var(--space-md) + env(safe-area-inset-bottom));
+  padding: var(--space-lg) var(--space-lg)
+    calc(var(--space-5xl) + var(--space-md) + env(safe-area-inset-bottom));
 }
 .content.content-naked {
   padding-bottom: var(--space-xl);

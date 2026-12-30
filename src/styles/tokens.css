@@ -10,20 +10,20 @@
   --font-sans: "DM Sans", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", Meiryo, system-ui, sans-serif;
   --font-mono: ui-monospace, Consolas, monospace;
   --bg: #111214;
-  --bg2: #1A1C1F;
-  --bg3: #272A2F;
-  --fg: #F5F3EF;
-  --fg2: #A9ABB2;
-  --accent: #E89578;
-  --accent2: #7FB8B0;
-  --danger: #FF8F8A;
-  --on-accent: #1A1310;
-  --accent-surface: #34231D;
-  --surface-border: #2E3136;
+  --bg2: #1a1c1f;
+  --bg3: #272a2f;
+  --fg: #f5f3ef;
+  --fg2: #a9abb2;
+  --accent: #e89578;
+  --accent2: #7fb8b0;
+  --danger: #ff8f8a;
+  --on-accent: #1a1310;
+  --accent-surface: #34231d;
+  --surface-border: #2e3136;
   --surface-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
   --shadow-lift: 0 10px 28px rgba(0, 0, 0, 0.22);
-  --success: #6FCF97;
-  --warn: #E8B664;
+  --success: #6fcf97;
+  --warn: #e8b664;
   --radius-sm: 6px;
   --radius: 10px;
   --radius-lg: 14px;
@@ -62,21 +62,21 @@
 
 /* ライトテーマ (設定 → 表示 で切替) */
 :root[data-theme="light"] {
-  --bg: #F7F5F2;
-  --bg2: #FFFFFF;
-  --bg3: #ECEAE5;
-  --fg: #16181B;
-  --fg2: #62666D;
-  --accent: #A94730;
-  --accent2: #2E6E68;
-  --danger: #B3261E;
-  --on-accent: #FFFFFF;
-  --accent-surface: #F3E7E1;
-  --surface-border: #E2DED8;
+  --bg: #f7f5f2;
+  --bg2: #ffffff;
+  --bg3: #eceae5;
+  --fg: #16181b;
+  --fg2: #62666d;
+  --accent: #a94730;
+  --accent2: #2e6e68;
+  --danger: #b3261e;
+  --on-accent: #ffffff;
+  --accent-surface: #f3e7e1;
+  --surface-border: #e2ded8;
   --surface-shadow: 0 1px 2px rgba(22, 24, 27, 0.06);
   --shadow-lift: 0 10px 26px rgba(22, 24, 27, 0.09);
-  --success: #237A57;
-  --warn: #8A5A12;
+  --success: #237a57;
+  --warn: #8a5a12;
   color-scheme: light;
 }
 

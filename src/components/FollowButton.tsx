@@ -22,7 +22,9 @@ export function FollowButton({ service, id }: { service: string; id: string }) {
       // 保存経路を一本化し、メモリ上の一覧と localStorage をずらさない
       updateFollowName(service, id, row.name)
     })
-    return () => { alive = false }
+    return () => {
+      alive = false
+    }
   }, [service, id])
 
   const onToggle = useCallback(async () => {

@@ -2,16 +2,14 @@ export const MAX_LOCALE_BYTES = 1024 * 1024
 
 export type LocaleDict = Record<string, string>
 export type LocaleIssue =
-  | { kind: "json" | "size" | "empty" }
-  | { kind: "value" | "unknown" | "missing" | "variables"; key: string }
+  { kind: "json" | "size" | "empty" } | { kind: "value" | "unknown" | "missing" | "variables"; key: string }
 
-type Validation =
-  | { dictionary: LocaleDict; issues: [] }
-  | { dictionary: null; issues: LocaleIssue[] }
+type Validation = { dictionary: LocaleDict; issues: [] } | { dictionary: null; issues: LocaleIssue[] }
 
 function variables(text: string): string {
-  const names = [...text.matchAll(/\{\{\s*-?\s*([^{}]+?)\s*\}\}/g)]
-    .map(([, expression]) => expression.split(",", 1)[0].trim())
+  const names = [...text.matchAll(/\{\{\s*-?\s*([^{}]+?)\s*\}\}/g)].map(([, expression]) =>
+    expression.split(",", 1)[0].trim(),
+  )
   return JSON.stringify([...new Set(names)].sort())
 }
 

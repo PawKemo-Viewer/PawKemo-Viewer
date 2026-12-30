@@ -19,10 +19,17 @@ export interface KeyValueStorage {
 /** Storage areas are resolved by native platform APIs, not hard-coded paths. */
 export type StorageArea = "primary-private" | "secondary-accessible"
 export interface StorageLocationService {
-  resolve(area: StorageArea, purpose: "logs" | "locales" | "exports" | "backup" | "general"): Promise<string | null>
+  resolve(
+    area: StorageArea,
+    purpose: "logs" | "locales" | "exports" | "backup" | "general",
+  ): Promise<string | null>
 }
 
-export interface LocaleFileSet { dir: string; files: { code: string; json: string }[]; invalid: string[] }
+export interface LocaleFileSet {
+  dir: string
+  files: { code: string; json: string }[]
+  invalid: string[]
+}
 export interface LocaleService {
   listExternal(): Promise<LocaleFileSet | null>
   listSecondary?(): Promise<LocaleFileSet | null>
@@ -65,13 +72,17 @@ export interface LifecycleService {
   exit(): Promise<void>
 }
 
-export interface LoggingService { append(line: string): void }
+export interface LoggingService {
+  append(line: string): void
+}
 
 export interface PermissionService {
   request(permission: string): Promise<boolean>
 }
 
-export interface IndexedDatabaseService { open(name: string, version: number, upgrade: (db: IDBDatabase) => void): Promise<IDBDatabase> }
+export interface IndexedDatabaseService {
+  open(name: string, version: number, upgrade: (db: IDBDatabase) => void): Promise<IDBDatabase>
+}
 
 export interface PawchiveApiRequest {
   path: string
@@ -127,7 +138,11 @@ export interface NativeAppService {
 }
 
 /** Service integration points; optional until each migration is completed. */
-export interface SessionStorageService { get(key: string): string | null; set(key: string, value: string): void; remove(key: string): void }
+export interface SessionStorageService {
+  get(key: string): string | null
+  set(key: string, value: string): void
+  remove(key: string): void
+}
 
 export interface PlatformServices {
   indexedDatabase?: IndexedDatabaseService

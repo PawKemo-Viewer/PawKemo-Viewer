@@ -78,9 +78,7 @@ export function loadFavoritePosts(force = false): void {
     try {
       const list = await api.accountFavorites("post")
       if (seq !== requestSeq || getSettings().sessionKey !== sessionKey) return
-      favoritePostKeys = new Set(
-        list.filter((p) => p.service && p.id).map((p) => key(p.service!, p.id!)),
-      )
+      favoritePostKeys = new Set(list.filter((p) => p.service && p.id).map((p) => key(p.service!, p.id!)))
       cachedSessionKey = sessionKey
       fetchedAt = Date.now()
       notify()

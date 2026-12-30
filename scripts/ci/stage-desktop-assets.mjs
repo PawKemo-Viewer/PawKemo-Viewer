@@ -9,8 +9,9 @@ const names = {
 if (!names || !["release", "debug"].includes(mode) || !source || !destination) {
   throw new Error("Usage: stage-desktop-assets.mjs <desktop|macos> <release|debug> <source> <destination>")
 }
-const files = readdirSync(source, { recursive: true, withFileTypes: true })
-  .filter(entry => entry.isFile() && Object.hasOwn(names, entry.name.split(".").at(-1)))
+const files = readdirSync(source, { recursive: true, withFileTypes: true }).filter(
+  (entry) => entry.isFile() && Object.hasOwn(names, entry.name.split(".").at(-1)),
+)
 if (!files.length) throw new Error("No desktop packages found")
 
 mkdirSync(destination, { recursive: true })

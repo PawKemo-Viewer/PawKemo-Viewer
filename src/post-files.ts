@@ -2,8 +2,14 @@ import type { PawFile, PawPost } from "./types"
 
 /** FANBOX の作品カバー画像 (cover.jpeg) か。ファイル名・パス末尾で判定する */
 export function isFanboxCoverFile(f: PawFile): boolean {
-  const name = String(f.name || "").trim().toLowerCase()
-  const pathName = String(f.path || "").split(/[\\/?#]/).pop()?.toLowerCase() || ""
+  const name = String(f.name || "")
+    .trim()
+    .toLowerCase()
+  const pathName =
+    String(f.path || "")
+      .split(/[\\/?#]/)
+      .pop()
+      ?.toLowerCase() || ""
   return name === "cover.jpeg" || pathName === "cover.jpeg"
 }
 

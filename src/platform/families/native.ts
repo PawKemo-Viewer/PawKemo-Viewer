@@ -2,7 +2,16 @@ import { invoke } from "@tauri-apps/api/core"
 import { getVersion } from "@tauri-apps/api/app"
 import { listen } from "@tauri-apps/api/event"
 import { DEBUG_DIAG } from "../../build-flags"
-import type { DownloadService, ExternalPageDownload, UserFilePicker, LocalePicker, LocaleFileSet, LocaleService, PlatformServices, StorageLocationService } from "../contracts"
+import type {
+  DownloadService,
+  ExternalPageDownload,
+  UserFilePicker,
+  LocalePicker,
+  LocaleFileSet,
+  LocaleService,
+  PlatformServices,
+  StorageLocationService,
+} from "../contracts"
 import type { DownloadProgress } from "../../domain/download"
 import { browserStorage, clipboard, indexedDatabase } from "./browser"
 
@@ -18,12 +27,14 @@ const locale: LocaleService = {
   listExternal: () => listLocaleFiles("list_locale_files"),
   listSecondary: () => listLocaleFiles("list_secondary_locale_files"),
   exportToFolder: (code, json) => invoke<boolean>("export_locale_to_folder", { code, json }),
-  ...(DEBUG_DIAG ? {
-    write: async (code: string, json: string, replaceExisting?: boolean) => {
-      await invoke("write_locale_file", { code, json, replaceExisting })
-    },
-    delete: (code: string) => invoke<boolean>("delete_locale_file", { code }),
-  } : {}),
+  ...(DEBUG_DIAG
+    ? {
+        write: async (code: string, json: string, replaceExisting?: boolean) => {
+          await invoke("write_locale_file", { code, json, replaceExisting })
+        },
+        delete: (code: string) => invoke<boolean>("delete_locale_file", { code }),
+      }
+    : {}),
 }
 
 export const resolveNativeStorageLocation: StorageLocationService["resolve"] = async (area, purpose) => {
@@ -56,10 +67,12 @@ function listenNativeEvent<T>(event: string, handler: (payload: T) => void): () 
   let unlisten: (() => void) | undefined
   void listen<T>(event, ({ payload }) => {
     if (active) handler(payload)
-  }).then((remove) => {
-    if (active) unlisten = remove
-    else remove()
-  }).catch((error) => console.warn("Native event listener registration failed", event, error))
+  })
+    .then((remove) => {
+      if (active) unlisten = remove
+      else remove()
+    })
+    .catch((error) => console.warn("Native event listener registration failed", event, error))
   return () => {
     active = false
     unlisten?.()
@@ -79,17 +92,20 @@ export function createNativeServices() {
     externalPages: {
       open: (request) => invoke("open_external_page", { ...request }),
       takeImages: () => invoke("take_external_page_images"),
-      onImages: (handler) => listenNativeEvent<ExternalPageDownload>("external-page-images-selected", handler),
+      onImages: (handler) =>
+        listenNativeEvent<ExternalPageDownload>("external-page-images-selected", handler),
     },
     nativeApp: {
       version: getVersion,
       login: (request) => invoke("login_request", request),
     },
-    logging: DEBUG_DIAG ? {
-      append: (line) => {
-        void import("../../native-debug-log").then(({ debugAppendLog }) => debugAppendLog(line))
-      },
-    } : undefined,
+    logging: DEBUG_DIAG
+      ? {
+          append: (line) => {
+            void import("../../native-debug-log").then(({ debugAppendLog }) => debugAppendLog(line))
+          },
+        }
+      : undefined,
     locale,
     userFiles,
     localePicker: DEBUG_DIAG ? localePicker : undefined,

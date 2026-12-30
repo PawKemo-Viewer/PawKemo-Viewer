@@ -40,7 +40,11 @@ export function PostComments({
                 className="comment-body"
                 onClick={onOpenExternalLink}
                 {...(looksLikeHtml(comment.content)
-                  ? { dangerouslySetInnerHTML: { __html: sanitizePostContent(comment.content, service, postId, proxyReferer) } }
+                  ? {
+                      dangerouslySetInnerHTML: {
+                        __html: sanitizePostContent(comment.content, service, postId, proxyReferer),
+                      },
+                    }
                   : { children: comment.content })}
               />
             </li>

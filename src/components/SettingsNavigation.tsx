@@ -28,7 +28,9 @@ export function getSettingsGroups(showDiagnostics: boolean) {
       label: t("settings.groupSupport"),
       items: [
         ["info", t("settings.info"), t("settings.summaryInfo")],
-        ...(showDiagnostics ? [["diagnostics", t("settings.diagnostics"), t("settings.summaryDiagnostics")]] : []),
+        ...(showDiagnostics
+          ? [["diagnostics", t("settings.diagnostics"), t("settings.summaryDiagnostics")]]
+          : []),
       ],
     },
   ]
@@ -44,8 +46,15 @@ export function SettingsNavigation({ groups, activeSection, onSelect }: Settings
   return (
     <nav className="settings-nav" aria-label={t("settings.sections")}>
       {groups.map(({ label, items }, groupIndex) => (
-        <div className="settings-group" key={items[0][0]} role="group" aria-labelledby={`settings-group-${groupIndex}`}>
-          <h2 className="settings-group-label" id={`settings-group-${groupIndex}`}>{label}</h2>
+        <div
+          className="settings-group"
+          key={items[0][0]}
+          role="group"
+          aria-labelledby={`settings-group-${groupIndex}`}
+        >
+          <h2 className="settings-group-label" id={`settings-group-${groupIndex}`}>
+            {label}
+          </h2>
           <div className="settings-group-items">
             {items.map(([id, title, summary]) => (
               <button
@@ -61,7 +70,9 @@ export function SettingsNavigation({ groups, activeSection, onSelect }: Settings
                   <strong id={`settings-label-${id}`}>{title}</strong>
                   <small id={`settings-summary-${id}`}>{summary}</small>
                 </span>
-                <span className="settings-nav-chevron" aria-hidden="true">›</span>
+                <span className="settings-nav-chevron" aria-hidden="true">
+                  ›
+                </span>
               </button>
             ))}
           </div>

@@ -16,15 +16,26 @@ const samples = [
 
 function imageInfo(bytes) {
   const PNG_IEND = Buffer.from("49454e44ae426082", "hex")
-  if (bytes.length > 100 && bytes.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex")) &&
-      bytes.subarray(-8).equals(PNG_IEND)) {
+  if (
+    bytes.length > 100 &&
+    bytes.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex")) &&
+    bytes.subarray(-8).equals(PNG_IEND)
+  ) {
     return { format: "png", width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) }
   }
-  if (bytes.length > 100 && bytes[0] === 0xff && bytes[1] === 0xd8 &&
-      bytes.at(-2) === 0xff && bytes.at(-1) === 0xd9) {
+  if (
+    bytes.length > 100 &&
+    bytes[0] === 0xff &&
+    bytes[1] === 0xd8 &&
+    bytes.at(-2) === 0xff &&
+    bytes.at(-1) === 0xd9
+  ) {
     let offset = 2
     while (offset + 3 < bytes.length) {
-      if (bytes[offset] !== 0xff) { offset += 1; continue }
+      if (bytes[offset] !== 0xff) {
+        offset += 1
+        continue
+      }
       const marker = bytes[offset + 1]
       if (marker === 0xd8 || marker === 0xd9 || (marker >= 0xd0 && marker <= 0xd7)) {
         offset += 2
@@ -32,7 +43,11 @@ function imageInfo(bytes) {
       }
       const length = bytes.readUInt16BE(offset + 2)
       if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
-        return { format: "jpeg", height: bytes.readUInt16BE(offset + 5), width: bytes.readUInt16BE(offset + 7) }
+        return {
+          format: "jpeg",
+          height: bytes.readUInt16BE(offset + 5),
+          width: bytes.readUInt16BE(offset + 7),
+        }
       }
       offset += 2 + length
     }
@@ -101,18 +116,20 @@ async function connect(path) {
             resolve(reply.result.result.value)
           }
         })
-        ws.send(JSON.stringify({
-          id: ++id,
-          method: "Target.sendMessageToTarget",
-          params: {
-            targetId: target,
-            message: JSON.stringify({
-              id: request,
-              method: "Runtime.evaluate",
-              params: { expression, returnByValue: true },
-            }),
-          },
-        }))
+        ws.send(
+          JSON.stringify({
+            id: ++id,
+            method: "Target.sendMessageToTarget",
+            params: {
+              targetId: target,
+              message: JSON.stringify({
+                id: request,
+                method: "Runtime.evaluate",
+                params: { expression, returnByValue: true },
+              }),
+            },
+          }),
+        )
       })
     },
   }
@@ -149,17 +166,20 @@ try {
   const mainTarget = await waitFor("Main WebView could not be inspected", async () => (await targets())[0])
   const main = await connect(mainTarget.path)
   sessions.push(main)
-  await waitFor("Initial age confirmation did not load", () => main.evaluate(
-    "Boolean(document.querySelector('.age-gate .btn-primary'))",
-  ))
+  await waitFor("Initial age confirmation did not load", () =>
+    main.evaluate("Boolean(document.querySelector('.age-gate .btn-primary'))"),
+  )
   await main.evaluate(`(() => {
     document.querySelector('.age-gate .btn-primary').click();
     location.hash = ${JSON.stringify(post)};
   })()`)
-  const title = await waitFor("Source post did not load", () => main.evaluate(
-    "document.querySelector('.post-content') && document.querySelector('.post-title')?.textContent",
-  ))
-  const openExternal = (url) => main.evaluate(`(() => {
+  const title = await waitFor("Source post did not load", () =>
+    main.evaluate(
+      "document.querySelector('.post-content') && document.querySelector('.post-title')?.textContent",
+    ),
+  )
+  const openExternal = (url) =>
+    main.evaluate(`(() => {
     const link = document.createElement('a');
     link.href = ${JSON.stringify(url)};
     link.dataset.externalUrl = link.href;
@@ -169,11 +189,16 @@ try {
   })()`)
   await openExternal(gallery)
   const externalTarget = await waitFor("Gallery WebView could not be inspected", async () =>
-    (await targets()).find(({ path, row }) => path !== mainTarget.path && /imgformat|img format test/i.test(row)))
+    (await targets()).find(
+      ({ path, row }) => path !== mainTarget.path && /imgformat|img format test/i.test(row),
+    ),
+  )
   const external = await connect(externalTarget.path)
   sessions.push(external)
-  await waitFor("Gallery toolbar did not load", () => external.evaluate(`
-    document.readyState === 'complete' && Boolean(document.querySelector('#__pawkemo_bar'))`))
+  await waitFor("Gallery toolbar did not load", () =>
+    external.evaluate(`
+    document.readyState === 'complete' && Boolean(document.querySelector('#__pawkemo_bar'))`),
+  )
   await external.evaluate(`(() => {
     for (const name of ${JSON.stringify(samples.map(([name]) => name))}) {
       const image = document.createElement('img');
@@ -184,7 +209,8 @@ try {
   const filesBefore = new Set(await files(download))
   for (const [index, [name, format, width, height]] of samples.entries()) {
     const url = new URL("img/" + name, gallery).href
-    assert.equal(await external.evaluate(`(() => {
+    assert.equal(
+      await external.evaluate(`(() => {
       const button = (label) => [...document.querySelectorAll('button')].find(b => b.textContent === label);
       button('画像を保存')?.click();
       button('すべて解除')?.click();
@@ -195,20 +221,30 @@ try {
       if (!save) return false;
       save.click();
       return true;
-    })()`), true, `Image selection failed: ${name}`)
-    await waitFor(`Successful external history entry missing: ${name}`, () => main.evaluate(`
+    })()`),
+      true,
+      `Image selection failed: ${name}`,
+    )
+    await waitFor(`Successful external history entry missing: ${name}`, () =>
+      main.evaluate(`
       JSON.parse(localStorage.getItem('pawkemo-download-history') || '[]')
         .filter(row => row.source === 'external' && row.result === 'done' && row.saved === 1).length === ${index + 1}
-    `))
+    `),
+    )
     const file = (await files(download)).find((item) => !filesBefore.has(item) && item.endsWith(name))
     assert.ok(file, `Expected file was not saved: ${name}`)
     const actual = Buffer.from(await readFile(join(download, file)))
     assert.deepEqual(imageInfo(actual), { format, width, height }, `Unexpected image content: ${name}`)
-    assert.equal(await external.evaluate("document.querySelector('#__pawkemo_bar')?.firstChild.textContent"), gallery)
+    assert.equal(
+      await external.evaluate("document.querySelector('#__pawkemo_bar')?.firstChild.textContent"),
+      gallery,
+    )
     assert.ok(external.alive(), "The original external WebView was closed")
     console.log(`PASS: Linux saved ${name} with the external WebView open`)
   }
-  await external.evaluate(`setTimeout(() => document.querySelector('#__pawkemo_bar button:last-child').click(), 100)`)
+  await external.evaluate(
+    `setTimeout(() => document.querySelector('#__pawkemo_bar button:last-child').click(), 100)`,
+  )
   await waitFor("Explicit close did not dismiss the external WebView", () => !external.alive())
   assert.equal(await main.evaluate("location.hash"), post)
   assert.equal(await main.evaluate("document.querySelector('.post-title')?.textContent"), title)
@@ -217,10 +253,14 @@ try {
   const echoUrl = "https://httpbin.org/headers?pawchive-smoke=" + Date.now()
   await openExternal(echoUrl)
   const echoTarget = await waitFor("Header echo WebView did not load", async () =>
-    (await targets()).find(({ path, row }) => path !== mainTarget.path && row.includes("httpbin.org/headers")))
+    (await targets()).find(
+      ({ path, row }) => path !== mainTarget.path && row.includes("httpbin.org/headers"),
+    ),
+  )
   const echo = await connect(echoTarget.path)
   sessions.push(echo)
-  const referer = await waitFor("Header echo did not show the Referer", () => echo.evaluate(`(() => {
+  const referer = await waitFor("Header echo did not show the Referer", () =>
+    echo.evaluate(`(() => {
     const copy = document.body?.cloneNode(true);
     if (!copy) return null;
     copy.querySelector('#__pawkemo_bar')?.remove();
@@ -230,10 +270,13 @@ try {
     } catch {
       return null;
     }
-  })()`))
+  })()`),
+  )
   assert.match(referer, /^https:\/\/www\.fanbox\.cc\/(?:@[^/]+\/)?posts\/12926610$/)
   console.log("PASS: Linux sent the original FANBOX post URL as the initial Referer")
-  await echo.evaluate(`setTimeout(() => document.querySelector('#__pawkemo_bar button:last-child').click(), 100)`)
+  await echo.evaluate(
+    `setTimeout(() => document.querySelector('#__pawkemo_bar button:last-child').click(), 100)`,
+  )
   await waitFor("Explicit close did not dismiss the header echo WebView", () => !echo.alive())
 } finally {
   for (const session of sessions) session.close()

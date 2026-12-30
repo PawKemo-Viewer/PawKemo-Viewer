@@ -70,9 +70,7 @@ export function InfoSection({
         </div>
       )}
 
-      <p className="small">
-        {t("settings.aboutNote")}
-      </p>
+      <p className="small">{t("settings.aboutNote")}</p>
 
       <div className="setting-item">
         <div className="setting-text">
@@ -100,11 +98,7 @@ export function InfoSection({
           <span>{t("legal.age")}</span>
           <small>{t("legal.ageVerified")}</small>
         </div>
-        <button
-          className="btn"
-          type="button"
-          onClick={onResetAge}
-        >
+        <button className="btn" type="button" onClick={onResetAge}>
           {t("legal.resetAge")}
         </button>
       </div>

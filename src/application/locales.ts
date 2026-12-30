@@ -8,7 +8,11 @@ type ImportFailure =
   | { name: string; reason: "code" | "size" | "write" }
   | { name: string; reason: "json"; issues: LocaleIssue[] }
 
-export async function exportPrivateLocaleToFolder(repository: LocaleRepository | undefined, code: string, validate: (json: string) => LocaleIssue[]) {
+export async function exportPrivateLocaleToFolder(
+  repository: LocaleRepository | undefined,
+  code: string,
+  validate: (json: string) => LocaleIssue[],
+) {
   if (!repository?.exportToFolder) return false
   const catalogue = await repository.listPrivate()
   const file = catalogue?.files.find((entry) => entry.code === code)
@@ -16,7 +20,11 @@ export async function exportPrivateLocaleToFolder(repository: LocaleRepository |
   return repository.exportToFolder(file.code, file.json)
 }
 
-export function createLocaleUseCases(repository: LocaleRepository | undefined, validate: (json: string) => LocaleIssue[], picker?: LocaleFileSelection) {
+export function createLocaleUseCases(
+  repository: LocaleRepository | undefined,
+  validate: (json: string) => LocaleIssue[],
+  picker?: LocaleFileSelection,
+) {
   return {
     async addLocale(rawCode: string, json: string) {
       const code = rawCode.trim()
@@ -74,8 +82,9 @@ export function createLocaleUseCases(repository: LocaleRepository | undefined, v
       const catalogue = await repository.listPrivate()
       if (!catalogue) throw new Error("Could not check existing locale files")
       const filename = `${code.toLowerCase()}.json`
-      const existingCode = catalogue.files.find((file) => file.code.toLowerCase() === code.toLowerCase())?.code
-        ?? catalogue.invalid.find((name) => name.toLowerCase() === filename)?.slice(0, -5)
+      const existingCode =
+        catalogue.files.find((file) => file.code.toLowerCase() === code.toLowerCase())?.code ??
+        catalogue.invalid.find((name) => name.toLowerCase() === filename)?.slice(0, -5)
       if (existingCode) return { kind: "conflict", code: existingCode, json: result.json } as const
       await repository.writePrivate(code, result.json, false)
       return { kind: "saved", code } as const

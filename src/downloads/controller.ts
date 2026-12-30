@@ -13,8 +13,14 @@ export function observeDownloads() {
     reportDownloadProgress(done, total)
   })
   const stopSelections = externalPages?.onImages((selection) => {
-    if (!selection?.referer || !selection.service || !selection.creatorId ||
-        !Array.isArray(selection.images) || !selection.images.length) return
+    if (
+      !selection?.referer ||
+      !selection.service ||
+      !selection.creatorId ||
+      !Array.isArray(selection.images) ||
+      !selection.images.length
+    )
+      return
     pendingExternalSelections.push({
       creatorName: selection.creatorName ?? "",
       service: selection.service,
@@ -44,10 +50,13 @@ function startNextExternalSelection() {
 
 /** Start one task. A null return means another task already owns the download service. */
 export function saveImages(request: DownloadRequest): Promise<DownloadOutcome> | null {
-  if (!startDownload(request.images.length, {
-    creator: request.creatorName || `${request.service} / ${request.creatorId}`,
-    source: request.imageReferer ? "external" : "post",
-  })) return null
+  if (
+    !startDownload(request.images.length, {
+      creator: request.creatorName || `${request.service} / ${request.creatorId}`,
+      source: request.imageReferer ? "external" : "post",
+    })
+  )
+    return null
   return runDownload(request)
 }
 
@@ -64,7 +73,9 @@ async function runDownload(request: DownloadRequest): Promise<DownloadOutcome> {
   completeDownload(outcome)
   if (outcome.kind === "finished") {
     const { saved, failed, skipped, cancelled } = outcome.summary
-    logInfo(`画像ダウンロード saved=${saved} failed=${failed.length} skipped=${skipped} cancelled=${cancelled}`)
+    logInfo(
+      `画像ダウンロード saved=${saved} failed=${failed.length} skipped=${skipped} cancelled=${cancelled}`,
+    )
   }
   startNextExternalSelection()
   return outcome

@@ -1,5 +1,9 @@
 import { getPlatformRuntime } from "../platform/runtime"
-import { decodeDownloadHistory, DOWNLOAD_HISTORY_LIMIT, type DownloadRecord } from "../domain/download-history"
+import {
+  decodeDownloadHistory,
+  DOWNLOAD_HISTORY_LIMIT,
+  type DownloadRecord,
+} from "../domain/download-history"
 
 const KEY = "pawkemo-download-history"
 let records: readonly DownloadRecord[] | undefined
@@ -17,7 +21,9 @@ export function getDownloadHistory(): readonly DownloadRecord[] {
 
 export function subscribeDownloadHistory(listener: () => void): () => void {
   listeners.add(listener)
-  return () => { listeners.delete(listener) }
+  return () => {
+    listeners.delete(listener)
+  }
 }
 
 export function recordDownload(record: DownloadRecord) {

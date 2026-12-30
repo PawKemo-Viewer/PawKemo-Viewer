@@ -12,8 +12,7 @@
  */
 
 const ACCOUNT_ID_KEY = "account_id"
-const BASE64_ALPHABET =
-  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+const BASE64_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 
 export function accountIdFromSession(sessionKey: string): string | null {
   const [payload] = sessionKey.split(".")

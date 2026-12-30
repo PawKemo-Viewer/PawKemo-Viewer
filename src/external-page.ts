@@ -4,7 +4,6 @@ import { traceExternalPage, traceExternalPageError } from "./external-page-diagn
 import { getPlatformRuntime } from "./platform/runtime"
 import type { ExternalPageContext, ExternalPageDownload } from "./platform/contracts"
 
-
 /** 外部ページとして開いてよい URL か。判定は external-page-url に置く。 */
 export { isAllowedExternalPageUrl }
 

@@ -4,7 +4,9 @@ import { getPlatformRuntime } from "./platform/runtime"
 
 const KEY = "pawkemo-search-history"
 
-function storage() { return getPlatformRuntime().services.storage }
+function storage() {
+  return getPlatformRuntime().services.storage
+}
 const MAX = 20
 
 export function getSearchHistory(): string[] {

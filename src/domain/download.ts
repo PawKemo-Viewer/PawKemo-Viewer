@@ -17,5 +17,4 @@ export interface DownloadProgress {
 }
 
 export type DownloadOutcome =
-  | { kind: "finished"; summary: DownloadSummary }
-  | { kind: "error"; reason: string }
+  { kind: "finished"; summary: DownloadSummary } | { kind: "error"; reason: string }

@@ -7,9 +7,9 @@ import android.util.Log
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
 import app.tauri.annotation.TauriPlugin
+import app.tauri.plugin.Channel
 import app.tauri.plugin.Invoke
 import app.tauri.plugin.Plugin
-import app.tauri.plugin.Channel
 
 @InvokeArg
 class OpenArgs {
@@ -32,6 +32,7 @@ class ExternalViewPlugin(private val activity: Activity) : Plugin(activity) {
     companion object {
         @Volatile internal var imageSelection: Channel? = null
     }
+
     @Command
     fun openBrowser(invoke: Invoke) {
         try {
@@ -56,13 +57,14 @@ class ExternalViewPlugin(private val activity: Activity) : Plugin(activity) {
         try {
             val args = invoke.parseArgs(OpenArgs::class.java)
             imageSelection = args.imageSelection
-            val intent = Intent(activity, ExternalPageActivity::class.java)
-                .putExtra(ExternalPageActivity.EXTRA_URL, args.url)
-                .putExtra(ExternalPageActivity.EXTRA_REFERER, args.referer)
-                .putExtra(ExternalPageActivity.EXTRA_CREATOR_NAME, args.creatorName)
-                .putExtra(ExternalPageActivity.EXTRA_SERVICE, args.service)
-                .putExtra(ExternalPageActivity.EXTRA_CREATOR_ID, args.creatorId)
-                .putExtra(ExternalPageActivity.EXTRA_POST_ID, args.postId)
+            val intent =
+                Intent(activity, ExternalPageActivity::class.java)
+                    .putExtra(ExternalPageActivity.EXTRA_URL, args.url)
+                    .putExtra(ExternalPageActivity.EXTRA_REFERER, args.referer)
+                    .putExtra(ExternalPageActivity.EXTRA_CREATOR_NAME, args.creatorName)
+                    .putExtra(ExternalPageActivity.EXTRA_SERVICE, args.service)
+                    .putExtra(ExternalPageActivity.EXTRA_CREATOR_ID, args.creatorId)
+                    .putExtra(ExternalPageActivity.EXTRA_POST_ID, args.postId)
             activity.startActivity(intent)
             invoke.resolve()
         } catch (error: Exception) {

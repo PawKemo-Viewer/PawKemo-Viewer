@@ -9,13 +9,19 @@ import { isValidPostContext } from "../src/domain/post-identity.ts"
 import { normalizeFanboxSlug, originalPostReferer } from "../src/domain/post-referer.ts"
 import { accountIdFromSession } from "../src/domain/session-account.ts"
 import { stripSessionFromBackup } from "../src/domain/backup-secrets.ts"
-import { classifyDownload, decodeDownloadHistory, DOWNLOAD_HISTORY_LIMIT } from "../src/domain/download-history.ts"
+import {
+  classifyDownload,
+  decodeDownloadHistory,
+  DOWNLOAD_HISTORY_LIMIT,
+} from "../src/domain/download-history.ts"
 import { defaultSettings, parseSettings, validateSettingsPatch } from "../src/domain/settings.ts"
 import { isSafeHttpUrl } from "../src/safe-url.ts"
 import { isAllowedExternalPageUrl } from "../src/external-page-url.ts"
 
 const context = { service: "fanbox", creatorId: "creator", postId: "post" }
-const portable = JSON.parse(readFileSync(new URL("./fixtures/portable-contracts.json", import.meta.url), "utf8"))
+const portable = JSON.parse(
+  readFileSync(new URL("./fixtures/portable-contracts.json", import.meta.url), "utf8"),
+)
 
 test("download history keeps valid recent results and distinguishes cancellation", () => {
   for (const { json, expected } of portable.downloadHistory) {
@@ -23,7 +29,10 @@ test("download history keeps valid recent results and distinguishes cancellation
   }
   const record = portable.downloadHistory.find(({ expected }) => expected.length).expected[0]
   assert.equal(DOWNLOAD_HISTORY_LIMIT, portable.historyLimit)
-  const rows = Array.from({ length: portable.historyLimit + 1 }, (_, finishedAt) => ({ ...record, finishedAt }))
+  const rows = Array.from({ length: portable.historyLimit + 1 }, (_, finishedAt) => ({
+    ...record,
+    finishedAt,
+  }))
   assert.deepEqual(decodeDownloadHistory(JSON.stringify(rows)), rows.slice(0, portable.historyLimit))
   for (const { failed, cancelled, expected } of portable.downloadResults) {
     assert.equal(classifyDownload(failed, cancelled), expected)
@@ -155,19 +164,22 @@ test("domain compiles with ES2022 alone and resolves only domain and standard li
   const temporary = mkdtempSync(join(tmpdir(), "pawkemo-domain-"))
   try {
     const config = join(temporary, "tsconfig.json")
-    writeFileSync(config, JSON.stringify({
-      compilerOptions: {
-        target: "ES2022",
-        lib: ["ES2022"],
-        module: "ESNext",
-        moduleResolution: "Bundler",
-        types: [],
-        strict: true,
-        noEmit: true,
-        skipLibCheck: true,
-      },
-      files: sources.map((path) => path.replaceAll("\\", "/")),
-    }))
+    writeFileSync(
+      config,
+      JSON.stringify({
+        compilerOptions: {
+          target: "ES2022",
+          lib: ["ES2022"],
+          module: "ESNext",
+          moduleResolution: "Bundler",
+          types: [],
+          strict: true,
+          noEmit: true,
+          skipLibCheck: true,
+        },
+        files: sources.map((path) => path.replaceAll("\\", "/")),
+      }),
+    )
     const tsc = fileURLToPath(new URL("../node_modules/typescript/bin/tsc", import.meta.url))
     const output = execFileSync(process.execPath, [tsc, "-p", config, "--listFiles"], {
       encoding: "utf8",
@@ -186,7 +198,6 @@ test("domain compiles with ES2022 alone and resolves only domain and standard li
     rmSync(temporary, { recursive: true, force: true })
   }
 })
-
 
 test("settings validation keeps valid fields and ignores broken values", () => {
   assert.deepEqual(parseSettings(null), defaultSettings())

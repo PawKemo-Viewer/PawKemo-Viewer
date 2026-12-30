@@ -12,7 +12,13 @@ interface Props {
   setFilePickerBusy: Dispatch<SetStateAction<boolean>>
 }
 
-export function DeveloperLocaleDiagnostics({ locale, localeList, reloadLocales, filePickerBusy, setFilePickerBusy }: Props) {
+export function DeveloperLocaleDiagnostics({
+  locale,
+  localeList,
+  reloadLocales,
+  filePickerBusy,
+  setFilePickerBusy,
+}: Props) {
   const localeUseCases = getApplication().locales!
   const supportsSecondaryLocale = Boolean(getPlatformRuntime().services.locale?.writeSecondary)
   const canExportLocale = localeList.some((entry) => entry.code === locale && entry.external)
@@ -28,9 +34,9 @@ export function DeveloperLocaleDiagnostics({ locale, localeList, reloadLocales, 
     try {
       const result = await localeUseCases.addLocale(localeAddCode, localeAddJson)
       if (result.kind !== "saved") {
-        setLocaleMsg(result.kind === "invalid-code"
-          ? t("settings.localeBadCode")
-          : formatLocaleIssues(result.issues))
+        setLocaleMsg(
+          result.kind === "invalid-code" ? t("settings.localeBadCode") : formatLocaleIssues(result.issues),
+        )
         return
       }
       code = result.code
@@ -48,20 +54,27 @@ export function DeveloperLocaleDiagnostics({ locale, localeList, reloadLocales, 
     if (!files?.length) return
     const result = await localeUseCases.importLocaleFiles(files, target)
     if (result.kind === "unavailable") {
-      setLocaleMsg(target === "secondary"
-        ? t("settings.localeFolderUnavailable")
-        : t("settings.failedMsg", { msg: "Locale service unavailable" }))
+      setLocaleMsg(
+        target === "secondary"
+          ? t("settings.localeFolderUnavailable")
+          : t("settings.failedMsg", { msg: "Locale service unavailable" }),
+      )
       return
     }
     const { imported, failures } = result
-    const skipped = failures.map((failure) => {
-      const detail = failure.reason === "json"
-        ? formatLocaleIssues(failure.issues)
-        : t(`settings.localeFailure.${failure.reason}`)
-      return `${failure.name} (${detail})`
-    }).join(", ")
+    const skipped = failures
+      .map((failure) => {
+        const detail =
+          failure.reason === "json"
+            ? formatLocaleIssues(failure.issues)
+            : t(`settings.localeFailure.${failure.reason}`)
+        return `${failure.name} (${detail})`
+      })
+      .join(", ")
     if (imported) await reloadLocales()
-    setLocaleMsg(t(skipped ? "settings.localeImportPartial" : "settings.localeImportComplete", { imported, skipped }))
+    setLocaleMsg(
+      t(skipped ? "settings.localeImportPartial" : "settings.localeImportComplete", { imported, skipped }),
+    )
   }
 
   const useLocalePicker = async (operation: "import" | "export") => {
@@ -74,10 +87,17 @@ export function DeveloperLocaleDiagnostics({ locale, localeList, reloadLocales, 
         const result = await localeUseCases.pickLocale()
         logInfo(`Locale import: ${result.kind}`)
         switch (result.kind) {
-          case "cancelled": break
-          case "invalid-code": setLocaleMsg(t("settings.localeBadCode")); break
-          case "invalid-json": setLocaleMsg(formatLocaleIssues(result.issues)); break
-          case "conflict": setLocaleChange({ kind: "replace", code: result.code, json: result.json }); break
+          case "cancelled":
+            break
+          case "invalid-code":
+            setLocaleMsg(t("settings.localeBadCode"))
+            break
+          case "invalid-json":
+            setLocaleMsg(formatLocaleIssues(result.issues))
+            break
+          case "conflict":
+            setLocaleChange({ kind: "replace", code: result.code, json: result.json })
+            break
           case "saved":
             await reloadLocales()
             setLocaleMsg(t("settings.localeAdded", { code: result.code }))
@@ -109,7 +129,9 @@ export function DeveloperLocaleDiagnostics({ locale, localeList, reloadLocales, 
       if (localeChange.kind === "replace") {
         const result = await localeUseCases.addLocale(code, localeChange.json)
         if (result.kind !== "saved") {
-          setLocaleMsg(result.kind === "invalid-code" ? t("settings.localeBadCode") : formatLocaleIssues(result.issues))
+          setLocaleMsg(
+            result.kind === "invalid-code" ? t("settings.localeBadCode") : formatLocaleIssues(result.issues),
+          )
           return
         }
         await reloadLocales()
@@ -127,10 +149,26 @@ export function DeveloperLocaleDiagnostics({ locale, localeList, reloadLocales, 
   }
 
   const localeChangeControls = localeChange && (
-    <div className="settings-actions" role="group" aria-label={t(localeChange.kind === "replace" ? "settings.localeReplaceConfirm" : "settings.localeDeleteConfirm", { code: localeChange.code })}>
-      <span>{t(localeChange.kind === "replace" ? "settings.localeReplaceConfirm" : "settings.localeDeleteConfirm", { code: localeChange.code })}</span>
-      <button className="btn btn-ghost" onClick={() => setLocaleChange(null)}>{t("settings.localeCancel")}</button>
-      <button className="btn" onClick={() => void confirmLocaleChange()}>{t(localeChange.kind === "replace" ? "settings.localeReplace" : "settings.localeDelete")}</button>
+    <div
+      className="settings-actions"
+      role="group"
+      aria-label={t(
+        localeChange.kind === "replace" ? "settings.localeReplaceConfirm" : "settings.localeDeleteConfirm",
+        { code: localeChange.code },
+      )}
+    >
+      <span>
+        {t(
+          localeChange.kind === "replace" ? "settings.localeReplaceConfirm" : "settings.localeDeleteConfirm",
+          { code: localeChange.code },
+        )}
+      </span>
+      <button className="btn btn-ghost" onClick={() => setLocaleChange(null)}>
+        {t("settings.localeCancel")}
+      </button>
+      <button className="btn" onClick={() => void confirmLocaleChange()}>
+        {t(localeChange.kind === "replace" ? "settings.localeReplace" : "settings.localeDelete")}
+      </button>
     </div>
   )
 
@@ -140,16 +178,33 @@ export function DeveloperLocaleDiagnostics({ locale, localeList, reloadLocales, 
       <div className="setting-item">
         <div className="setting-text">
           <span>{t("settings.localeImportFile")}</span>
-          <small>{localeUseCases.canPickLocale ? t("settings.localePickerImportDesc") : t("settings.localeImportFilesDesc")}</small>
+          <small>
+            {localeUseCases.canPickLocale
+              ? t("settings.localePickerImportDesc")
+              : t("settings.localeImportFilesDesc")}
+          </small>
         </div>
         {localeUseCases.canPickLocale ? (
-          <button className="btn" disabled={filePickerBusy || !!localeChange} onClick={() => void useLocalePicker("import")}>
+          <button
+            className="btn"
+            disabled={filePickerBusy || !!localeChange}
+            onClick={() => void useLocalePicker("import")}
+          >
             {t("settings.localePickerOpen")}
           </button>
         ) : (
           <label className="btn">
             {t("settings.localeChooseFiles")}
-            <input type="file" accept=".json,application/json" multiple hidden onChange={(e) => { void importLocaleFiles(e.target.files); e.currentTarget.value = "" }} />
+            <input
+              type="file"
+              accept=".json,application/json"
+              multiple
+              hidden
+              onChange={(e) => {
+                void importLocaleFiles(e.target.files)
+                e.currentTarget.value = ""
+              }}
+            />
           </label>
         )}
       </div>
@@ -161,7 +216,11 @@ export function DeveloperLocaleDiagnostics({ locale, localeList, reloadLocales, 
             <span>{t("settings.localePickerExport")}</span>
             <small>{t("settings.localePickerExportDesc")}</small>
           </div>
-          <button className="btn" disabled={filePickerBusy || !canExportLocale} onClick={() => void useLocalePicker("export")}>
+          <button
+            className="btn"
+            disabled={filePickerBusy || !canExportLocale}
+            onClick={() => void useLocalePicker("export")}
+          >
             {t("settings.localePickerSave")}
           </button>
         </div>
@@ -177,7 +236,17 @@ export function DeveloperLocaleDiagnostics({ locale, localeList, reloadLocales, 
             </div>
             <label className="btn">
               {t("settings.localeChooseFiles")}
-              <input type="file" accept=".json,application/json" multiple hidden disabled={filePickerBusy} onChange={(e) => { void importLocaleFiles(e.target.files, "secondary"); e.currentTarget.value = "" }} />
+              <input
+                type="file"
+                accept=".json,application/json"
+                multiple
+                hidden
+                disabled={filePickerBusy}
+                onChange={(e) => {
+                  void importLocaleFiles(e.target.files, "secondary")
+                  e.currentTarget.value = ""
+                }}
+              />
             </label>
           </div>
         )}
@@ -202,7 +271,11 @@ export function DeveloperLocaleDiagnostics({ locale, localeList, reloadLocales, 
               placeholder='{"locale.name": "Español", ...}'
             />
           </label>
-          <button className="btn" disabled={!localeAddCode.trim() || !localeAddJson.trim()} onClick={() => void addLocale()}>
+          <button
+            className="btn"
+            disabled={!localeAddCode.trim() || !localeAddJson.trim()}
+            onClick={() => void addLocale()}
+          >
             {t("settings.localeAddButton")}
           </button>
         </div>
@@ -215,8 +288,14 @@ export function DeveloperLocaleDiagnostics({ locale, localeList, reloadLocales, 
               .filter((l) => l.external)
               .map((l) => (
                 <div key={l.code} className="settings-actions">
-                  <span>{l.name} ({l.code})</span>
-                  <button className="btn btn-ghost" disabled={filePickerBusy || !!localeChange} onClick={() => setLocaleChange({ kind: "delete", code: l.code })}>
+                  <span>
+                    {l.name} ({l.code})
+                  </span>
+                  <button
+                    className="btn btn-ghost"
+                    disabled={filePickerBusy || !!localeChange}
+                    onClick={() => setLocaleChange({ kind: "delete", code: l.code })}
+                  >
                     {t("settings.localeDelete")}
                   </button>
                   {localeChange?.kind === "delete" && localeChange.code === l.code && localeChangeControls}
@@ -226,7 +305,11 @@ export function DeveloperLocaleDiagnostics({ locale, localeList, reloadLocales, 
         </div>
       )}
 
-      {localeMsg && <span className="small" role="status">{localeMsg}</span>}
+      {localeMsg && (
+        <span className="small" role="status">
+          {localeMsg}
+        </span>
+      )}
     </>
   )
 }

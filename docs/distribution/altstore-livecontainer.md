@@ -46,7 +46,7 @@ livecontainer://source?url=https%3A%2F%2Fpawkemoviewer.nsmr0604.com%2Frepo%2Fapp
 
 ## バージョン更新
 
-リリースごとに `gh-pages` の `repo/apps.json` を更新します（CI の AltStore source ワークフローが行います）。
+リリースごとに `gh-pages` の `repo/apps.json` を更新します（CI の Publish AltStore ワークフローが行います）。
 
 1. `versions` の先頭に新しいエントリを追加
    - `version`: IPA の `CFBundleShortVersionString`

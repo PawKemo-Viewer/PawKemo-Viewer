@@ -26,8 +26,13 @@ export function decodeDownloadHistory(json: string): DownloadRecord[] {
 function isRecord(value: unknown): value is DownloadRecord {
   if (typeof value !== "object" || value === null) return false
   const row = value as Partial<DownloadRecord>
-  return typeof row.finishedAt === "number" && Number.isFinite(row.finishedAt) &&
-    typeof row.creator === "string" && (row.source === "post" || row.source === "external") &&
+  return (
+    typeof row.finishedAt === "number" &&
+    Number.isFinite(row.finishedAt) &&
+    typeof row.creator === "string" &&
+    (row.source === "post" || row.source === "external") &&
     (row.result === "done" || row.result === "error" || row.result === "cancelled") &&
-    Number.isSafeInteger(row.saved) && Number.isSafeInteger(row.failed)
+    Number.isSafeInteger(row.saved) &&
+    Number.isSafeInteger(row.failed)
+  )
 }
