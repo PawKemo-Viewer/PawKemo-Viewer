@@ -185,7 +185,8 @@ macOS の debug app.tar.gz は `PawKemoViewer_aarch64.app.tar.gz`、DMG は Taur
 
 ### iOS / iPadOS
 
-- `macos-15`、XcodeGen、`aarch64-apple-ios`。
+- 実機用は `macos-15-intel`、XcodeGen、`aarch64-apple-ios`。Simulator は `macos-15`。
+- main からの正式ビルドで同じ版のタグがある場合は、main の履歴に含まれることを確認し、そのタグから IPA を再ビルド。既存の配布物は上書きしません。
 - iPhone / iPad 共通の unsigned IPA。
 - Files 用 3 キー、既定 / 代替アイコン、`UIDeviceFamily`、診断コマンドの有無を静的に検査。
 - 実機導入には再署名が必要。

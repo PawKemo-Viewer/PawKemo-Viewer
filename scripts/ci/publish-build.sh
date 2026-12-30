@@ -4,6 +4,7 @@ set -euo pipefail
 platform=$1
 mode=$2
 directory=$3
+source_sha=${4:-$GITHUB_SHA}
 version=$(node -p "require('./package.json').version")
 
 case "$platform" in
@@ -54,21 +55,21 @@ if gh release view "$tag" >/dev/null 2>&1; then
     # 正式版は、タグの指すコミットと成果物のビルド元が一致するときだけ追加する。
     # 既存アセットは上書きしない (同じ番号で別バイナリが出回るのを防ぐ)。
     target=$(gh release view "$tag" --json targetCommitish --jq .targetCommitish)
-    if [[ "$target" != "$GITHUB_SHA" ]]; then
-      echo "Release $tag points to $target, not $GITHUB_SHA" >&2
+    if [[ "$target" != "$source_sha" ]]; then
+      echo "Release $tag points to $target, not $source_sha" >&2
       exit 1
     fi
     gh release upload "$tag" "${assets[@]}"
   else
     gh release upload "$tag" "${assets[@]}" --clobber
   fi
-elif ! gh release create "$tag" "${assets[@]}" --target "$GITHUB_SHA" \
+elif ! gh release create "$tag" "${assets[@]}" --target "$source_sha" \
   --title "$title" --notes "$notes" "${flags[@]}"; then
   gh release view "$tag" >/dev/null
   if [[ "$mode" == release ]]; then
     target=$(gh release view "$tag" --json targetCommitish --jq .targetCommitish)
-    if [[ "$target" != "$GITHUB_SHA" ]]; then
-      echo "Release $tag points to $target, not $GITHUB_SHA" >&2
+    if [[ "$target" != "$source_sha" ]]; then
+      echo "Release $tag points to $target, not $source_sha" >&2
       exit 1
     fi
     gh release upload "$tag" "${assets[@]}"
@@ -124,5 +125,5 @@ else
 fi
 
 if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
-  printf '%s %s (%s)\n' "$platform" "$tag" "$GITHUB_SHA" >>"$GITHUB_STEP_SUMMARY"
+  printf '%s %s (%s)\n' "$platform" "$tag" "$source_sha" >>"$GITHUB_STEP_SUMMARY"
 fi

@@ -32,7 +32,10 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15
+    # 実機向け arm64 IPA は Intel でクロスビルドし、arm64 Simulator は Apple Silicon で動かす。
+    runs-on: ${{ inputs.simulator_smoke && 'macos-15' || 'macos-15-intel' }}
+    outputs:
+      source_sha: ${{ steps.source.outputs.sha }}
     timeout-minutes: 35
 
     env:
@@ -57,6 +60,26 @@ jobs:
         run: |
           echo "Validation requires a debug build" >&2
           exit 1
+
+      - name: Select release source
+        id: source
+        shell: bash
+        env:
+          RELEASE: ${{ inputs.release }}
+        run: |
+          set -euo pipefail
+          if [[ "$RELEASE" == true && "$GITHUB_REF" == refs/heads/main ]]; then
+            version=$(node -p "require('./package.json').version")
+            tag="refs/tags/pawkemoviewer-v$version"
+            if git show-ref --verify --quiet "$tag"; then
+              git merge-base --is-ancestor "$tag" HEAD
+              git checkout --detach "$tag"
+              test "$(node -p "require('./package.json').version")" = "$version"
+            fi
+          fi
+          sha=$(git rev-parse HEAD)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "VITE_BUILD_COMMIT=$sha" >> "$GITHUB_ENV"
 
       - name: Show recent commits
         shell: bash
@@ -297,4 +320,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BUILD_MODE: ${{ inputs.release == true && 'release' || 'debug' }}
-        run: bash scripts/ci/publish-build.sh ios "$BUILD_MODE" artifacts
+          SOURCE_SHA: ${{ needs.build.outputs.source_sha }}
+        run: |
+          test -n "$SOURCE_SHA"
+          bash scripts/ci/publish-build.sh ios "$BUILD_MODE" artifacts "$SOURCE_SHA"
