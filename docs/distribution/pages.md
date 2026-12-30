@@ -2,7 +2,7 @@
 
 | 公開先 | 編集する場所 | 更新方法 |
 |---|---|---|
-| [Wiki](https://github.com/nsmr0604/PawKemoViewer/wiki) | main の `docs/wiki/*.md` | Sync Wiki が既定ブランチの変更を同期 |
+| [製品版 Wiki](https://github.com/PawKemo-Viewer/PawKemo-Viewer/wiki) / [上流 Wiki](https://github.com/nsmr0604/PawKemoViewer/wiki) | main の `docs/wiki/*.md` | Sync Wiki が既定ブランチの変更を同期 |
 | 紹介サイト | gh-pages の `ja/`、`en/`、`assets/` | gh-pages を更新。ルートは日本語版への入口 |
 | 配布情報 | 各配布元の GitHub Releases | Publish Pages が `release.json` を再生成 |
 

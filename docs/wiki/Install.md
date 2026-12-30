@@ -44,6 +44,8 @@
 
 ### iOS / iPadOS
 
+製品版の 0.7.0 には IPA が含まれていません。製品版を利用する方は [0.6.2 の配布ページ](https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/tag/pawkemoviewer-v0.6.2) で確認してください。上流の IPA とは配布元が異なります。
+
 配布 IPA は未署名です。そのままでは実機にインストールできないため、Apple Developer の証明書で再署名するか、署名済みの手段で導入してください。
 
 ## ログイン

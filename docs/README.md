@@ -1,6 +1,6 @@
 # PawKemoViewer / 0.7.0 開発ガイド
 
-[利用ガイド](https://github.com/nsmr0604/PawKemoViewer/wiki) ・ [開発状況](STATUS.md) ・ [検証](verification.md) ・ [リリース手順](BUILD.md) ・ [履歴](HISTORY.md)
+[製品版ガイド](https://github.com/PawKemo-Viewer/PawKemo-Viewer/wiki) ・ [上流ガイド](https://github.com/nsmr0604/PawKemoViewer/wiki) ・ [開発状況](STATUS.md) ・ [検証](verification.md) ・ [リリース手順](BUILD.md) ・ [履歴](HISTORY.md)
 
 ![0.7.0 の投稿一覧。左にナビゲーション、右に検索と新着投稿](images/posts.png)
 
@@ -33,7 +33,7 @@ python tests/portable_contracts.py
 
 | 知りたいこと | 資料 |
 |---|---|
-| アプリの導入・操作 | [README](../README.md) / [Wiki](https://github.com/nsmr0604/PawKemoViewer/wiki) |
+| アプリの導入・操作 | [README](../README.md) / [製品版 Wiki](https://github.com/PawKemo-Viewer/PawKemo-Viewer/wiki) / [上流 Wiki](https://github.com/nsmr0604/PawKemoViewer/wiki) |
 | 現在の実装範囲、検証結果、残課題 | [開発状況](STATUS.md) |
 | ローカル実行、CI、パッケージ、リリース | [ビルドガイド](BUILD.md) |
 | コード構成、実装規約、テスト | [開発ガイド](DEVELOPMENT.md) |
