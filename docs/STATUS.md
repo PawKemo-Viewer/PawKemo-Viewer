@@ -6,12 +6,12 @@
 
 | 配布元 | 版と内容 | 用途 |
 |---|---|---|
-| [製品版](https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/tag/pawkemoviewer-v0.7.0) | 0.7.0 / 9 ファイル | 通常利用 |
+| [製品版](https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/tag/pawkemoviewer-v0.7.0) | 0.7.0 / 10 ファイル | 通常利用 |
 | [上流](https://github.com/nsmr0604/PawKemoViewer/releases/tag/pawkemoviewer-v0.7.0) | 0.7.0 / 10 ファイル | 上流の正式版 |
 | [開発ビルド](https://github.com/nsmr0604/PawKemoViewer/releases/tag/debug-latest) | 版番号にコミット数が付く診断版 | 動作検証 |
 
-両方の 0.7.0 で Windows 2、Linux 3、macOS 2、Android 2 件を確認しました。
-上流には iOS / iPadOS の IPA もあります。製品版の IPA は [0.6.2](https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/tag/pawkemoviewer-v0.6.2) です。
+両方の 0.7.0 で Windows 2、Linux 3、macOS 2、Android 2、iOS / iPadOS 1 件を確認しました。
+[製品版 IPA](https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/download/pawkemoviewer-v0.7.0/PawKemoViewer.ipa) は製品版の 0.7.0 タグからビルドしています。
 同じ版番号でも配布元ごとにビルドと署名を管理します。更新時は配布元を変えないでください。IPA は未署名です。
 
 ## 検証済みの範囲
