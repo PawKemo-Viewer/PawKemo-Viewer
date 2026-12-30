@@ -51,7 +51,8 @@ livecontainer://source?url=https%3A%2F%2Fpawkemoviewer.nsmr0604.com%2Frepo%2Fapp
 - **自動更新**: main の Build iOS 正式版が成功したとき、正式リリース公開時、および main の同期処理変更時に照合します。公開時に IPA がない場合は待機せずに終了します。
 - **後から手動で添付した場合**: 毎時 23 分 (UTC) の定期実行で再照合します。フォークでは Actions と定期実行が有効か確認してください。混雑時には遅れることがあります。
 - **手動更新**: 対象リポジトリの Actions → Publish AltStore → Run workflow で main を選択。タグ欄を空にすると、アップロード済みの `PawKemoViewer.ipa` がある正式版のうち版番号が最大のものを選びます。タグ指定時は未添付・公開前・現在の配布版より古い版をエラーとします。
-- **実行履歴が増えない場合**: 対象リポジトリに書き込めるアカウントで次を実行し、返された実行 URL とログを確認します。上流では `-R nsmr0604/PawKemoViewer` に変更します。
+- **画面での受付確認**: ダイアログが閉じただけでは実行済みとは限りません。受付通知と新しい実行番号を確認してください。ボタンで履歴が増えない場合は、重複実行がないことを確認してからフォームを開き直し、タグ入力欄で Enter を押します。空欄でも送信できます。
+- **CLI で実行する場合**: 対象リポジトリに書き込めるアカウントで次を実行し、返された実行 URL とログを確認します。上流では `-R nsmr0604/PawKemoViewer` に変更します。
 
 ```sh
 gh workflow run altstore.yml -R PawKemo-Viewer/PawKemo-Viewer --ref main -f tag=pawkemoviewer-v0.7.0
