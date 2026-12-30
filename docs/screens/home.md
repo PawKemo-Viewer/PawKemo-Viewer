@@ -1,4 +1,8 @@
-# ホーム / 検索
+# 投稿 / 検索
+
+[画面一覧](README.md) ・ [画面遷移](navigation.md)
+
+![投稿を探す画面の例](../images/posts.png)
 
 ## 目的
 

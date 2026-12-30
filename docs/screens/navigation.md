@@ -76,8 +76,8 @@ else navigate(fallback, true)
 
 | 操作 | 呼び出し | 理由 |
 |---|---|---|
-| ホームの検索送信・履歴チップ | `nav(..., true)` | 検索の往復で履歴を増やさない |
-| ホームの「クリア」 | `nav("/", true)` | 同上 |
+| 「投稿」の検索送信・履歴チップ | `nav(..., true)` | 検索の往復で履歴を増やさない |
+| 「投稿」の「クリア」 | `nav("/", true)` | 同上 |
 | 投稿の前後移動（`navPost`） | `navigate(..., true)` | 「戻る」で一覧へ戻れるようにする |
 | ログイン成功後の遷移 | `navigate(next, true)` | ログイン画面を履歴に残さない |
 | `goBack` のフォールバック | `navigate(fallback, true)` | 同上 |
@@ -151,7 +151,7 @@ else navigate(fallback, true)
 | `F` | `navigate("/favorites")` |
 | `S` | `navigate("/settings")` |
 | `/` | `input[type='search']` にフォーカス（無ければ何もしない） |
-| `Ctrl/Cmd + K` | デスクトップのみ。ホームの検索欄にフォーカス、無ければ `/?focus=search` へ遷移 |
+| `Ctrl/Cmd + K` | デスクトップのみ。「投稿」の検索欄にフォーカス、無ければ `/?focus=search` へ遷移 |
 | `?` | `ShortcutHelp` を開く。開いている間は `Esc` / `?` で閉じ、他のショートカットを停止 |
 | `Esc` | 上表の戻る、または開いているダイアログ / ライトボックスを閉じる |
 | `Enter` / `Space` | フォーカス中の投稿カードを行として開く |
@@ -166,7 +166,7 @@ else navigate(fallback, true)
 | `#/post/fanbox/{creatorId}/{postId}` | 投稿を直接開く | `service` は `fanbox` / `patreon` のみ |
 | `#/creator/{service}/{id}?tag={tag}` | タグ絞り込み済みのクリエイター | `tag` は初期選択にだけ使う（`parseHash().query`） |
 | `#/search?q={keyword}` | 検索結果 | 3 文字未満は本文を出さず案内のみ |
-| `#/?focus=search` | ホームの検索欄にフォーカス | `useEffect` の `query` 依存 |
+| `#/?focus=search` | 「投稿」の検索欄にフォーカス | `useEffect` の `query` 依存 |
 | `#/settings?section={id}` | 設定のセクションを直接開く | `id` は [settings.md](settings.md) の表を参照 |
 | `#/login?next={path}` | ログイン後の戻り先 | `next` が `/` 始まりでなければ `/` |
 

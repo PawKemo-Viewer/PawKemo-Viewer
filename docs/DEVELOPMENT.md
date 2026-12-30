@@ -275,4 +275,4 @@ cargo test --lib --manifest-path src-tauri/Cargo.toml
 | `node_modules` 破損 | `npm ci` で入れ直す |
 | Vite キャッシュ破損 | `dist` と `node_modules/.vite` を削除して再ビルド |
 
-現在の既知の不具合と制約は[STATUS](STATUS.md#5-既知の制約残課題)にまとめています。
+現在の既知の不具合と制約は[STATUS](STATUS.md#既知の制約残課題)にまとめています。

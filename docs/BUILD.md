@@ -11,6 +11,8 @@ PawKemoViewer 0.7.0 のローカルビルド、GitHub Actions、パッケージ�
 
 ## ワークフロー
 
+[紹介サイトと Wiki の更新手順](distribution/pages.md)
+
 [命名と整形](DEVELOPMENT.md) に従います。Actions 成果物の旧名 `pawchive-android` と `pawchive-ios` は、それぞれ `PawKemoViewer-android` と `PawKemoViewer-ios` に変わりました。過去の実行分には旧名を使います。
 
 | ワークフロー | 自動実行 | 手動 input | 主な成果物 |
@@ -100,7 +102,7 @@ CI は `scripts/dev-version.mjs` で `git rev-list --count HEAD` を使い、`X.
 
 ## 開発ブランチとリリース
 
-1. 次期番号（例: `0.6.0`）のブランチで開発します。
+1. 次期番号（例: `0.7.0`）のブランチで開発します。
 2. 番号ブランチへの push で Windows / Linux / Android の開発版が走ります。
 3. 製品版を出す前に `main` へ統合します。
 4. 4 つのビルドワークフローを `release=true` で実行します。
@@ -126,10 +128,10 @@ publish スクリプトは固定名で公開します。
 
 版とコミット数を含む名前です。例:
 
-- `PawKemoViewer_0.6.0+<commit-count>_x64-setup.exe`
-- `PawKemoViewer_0.6.0+<commit-count>_amd64.deb`
-- `PawKemoViewer_0.6.0+<commit-count>_universal.apk`
-- `PawKemoViewer_0.6.0+<commit-count>_ios-unsigned.ipa`
+- `PawKemoViewer_0.7.0+<commit-count>_x64-setup.exe`
+- `PawKemoViewer_0.7.0+<commit-count>_amd64.deb`
+- `PawKemoViewer_0.7.0+<commit-count>_universal_debug.apk`
+- `PawKemoViewer_0.7.0+<commit-count>_ios-unsigned.ipa`
 
 Android の開発版 APK は `_universal_debug.apk` と `_arm64_debug.apk` の 2 種類です。
 
@@ -142,7 +144,7 @@ macOS の debug app.tar.gz は `PawKemoViewer_aarch64.app.tar.gz`、DMG は Taur
 - `PawKemoViewer_0.5.7_x64-setup.exe`
 - `PawKemoViewer_0.5.7_amd64.deb`
 - `PawKemoViewer_0.5.7_aarch64.dmg`
-- `PawKemoViewer_0.5.7_universal.apk`
+- `PawKemoViewer_0.5.7_universal_debug.apk`
 - `PawKemoViewer_0.5.7_ios-unsigned.ipa`
 
 `debug-latest` はプラットフォームごとに更新時刻が異なります。macOS DMG と iOS IPA は push では更新されません。

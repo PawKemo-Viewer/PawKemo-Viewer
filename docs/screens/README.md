@@ -1,4 +1,8 @@
-# 画面設計
+# 画面設計 / 0.7.0
+
+[投稿](home.md) ・ [クリエイター](creators.md) ・ [ライブラリ](favorites.md) ・ [設定](settings.md)
+
+![設定のカテゴリと操作例。架空のデータを使用](../images/settings.png)
 
 PawKemoViewer の画面一覧、共通シェル、レイアウト切替、共通の状態表示をまとめます。
 個別の画面仕様はこのディレクトリの各ファイルに分けています。仕様の正本はコードです。
@@ -10,12 +14,12 @@ PawKemoViewer の画面一覧、共通シェル、レイアウト切替、共通
 
 | 画面 | ルート | 実装 | 役割 | ログイン |
 |---|---|---|---|---|
-| ホーム / 検索 | `#/`, `#/search?q=` | `src/pages/HomePage.tsx` | 最新投稿と検索結果の一覧 | 不要 |
+| 投稿 / 検索 | `#/`, `#/search?q=` | `src/pages/HomePage.tsx` | 最新投稿と検索結果の一覧 | 不要 |
 | クリエイター一覧 | `#/creators` | `src/pages/CreatorsPage.tsx` | ローカル索引の検索・並べ替え | 不要 |
 | クリエイターページ | `#/creator/{service}/{id}` | `src/pages/CreatorPage.tsx` | プロフィールと投稿一覧 | 不要 |
 | 投稿詳細 | `#/post/{service}/{creatorId}/{postId}` | `src/pages/PostPage.tsx` | 本文・ファイル・コメント・改訂 | 不要 |
 | 不正な投稿 URL | `#/post/...`（検証失敗時） | `src/App.tsx` の `invalid-post` | エラー表示のみ | 不要 |
-| お気に入り | `#/favorites` | `src/pages/FavoritesPage.tsx` | フォロー一覧 / アカウントお気に入り | フォローのみ不要 |
+| ライブラリ | `#/favorites` | `src/pages/FavoritesPage.tsx` | フォロー一覧 / アカウントお気に入り | フォローのみ不要 |
 | 設定 | `#/settings`, `#/settings?section=` | `src/pages/SettingsPage.tsx` | 表示・接続・データ・診断 | 不要 |
 | ログイン | `#/login`, `#/login?next=` | `src/pages/LoginPage.tsx` | pawchive セッション取得 | 不要 |
 
@@ -31,7 +35,7 @@ PawKemoViewer の画面一覧、共通シェル、レイアウト切替、共通
 | `headerIcon` | `string` | モバイルのヘッダーに出すアプリアイコン（`theme` で dark / light を選択） |
 | `layout` | `ResolvedLayout` | `"desktop"` / `"mobile"` |
 | `currentPath` | `string` | `route.path`。ナビの選択状態と見出しに使用 |
-| `followCount` | `number` | お気に入りタブのバッジ件数 |
+| `followCount` | `number` | ライブラリのバッジ (フォロー件数) |
 | `hasSession` | `boolean` | アカウント表示の切替 |
 | `accountId` | `string` | アカウント表示。ログイン時は username、session から復元した場合は数値の `account_id`（空なら `nav.accountIdUnknown`） |
 | `children` | `ReactNode` | 画面本体 |
@@ -71,7 +75,7 @@ PawKemoViewer の画面一覧、共通シェル、レイアウト切替、共通
 | 767px 以下 | コンパクト。`app-mobile` で下部ナビゲーション、強制デスクトップ時はレール 58px のアイコンのみ。設定ナビは 2 列 |
 | 768px 以上 | レイアウト切替の境界（`App`）。投稿グリッドの最小列幅 200px、投稿詳細のファイル最小列 240px、FAB の下端 24px |
 | 900px 以下 | レールは 204px のままブランドアイコンを 32px に縮小、本文の左右余白 20px |
-| 1000px 以上 | ホームの検索パネルが 2 カラム化（`src/styles/`） |
+| 1000px 以上 | 投稿の検索パネルが 2 カラム化（`src/styles/`） |
 
 数値は `src/styles/` の実測値です。レールは 204px（768px 以上）、58px（767px 以下）です。`content` は `max-width: 1320px`（投稿詳細は 920px）で中央寄せです。画面遷移時は `.route-view` のフェード + 4px 移動（180ms、`prefers-reduced-motion` で無効）、`main` へのフォーカス移動、`document.title` の更新を行います。一覧の初回読み込みはスケルトン表示です。
 
@@ -86,9 +90,9 @@ PawKemoViewer の画面一覧、共通シェル、レイアウト切替、共通
 │ ┌────────────────┐ │  <h1 class="page-title">                     │
 │ │ ロゴ           │ │  ┌────────────────────────────────────────┐  │
 │ ├────────────────┤ │  │ discovery-panel / 一覧 / 詳細本文      │  │
-│ │ ホーム         │ │  └────────────────────────────────────────┘  │
+│ │ 投稿           │ │  └────────────────────────────────────────┘  │
 │ │ クリエイター   │ │                                              │
-│ │ お気に入り (n) │ │                                     ┌─────┐  │
+│ │ ライブラリ (n) │ │                                     ┌─────┐  │
 │ │ 設定           │ │                                     │ FAB │  │
 │ ├────────────────┤ │                                     └─────┘  │
 │ │ アカウント     │ │                              右下 16px / 24px │
@@ -111,7 +115,7 @@ PawKemoViewer の画面一覧、共通シェル、レイアウト切替、共通
 │                                  └──┘ │
 ├───────────────────────────────────────┤
 │ bottom-nav (fixed, portal)            │
-│  ホーム   クリエイター  お気に入り  設定 │
+│  投稿     クリエイター  ライブラリ  設定 │
 └───────────────────────────────────────┘
 ```
 
@@ -156,11 +160,11 @@ PawKemoViewer の画面一覧、共通シェル、レイアウト切替、共通
 | ファイル | 内容 |
 |---|---|
 | [navigation.md](navigation.md) | ルート定義、ハッシュ解析、遷移図、履歴仕様 |
-| [home.md](home.md) | ホームと検索 |
+| [home.md](home.md) | 投稿と検索 |
 | [creators.md](creators.md) | クリエイター一覧 |
 | [creator.md](creator.md) | クリエイターページ |
 | [post.md](post.md) | 投稿詳細 |
-| [favorites.md](favorites.md) | お気に入りとフォロー |
+| [favorites.md](favorites.md) | ライブラリ (フォローと投稿お気に入り) |
 | [login.md](login.md) | ログイン |
 | [settings.md](settings.md) | 設定 |
 | [components.md](components.md) | 共有コンポーネントの props と挙動（`ShortcutHelp` を含む） |

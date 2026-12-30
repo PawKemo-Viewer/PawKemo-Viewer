@@ -2,7 +2,7 @@
 
 PawKemoViewer のネイティブ側 (`src-tauri/`) の全モジュール、Tauri コマンド、内部関数のリファレンスです。コマンドの利用者向け概要と pawchive API は [API 仕様](../API.md)、一括保存の画面仕様は[一括画像保存](../features/image-download.md)、ヘッダー設計は [HTTP User-Agent とヘッダー](../architecture/http-user-agent.md) を参照してください。ここでは引数、戻り値、エラー文字列、実装上の性質だけを扱います。
 
-対象は 0.6.0 の作業ツリーです。行番号は記述せず、ファイルパスとシンボル名で示します。
+対象は 0.7.0 の作業ツリーです。行番号は記述せず、ファイルパスとシンボル名で示します。
 
 ## 1. crate 構成とビルド条件
 
@@ -12,7 +12,7 @@ PawKemoViewer のネイティブ側 (`src-tauri/`) の全モジュール、Tauri
 
 | 項目 | 値 |
 |---|---|
-| package 名 | `pawkemoviewer` (0.6.0) |
+| package 名 | `pawkemoviewer` (0.7.0) |
 | edition / rust-version | `2024` / `1.90` |
 | lib 名 | `pawkemoviewer_lib` |
 | crate-type | `staticlib` / `cdylib` / `rlib` |

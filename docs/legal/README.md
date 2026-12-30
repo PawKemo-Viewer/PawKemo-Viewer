@@ -13,14 +13,14 @@ PawKemoViewer の配布に必要な最低限の法務文書です。**法的助�
 
 プレースホルダーは記入済みです(管轄: 東京地方裁判所、連絡先: GitHub Issues / nsmr0604@users.noreply.github.com)。
 
-`src/legal.ts` は **0.6.0 ブランチ**の次の URL を参照します(0.6.0 は公開済みのため、現在のリンクは有効です)。
+`src/legal.ts` は **製品版の main ブランチ**を参照し、表示言語に応じて ja / en を選びます。
 
 ```
 https://github.com/PawKemo-Viewer/PawKemo-Viewer/blob/main/docs/legal/terms.ja.md
 https://github.com/PawKemo-Viewer/PawKemo-Viewer/blob/main/docs/legal/privacy.ja.md
 ```
 
-`main` へマージした後は、`src/legal.ts` の `LEGAL_BASE` を `main` に切り替えてください。
+配布前に日本語と英語の両方でリンク先を確認してください。
 
 ## 非公式表記
 

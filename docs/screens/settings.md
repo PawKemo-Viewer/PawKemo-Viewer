@@ -1,5 +1,9 @@
 # 設定
 
+[画面一覧](README.md) ・ [データ保存先](../data/files.md)
+
+![設定グループの例](../images/settings.png)
+
 ## 目的
 
 表示、投稿の見え方、言語、接続、バックアップ、キャッシュ、アカウント、情報、診断を 1 画面にまとめます。値は `src/api.ts` の `updateSettings` を通して `pawkemo-settings` に保存され、`SETTINGS_CHANGED_EVENT` で全体へ通知されます。
