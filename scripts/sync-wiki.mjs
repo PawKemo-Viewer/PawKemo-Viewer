@@ -25,7 +25,6 @@ function baseUrl(value, name) {
 }
 
 const resolvers = {
-  PAGES_URL: () => baseUrl(process.env.PAGES_BASE_URL, "PAGES_BASE_URL"),
   REPOSITORY_URL: () => {
     if (!/^[\w.-]+\/[\w.-]+$/.test(repository ?? "")) throw new Error("Set GITHUB_REPOSITORY to owner/repository");
     return `${baseUrl(server, "GITHUB_SERVER_URL")}/${repository}`;
@@ -51,11 +50,22 @@ function assertPublic(name, text) {
 
 const pages = fs.readdirSync(WIKI_DIR).filter(f => f.endsWith(".md")).map(f => {
   const text = fs.readFileSync(path.join(WIKI_DIR, f), "utf8")
-    .replace(/\{\{(PAGES_URL|REPOSITORY_URL|DEFAULT_BRANCH)\}\}/g, (_, key) => resolvers[key]());
+    .replace(/\{\{(REPOSITORY_URL|DEFAULT_BRANCH)\}\}/g, (_, key) => resolvers[key]());
+  if (/\{\{[A-Z][A-Z_0-9]*\}\}/.test(text)) {
+    throw new Error(`${f}: 未定義の Wiki 変数があります`);
+  }
   assertPublic(f, text);
   return [f, text];
 });
 
+// 全ページの検証が済むまで、出力先には触れない。
+const titles = new Set(pages.map(([file]) => path.basename(file, ".md")));
+for (const [file, text] of pages) {
+  for (const [, target] of text.matchAll(/\]\(([^)#\s]+)(?:#[^)]*)?\)/g)) {
+    if (/^(https?:|mailto:)/i.test(target)) continue;
+    if (!titles.has(target)) throw new Error(`${file}: Wiki リンク先がありません: ${target}`);
+  }
+}
 fs.mkdirSync(outDir, { recursive: true });
 
 for (const f of STALE_PAGES) {

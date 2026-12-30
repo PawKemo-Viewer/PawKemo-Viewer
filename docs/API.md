@@ -1,6 +1,6 @@
 # API 仕様
 
-PawKemoViewer 0.6.0 の pawchive API、Tauri コマンド、pkv、イベントのリファレンスです。
+PawKemoViewer の pawchive API、Tauri コマンド、pkv、イベントのリファレンスです。
 
 ## 通信の全体像
 

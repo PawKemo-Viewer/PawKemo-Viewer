@@ -11,7 +11,7 @@
 > 18 歳以上の方のみご利用ください(成人向けの内容が含まれる場合があります)。
 > [利用規約](docs/legal/terms.ja.md) / [プライバシーポリシー](docs/legal/privacy.ja.md)
 
-[![最新リリース](https://img.shields.io/badge/Release-Latest-087f73?style=flat-square)](../../releases/latest)
+[![最新リリース](https://img.shields.io/badge/Release-Latest-087f73?style=flat-square)](https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/latest)
 [![ビルド状況](https://img.shields.io/badge/GitHub_Actions-Builds-2563eb?style=flat-square&logo=githubactions&logoColor=white)](../../actions)
 [![利用ガイド](https://img.shields.io/badge/Guide-Wiki-5b4bb7?style=flat-square&logo=github&logoColor=white)](../../wiki)
 [![MITライセンス](https://img.shields.io/badge/License-MIT-5b6472?style=flat-square)](LICENSE)
@@ -21,8 +21,8 @@
 
 pawchive の投稿・クリエイター・お気に入りを、デスクトップとモバイルの両方で閲覧するためのビューアです。ブラウザを開かずに、フォローしたクリエイターの新着や保存済みの投稿を確認できます。
 
-- **最新の公開版**: 0.6.2
-- **配布元**: [PawKemo-Viewer/PawKemo-Viewer](https://github.com/PawKemo-Viewer/PawKemo-Viewer)
+- **製品版**: [配布用リポジトリの最新リリース](https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/latest)
+- **開発元のリリース**: [上流の最新リリース](https://github.com/nsmr0604/PawKemoViewer/releases/latest)。製品版とは公開時期が異なります。
 
 ## 主な機能
 
@@ -83,7 +83,7 @@ DNS フィルタ（AdGuard など）で `pawchive.pw` が遮断される環境�
 
 ## ダウンロード
 
-[GitHub Releases](../../releases/latest) から、お使いの環境のファイルを取得します。0.6.0 以降の正式版は固定名で公開しています。
+[製品版の GitHub Releases](https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/latest) から、お使いの環境のファイルを取得します。0.6.0 以降の正式版は固定名で公開しています。
 
 ### Obtainium / 自己ホスト F-Droid
 
@@ -108,7 +108,7 @@ DNS フィルタ（AdGuard など）で `pawchive.pw` が遮断される環境�
 ## ドキュメント
 
 - [Wiki](../../wiki): インストール、使い方、設定、言語、ファイル、困ったとき
-- [開発状況・残課題](docs/STATUS.md): 0.6.0 の実装範囲、検証結果、既知の制約
+- [開発状況・残課題](docs/STATUS.md): 現在の実装範囲、検証結果、既知の制約
 - [開発ガイド](docs/DEVELOPMENT.md): コード構成、実装規約、テスト
 - [ビルドガイド](docs/BUILD.md): ローカルビルド、CI、リリース
 - [API 仕様](docs/API.md): pawchive API、Tauri コマンド、pkv
