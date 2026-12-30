@@ -1,114 +1,320 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="An unofficial desktop and mobile viewer that uses the public Pawchive API.">
-<title>PawKemoViewer</title>
-<link rel="icon" href="../assets/icon.png">
-<link rel="alternate" hreflang="ja" href="../ja/">
-<link rel="stylesheet" href="../assets/site.css">
-<script src="../assets/release.js" defer></script>
-<script src="../assets/gallery.js" defer></script>
-</head>
-<body>
-<header class="shell site-header">
-  <a href="./" class="brand"><img src="../assets/icon.png" alt="" width="38" height="38">PawKemoViewer</a>
-  <nav aria-label="Page and language">
-    <a href="#features">Features</a>
-    <a href="#download">Downloads</a>
-    <a href="#repositories">Repositories</a>
-    <a href="../ja/" hreflang="ja" lang="ja">日本語</a>
-  </nav>
-</header>
-<main class="shell">
-  <section class="hero" aria-labelledby="intro">
-    <div>
-      <h1 id="intro">PawKemoViewer</h1>
-      <p>An unofficial viewer that uses the public Pawchive API to browse posts, search for creators, and follow updates. Use the bottom menu on mobile or the sidebar on desktop.</p>
-      <div class="actions">
-        <a class="primary" href="#download">Download <span aria-hidden="true">↓</span></a>
-        <a data-repository-path="">Source code <span aria-hidden="true">↗</span></a>
-      </div>
-    </div>
-    <img class="hero-icon" src="../assets/icon.png" width="246" height="246" alt="">
-  </section>
-  <section class="features" id="features" aria-labelledby="features-heading">
-    <h2 id="features-heading">Features and how to use them</h2>
-    <div class="feature-grid">
-      <article><h3>Find posts and creators</h3><p>Browse posts from Home. In Creators, search by name, ID, or a supported service URL. Tap or click the creator’s name or avatar under a post title to see their page.</p></article>
-      <article><h3>Open article links and original sites</h3><p>Original post links can open the corresponding Pawchive post when it is found. The original-service buttons above the article use your system browser. The mobile in-app viewer shows the current URL.</p></article>
-      <article><h3>Follow creators and save favorites</h3><p>Sign in to Pawchive to sync followed creators and favorites. Open Following to check for updates and visit unread posts.</p></article>
-      <article><h3>Control image usage</h3><p>Post thumbnails can be cached and reused. Choose a cache size or enable data saver in Settings. Cached thumbnails remain available in data saver.</p></article>
-      <article><h3>Languages and backups</h3><p>Switch between Japanese and English. Place valid translation JSON files in the additional language folder and select Sync language folder. Export or restore a settings backup as JSON.</p></article>
-      <article><h3>Supported devices and installation</h3><p>Download the package for Windows, Linux, Apple silicon Mac, Android, or iPhone/iPad below. The iOS/iPadOS IPA requires signing before installation.</p></article>
-    </div>
-  </section>
-  <section class="preview" aria-labelledby="screens">
-    <div class="gallery-head">
-      <h2 id="screens">App screenshots</h2>
-      <div class="gallery-controls" hidden>
-        <div class="gallery-choice" role="group" aria-label="Screenshot device">
-          <button type="button" data-device-choice="desktop" aria-controls="screen-gallery" aria-pressed="false">Desktop</button>
-          <button type="button" data-device-choice="mobile" aria-controls="screen-gallery" aria-pressed="false">Mobile</button>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PawKemoViewer | Unofficial Pawchive viewer</title>
+    <meta
+      name="description"
+      content="Find posts, follow creators and keep their latest work and your favorites in one library."
+    />
+    <meta name="theme-color" content="#f8f6ee" />
+    <link rel="icon" href="../assets/icon.png" />
+    <link rel="alternate" hreflang="ja" href="../ja/" />
+    <link rel="stylesheet" href="../assets/site.css" />
+    <script defer src="../assets/release.js"></script>
+    <script defer src="../assets/gallery.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#intro">Skip to content</a>
+    <header class="wrap">
+      <a class="brand" href="./"
+        ><img src="../assets/icon.png" width="38" height="38" alt="" />PawKemoViewer</a
+      >
+      <nav aria-label="Navigation">
+        <a href="#screens">Explore</a><a href="#download">Download</a
+        ><a class="" href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/wiki" data-repository-path="/wiki"
+          >Guide ↗</a
+        >
+      </nav>
+      <a class="lang" lang="ja" href="../ja/">日本語 ⇄</a>
+    </header>
+    <main>
+      <section id="intro" class="wrap hero">
+        <div class="copy">
+          <p class="eyebrow"><i></i> PAWCHIVE VIEWER <b data-version>v0.7.0</b></p>
+          <h1>Your favorites.<br />At your pace.</h1>
+          <p class="lead">
+            Find posts, follow creators and keep their latest work and your favorites in one library.
+          </p>
+          <div class="actions">
+            <a class="primary" href="#download"><span aria-hidden="true">↓</span> Download</a
+            ><a
+              class=""
+              href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/wiki/Install"
+              data-repository-path="/wiki/Install"
+              >Get started ↗</a
+            >
+          </div>
+          <small>Unofficial app　/　Ages 18+</small>
         </div>
-        <div class="gallery-choice" role="group" aria-label="Screenshot theme">
-          <button type="button" data-theme-choice="light" aria-controls="screen-gallery" aria-pressed="false">Light</button>
-          <button type="button" data-theme-choice="dark" aria-controls="screen-gallery" aria-pressed="true">Dark</button>
+        <div class="stage">
+          <svg class="sky" viewBox="0 0 740 540" aria-hidden="true">
+            <circle cx="475" cy="247" r="245" fill="#ff996e" />
+            <path fill="#f8cd81" d="M20 402Q150 250 295 376T725 357Q688 543 372 510T20 402Z" />
+            <g fill="none" stroke="#193b3a" stroke-width="2">
+              <path
+                d="M52 83q12 0 14-19 1 18 14 19-13 1-14 19-2-18-14-19ZM91 56q8 0 9-12 1 12 9 12-8 1-9 12-1-11-9-12Z"
+              />
+              <path d="M115 494q18-14 36 0t36 0 36 0 36 0m-132 13q18-14 36 0t36 0 36 0" />
+            </g>
+          </svg>
+          <img
+            class="wide"
+            fetchpriority="high"
+            src="../assets/screens/en-dark-home-desktop.png"
+            width="1210"
+            height="810"
+            alt="Posts on desktop"
+          />
+          <img
+            class="phone"
+            src="../assets/screens/en-light-detail-mobile.png"
+            width="390"
+            height="820"
+            alt="Post details on mobile"
+          />
+        </div>
+      </section>
+      <section class="tour" id="features">
+        <div class="wrap" id="screens">
+          <p class="eyebrow">01　/　TOUR</p>
+          <h2>Five views, one viewer</h2>
+          <div class="explore">
+            <div>
+              <div id="views">
+                <button
+                  type="button"
+                  data-screen="home"
+                  data-description="Search with three or more characters and filter by service. Switch between a visual grid and a compact list."
+                  aria-pressed="true"
+                >
+                  <span>01</span>Posts</button
+                ><button
+                  type="button"
+                  data-screen="creators"
+                  data-description="Look up creators by name, ID or supported URL. Follow them to see their updates in your library."
+                  aria-pressed="false"
+                >
+                  <span>02</span>Creators</button
+                ><button
+                  type="button"
+                  data-screen="detail"
+                  data-description="Read the post and inspect its attachments. Preview thumbnails, then select the images you want to save."
+                  aria-pressed="false"
+                >
+                  <span>03</span>Post details</button
+                ><button
+                  type="button"
+                  data-screen="following"
+                  data-description="Catch up with creators you follow or sign in to revisit your favorite posts."
+                  aria-pressed="false"
+                >
+                  <span>04</span>Library</button
+                ><button
+                  type="button"
+                  data-screen="settings"
+                  data-description="Adjust theme, language and data usage. Back up preferences, follows and read history before changing devices."
+                  aria-pressed="false"
+                >
+                  <span>05</span>Settings
+                </button>
+              </div>
+              <p id="desc" aria-live="polite">
+                Search with three or more characters and filter by service. Switch between a visual grid and a
+                compact list.
+              </p>
+            </div>
+            <div class="preview">
+              <div class="tools">
+                <div>
+                  <button data-device="desktop" aria-pressed="true">Desktop</button
+                  ><button data-device="mobile" aria-pressed="false">Mobile</button>
+                </div>
+                <div>
+                  <button data-theme="light" aria-pressed="true">Light</button
+                  ><button data-theme="dark" aria-pressed="false">Dark</button>
+                </div>
+              </div>
+              <a id="zoom" href="../assets/screens/en-light-home-desktop.png"
+                ><img
+                  id="shot"
+                  src="../assets/screens/en-light-home-desktop.png"
+                  width="1210"
+                  height="810"
+                  alt="Posts"
+                  loading="lazy"
+              /></a>
+              <small>0.7.0 with sample data. Select the image for full size.</small>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="wrap downloads" id="download">
+        <p class="eyebrow">02　/　DOWNLOAD</p>
+        <h2>Choose your platform</h2>
+        <p>
+          When updating, use the same distributor as before.
+          <a
+            class=""
+            href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/wiki/Releases"
+            data-repository-path="/wiki/Releases"
+            >Update guide ↗</a
+          >
+        </p>
+        <ul>
+          <li>
+            <h3>Windows</h3>
+            <small data-asset-version="windows">v0.7.0</small>
+            <p>64-bit · Unsigned</p>
+            <div>
+              <a
+                data-os="windows"
+                data-file="PawKemoViewer.exe"
+                href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/latest/download/PawKemoViewer.exe"
+                aria-label="Windows EXE"
+                >EXE <span aria-hidden="true">↓</span></a
+              ><a
+                data-os="windows"
+                data-file="PawKemoViewer.msi"
+                href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/latest/download/PawKemoViewer.msi"
+                aria-label="Windows MSI"
+                >MSI <span aria-hidden="true">↓</span></a
+              >
+            </div>
+          </li>
+          <li>
+            <h3>macOS</h3>
+            <small data-asset-version="macos">v0.7.0</small>
+            <p>Apple silicon</p>
+            <div>
+              <a
+                data-os="macos"
+                data-file="PawKemoViewer.dmg"
+                href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/latest/download/PawKemoViewer.dmg"
+                aria-label="macOS DMG"
+                >DMG <span aria-hidden="true">↓</span></a
+              ><a
+                data-os="macos"
+                data-file="PawKemoViewer.app.tar.gz"
+                href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/latest/download/PawKemoViewer.app.tar.gz"
+                aria-label="macOS TAR.GZ"
+                >TAR.GZ <span aria-hidden="true">↓</span></a
+              >
+            </div>
+          </li>
+          <li>
+            <h3>Linux</h3>
+            <small data-asset-version="linux">v0.7.0</small>
+            <p>x86_64</p>
+            <div>
+              <a
+                data-os="linux"
+                data-file="PawKemoViewer.AppImage"
+                href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/latest/download/PawKemoViewer.AppImage"
+                aria-label="Linux AppImage"
+                >AppImage <span aria-hidden="true">↓</span></a
+              ><a
+                data-os="linux"
+                data-file="PawKemoViewer.deb"
+                href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/latest/download/PawKemoViewer.deb"
+                aria-label="Linux DEB"
+                >DEB <span aria-hidden="true">↓</span></a
+              ><a
+                data-os="linux"
+                data-file="PawKemoViewer.rpm"
+                href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/latest/download/PawKemoViewer.rpm"
+                aria-label="Linux RPM"
+                >RPM <span aria-hidden="true">↓</span></a
+              >
+            </div>
+          </li>
+          <li>
+            <h3>Android</h3>
+            <small data-asset-version="android">v0.7.0</small>
+            <p>Choose Universal if unsure</p>
+            <div>
+              <a
+                data-os="android"
+                data-file="PawKemoViewer.apk"
+                href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/latest/download/PawKemoViewer.apk"
+                aria-label="Android Universal"
+                >Universal <span aria-hidden="true">↓</span></a
+              ><a
+                data-os="android"
+                data-file="PawKemoViewer_arm64.apk"
+                href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/latest/download/PawKemoViewer_arm64.apk"
+                aria-label="Android ARM64"
+                >ARM64 <span aria-hidden="true">↓</span></a
+              >
+            </div>
+          </li>
+          <li>
+            <h3>iOS / iPadOS</h3>
+            <small data-asset-version="ios">v0.6.2</small>
+            <p>Unsigned · Requires re-signing</p>
+            <div>
+              <a
+                data-os="ios"
+                data-file="PawKemoViewer.ipa"
+                href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/download/pawkemoviewer-v0.6.2/PawKemoViewer.ipa"
+                aria-label="iOS / iPadOS IPA"
+                >IPA <span aria-hidden="true">↓</span></a
+              >
+            </div>
+          </li>
+        </ul>
+        <a
+          class="all"
+          href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/latest"
+          data-repository-path="/releases/latest"
+          >All release files ↗</a
+        >
+        <aside id="repositories">
+          <h3>Update from a repository</h3>
+          <p>F-Droid / apt / rpm　<code>https://pawkemoviewer.nsmr0604.com/repo</code></p>
+          <p>
+            AltStore / LiveContainer　<a href="../repo/apps.json">apps.json ↗</a>　·　Obtainium　<a
+              class=""
+              href="https://github.com/PawKemo-Viewer/PawKemo-Viewer"
+              data-repository-path=""
+              >GitHub ↗</a
+            >
+          </p>
+          <a
+            class=""
+            href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/tree/main/docs/distribution"
+            data-repository-path="/tree/main/docs/distribution"
+            >Setup instructions ↗</a
+          >
+        </aside>
+      </section>
+    </main>
+    <footer id="disclaimer">
+      <div class="wrap">
+        <strong>PawKemoViewer</strong>
+        <p>
+          For ages 18 and over. This unofficial viewer is not affiliated with Pawchive or the service
+          providers.
+        </p>
+        <div>
+          <a class="" href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/wiki" data-repository-path="/wiki"
+            >Guide</a
+          ><a
+            class=""
+            href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/blob/main/docs/legal/terms.en.md"
+            data-repository-path="/blob/main/docs/legal/terms.en.md"
+            >Terms</a
+          ><a
+            class=""
+            href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/blob/main/docs/legal/privacy.en.md"
+            data-repository-path="/blob/main/docs/legal/privacy.en.md"
+            >Privacy</a
+          ><a class="" href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/issues" data-repository-path="/issues"
+            >Report an issue</a
+          ><a class="" href="https://github.com/PawKemo-Viewer/PawKemo-Viewer" data-repository-path="">GitHub ↗</a>
         </div>
       </div>
-    </div>
-    <p>These screenshots show the 0.5.7 production interface with sample data. Use the controls to change the device or theme.</p>
-    <div class="screens" id="screen-gallery"></div>
-    <template data-gallery-template="desktop">
-      <figure><a href="../assets/screens/en-dark-home-desktop.png"><img src="../assets/screens/en-dark-home-desktop.png" data-light="../assets/screens/en-light-home-desktop.png" alt="Home screen showing post thumbnails and search" width="1240" height="760" loading="lazy"></a><figcaption>Post feed</figcaption></figure>
-      <figure><a href="../assets/screens/en-dark-creators-desktop.png"><img src="../assets/screens/en-dark-creators-desktop.png" data-light="../assets/screens/en-light-creators-desktop.png" alt="Results filtered by creator name" width="1240" height="760" loading="lazy"></a><figcaption>Creator search</figcaption></figure>
-      <figure><a href="../assets/screens/en-dark-following-desktop.png"><img src="../assets/screens/en-dark-following-desktop.png" data-light="../assets/screens/en-light-following-desktop.png" alt="Followed creators and their latest posts" width="1240" height="760" loading="lazy"></a><figcaption>Following</figcaption></figure>
-      <figure><a href="../assets/screens/en-dark-detail-desktop.png"><img src="../assets/screens/en-dark-detail-desktop.png" data-light="../assets/screens/en-light-detail-desktop.png" alt="Post details with the title, creator button, and article text" width="1240" height="760" loading="lazy"></a><figcaption>Post details</figcaption></figure>
-      <figure><a href="../assets/screens/en-dark-settings-desktop.png"><img src="../assets/screens/en-dark-settings-desktop.png" data-light="../assets/screens/en-light-settings-desktop.png" alt="Language selection and language-folder sync in Settings" width="1240" height="760" loading="lazy"></a><figcaption>Language settings</figcaption></figure>
-    </template>
-    <template data-gallery-template="mobile">
-      <figure><a href="../assets/screens/en-dark-home-mobile.png"><img src="../assets/screens/en-dark-home-mobile.png" data-light="../assets/screens/en-light-home-mobile.png" alt="Home screen showing post thumbnails and search" width="390" height="780" loading="lazy"></a><figcaption>Post feed</figcaption></figure>
-      <figure><a href="../assets/screens/en-dark-creators-mobile.png"><img src="../assets/screens/en-dark-creators-mobile.png" data-light="../assets/screens/en-light-creators-mobile.png" alt="Results filtered by creator name" width="390" height="780" loading="lazy"></a><figcaption>Creator search</figcaption></figure>
-      <figure><a href="../assets/screens/en-dark-following-mobile.png"><img src="../assets/screens/en-dark-following-mobile.png" data-light="../assets/screens/en-light-following-mobile.png" alt="Followed creators and their latest posts" width="390" height="780" loading="lazy"></a><figcaption>Following</figcaption></figure>
-      <figure><a href="../assets/screens/en-dark-detail-mobile.png"><img src="../assets/screens/en-dark-detail-mobile.png" data-light="../assets/screens/en-light-detail-mobile.png" alt="Post details with the title, creator button, and article text" width="390" height="780" loading="lazy"></a><figcaption>Post details</figcaption></figure>
-      <figure><a href="../assets/screens/en-dark-settings-mobile.png"><img src="../assets/screens/en-dark-settings-mobile.png" data-light="../assets/screens/en-light-settings-mobile.png" alt="Language selection and language-folder sync in Settings" width="390" height="780" loading="lazy"></a><figcaption>Language settings</figcaption></figure>
-    </template>
-    <noscript><p>Enable JavaScript to switch between screenshots.</p></noscript>
-  </section>
-  <section class="download" id="download" aria-labelledby="download-heading">
-    <div class="download-head">
-      <h2 id="download-heading">Download</h2>
-      <p>Each platform shows the latest build available.</p>
-      <p data-release hidden><strong data-version></strong><time data-published></time></p>
-    </div>
-    <ul class="platforms">
-      <li><a data-platform="windows" data-repository-path="/releases/latest"><strong>Windows</strong><small>x64 EXE</small><em data-asset-version></em><span aria-hidden="true">↗</span></a></li>
-<li><a data-platform="macos" data-repository-path="/releases/latest"><strong>macOS</strong><small>Apple silicon DMG</small><em data-asset-version></em><span aria-hidden="true">↗</span></a></li>
-<li><a data-platform="linux" data-repository-path="/releases/latest"><strong>Linux</strong><small>x86-64 AppImage</small><em data-asset-version></em><span aria-hidden="true">↗</span></a></li>
-<li><a data-platform="android" data-repository-path="/releases/latest"><strong>Android</strong><small>APK</small><em data-asset-version></em><span aria-hidden="true">↗</span></a></li>
-<li><a data-platform="ios" data-repository-path="/releases/latest"><strong>iPhone / iPad</strong><small>Unsigned IPA. Signing is required to install it.</small><em data-asset-version></em><span aria-hidden="true">↗</span></a></li>
-    </ul>
-    <a class="release-link" data-release-link data-repository-path="/releases/latest">View release on GitHub ↗</a>
-  </section>
-  <section class="features" aria-labelledby="disclaimer">
-    <h2 id="disclaimer">Disclaimer</h2>
-    <p>This app is not affiliated with Pawchive or the content providers. The developers and distributors assume no liability for any problems or damages arising from use of the app.</p>
-  </section>
-  <section class="repositories" id="repositories" aria-labelledby="repositories-heading">
-    <h2 id="repositories-heading">Install from a repository</h2>
-    <p>In addition to GitHub Releases, you can install and update from these repositories.</p>
-    <ul>
-      <li><strong>Android</strong><p>Self-hosted F-Droid: <code>https://pawkemoviewer.nsmr0604.com/repo</code><br>Obtainium: <code>https://github.com/PawKemo-Viewer/PawKemo-Viewer</code></p></li>
-      <li><strong>iOS / iPadOS</strong><p>AltStore / LiveContainer source: <code>https://pawkemoviewer.nsmr0604.com/repo/apps.json</code></p></li>
-      <li><strong>Linux</strong><p>apt / rpm: <code>https://pawkemoviewer.nsmr0604.com/repo</code></p></li>
-    </ul>
-    <p class="small">See the <a href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/tree/0.6.0/docs/distribution">distribution documentation</a> for details.</p>
-  </section>
-</main>
-<footer class="shell footer">
-  <span>PawKemoViewer</span>
-  <a data-repository-path="/issues">Report an issue ↗</a>
-</footer>
-</body>
+    </footer>
+  </body>
 </html>

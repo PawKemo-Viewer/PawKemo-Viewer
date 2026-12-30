@@ -1,114 +1,316 @@
 <!doctype html>
 <html lang="ja">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Pawchive の公開 API を使用する、PC とスマートフォン向けの非公式ビューアー。">
-<title>PawKemoViewer</title>
-<link rel="icon" href="../assets/icon.png">
-<link rel="alternate" hreflang="en" href="../en/">
-<link rel="stylesheet" href="../assets/site.css">
-<script src="../assets/release.js" defer></script>
-<script src="../assets/gallery.js" defer></script>
-</head>
-<body>
-<header class="shell site-header">
-  <a href="./" class="brand"><img src="../assets/icon.png" alt="" width="38" height="38">PawKemoViewer</a>
-  <nav aria-label="ページと表示言語">
-    <a href="#features">使い方</a>
-    <a href="#download">ダウンロード</a>
-    <a href="#repositories">リポジトリ</a>
-    <a href="../en/" hreflang="en" lang="en">English</a>
-  </nav>
-</header>
-<main class="shell">
-  <section class="hero" aria-labelledby="intro">
-    <div>
-      <h1 id="intro">PawKemoViewer</h1>
-      <p>Pawchiveの公開APIを使用する非公式ビューアーです。投稿を、一覧、クリエイター検索、フォローから閲覧できます。スマートフォンでは画面下のメニュー、PCでは左のメニューから各機能に移動できます。</p>
-      <div class="actions">
-        <a class="primary" href="#download">ダウンロード <span aria-hidden="true">↓</span></a>
-        <a data-repository-path="">ソースコード <span aria-hidden="true">↗</span></a>
-      </div>
-    </div>
-    <img class="hero-icon" src="../assets/icon.png" width="246" height="246" alt="">
-  </section>
-  <section class="features" id="features" aria-labelledby="features-heading">
-    <h2 id="features-heading">主な機能と使い方</h2>
-    <div class="feature-grid">
-      <article><h3>投稿とクリエイターを探す</h3><p>ホームでは投稿を一覧表示できます。クリエイター画面では名前・ID・対応サービスのURLから検索できます。投稿タイトル下のアイコンや名前から、クリエイターのページへ移動できます。</p></article>
-      <article><h3>投稿本文と元サイトを開く</h3><p>対応する元記事の投稿リンクは、Pawchiveで見つかればアプリ内の投稿に移動します。投稿上部の「サイトで開く」や「元サービスで開く」などは、OSのブラウザで開きます。モバイルの外部ページビューには、現在のURLが表示されます。</p></article>
-      <article><h3>フォローとお気に入り</h3><p>Pawchiveアカウントでログインすると、フォローとお気に入りを同期できます。フォロー画面では新着投稿を確認し、未読の投稿を開けます。</p></article>
-      <article><h3>画像と通信量を調整する</h3><p>投稿のサムネイルをキャッシュして再利用します。設定からキャッシュ件数や省データモードを変更でき、保存済みのサムネイルは省データモードでも表示されます。</p></article>
-      <article><h3>言語・バックアップ</h3><p>日本語と英語を切り替えられます。追加フォルダーに有効なJSONを置き、「言語フォルダーを同期」で反映します。設定のバックアップはJSONで書き出し・復元できます。</p></article>
-      <article><h3>対応端末とインストール</h3><p>Windows・Linux・AppleシリコンMac・Android・iPhone/iPadに対応しています。下の一覧から対応するファイルを選びます。iPhone/iPad用のIPAには、インストール前に署名が必要です。</p></article>
-    </div>
-  </section>
-  <section class="preview" aria-labelledby="screens">
-    <div class="gallery-head">
-      <h2 id="screens">アプリの画面</h2>
-      <div class="gallery-controls" hidden>
-        <div class="gallery-choice" role="group" aria-label="画面例の端末">
-          <button type="button" data-device-choice="desktop" aria-controls="screen-gallery" aria-pressed="false">PC</button>
-          <button type="button" data-device-choice="mobile" aria-controls="screen-gallery" aria-pressed="false">モバイル</button>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PawKemoViewer | 投稿とクリエイターを楽しむ非公式ビューア</title>
+    <meta
+      name="description"
+      content="投稿を探して、クリエイターをフォロー。新着もお気に入りも、ひとつのライブラリから。"
+    />
+    <meta name="theme-color" content="#f8f6ee" />
+    <link rel="icon" href="../assets/icon.png" />
+    <link rel="alternate" hreflang="en" href="../en/" />
+    <link rel="stylesheet" href="../assets/site.css" />
+    <script defer src="../assets/release.js"></script>
+    <script defer src="../assets/gallery.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#intro">本文へ</a>
+    <header class="wrap">
+      <a class="brand" href="./"
+        ><img src="../assets/icon.png" width="38" height="38" alt="" />PawKemoViewer</a
+      >
+      <nav aria-label="メニュー">
+        <a href="#screens">画面を見る</a><a href="#download">ダウンロード</a
+        ><a class="" href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/wiki" data-repository-path="/wiki"
+          >使い方 ↗</a
+        >
+      </nav>
+      <a class="lang" lang="en" href="../en/">English ⇄</a>
+    </header>
+    <main>
+      <section id="intro" class="wrap hero">
+        <div class="copy">
+          <p class="eyebrow"><i></i> PAWCHIVE VIEWER <b data-version>v0.7.0</b></p>
+          <h1>好きな投稿を、<br />自分のペースで。</h1>
+          <p class="lead">
+            投稿を探して、クリエイターをフォロー。新着もお気に入りも、ひとつのライブラリから。
+          </p>
+          <div class="actions">
+            <a class="primary" href="#download"><span aria-hidden="true">↓</span> ダウンロード</a
+            ><a
+              class=""
+              href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/wiki/Install"
+              data-repository-path="/wiki/Install"
+              >はじめ方 ↗</a
+            >
+          </div>
+          <small>非公式アプリ　/　18歳以上対象</small>
         </div>
-        <div class="gallery-choice" role="group" aria-label="画面例のテーマ">
-          <button type="button" data-theme-choice="light" aria-controls="screen-gallery" aria-pressed="false">ライト</button>
-          <button type="button" data-theme-choice="dark" aria-controls="screen-gallery" aria-pressed="true">ダーク</button>
+        <div class="stage">
+          <svg class="sky" viewBox="0 0 740 540" aria-hidden="true">
+            <circle cx="475" cy="247" r="245" fill="#ff996e" />
+            <path fill="#f8cd81" d="M20 402Q150 250 295 376T725 357Q688 543 372 510T20 402Z" />
+            <g fill="none" stroke="#193b3a" stroke-width="2">
+              <path
+                d="M52 83q12 0 14-19 1 18 14 19-13 1-14 19-2-18-14-19ZM91 56q8 0 9-12 1 12 9 12-8 1-9 12-1-11-9-12Z"
+              />
+              <path d="M115 494q18-14 36 0t36 0 36 0 36 0m-132 13q18-14 36 0t36 0 36 0" />
+            </g>
+          </svg>
+          <img
+            class="wide"
+            fetchpriority="high"
+            src="../assets/screens/ja-dark-home-desktop.png"
+            width="1210"
+            height="810"
+            alt="PCの投稿画面"
+          />
+          <img
+            class="phone"
+            src="../assets/screens/ja-light-detail-mobile.png"
+            width="390"
+            height="820"
+            alt="スマートフォンの投稿詳細"
+          />
+        </div>
+      </section>
+      <section class="tour" id="features">
+        <div class="wrap" id="screens">
+          <p class="eyebrow">01　/　TOUR</p>
+          <h2>画面で見る、5つの使い方</h2>
+          <div class="explore">
+            <div>
+              <div id="views">
+                <button
+                  type="button"
+                  data-screen="home"
+                  data-description="3文字以上で検索し、サービスで絞り込みます。画像を見比べたいときはグリッド、タイトルを追いたいときはリストへ。"
+                  aria-pressed="true"
+                >
+                  <span>01</span>投稿</button
+                ><button
+                  type="button"
+                  data-screen="creators"
+                  data-description="名前やID、対応するURLから作者を探せます。よく見る作者はフォローして、次はライブラリから開けます。"
+                  aria-pressed="false"
+                >
+                  <span>02</span>クリエイター</button
+                ><button
+                  type="button"
+                  data-screen="detail"
+                  data-description="本文や添付ファイルを確認。サムネイルから必要な画像を選んで読み込み、まとめて保存できます。"
+                  aria-pressed="false"
+                >
+                  <span>03</span>投稿詳細</button
+                ><button
+                  type="button"
+                  data-screen="following"
+                  data-description="フォロー中の新着と、ログインして保存した投稿のお気に入りを切り替えられます。"
+                  aria-pressed="false"
+                >
+                  <span>04</span>ライブラリ</button
+                ><button
+                  type="button"
+                  data-screen="settings"
+                  data-description="テーマ、言語、通信量を調整できます。機種変更の前には設定やフォロー、既読のバックアップを。"
+                  aria-pressed="false"
+                >
+                  <span>05</span>設定
+                </button>
+              </div>
+              <p id="desc" aria-live="polite">
+                3文字以上で検索し、サービスで絞り込みます。画像を見比べたいときはグリッド、タイトルを追いたいときはリストへ。
+              </p>
+            </div>
+            <div class="preview">
+              <div class="tools">
+                <div>
+                  <button data-device="desktop" aria-pressed="true">PC</button
+                  ><button data-device="mobile" aria-pressed="false">モバイル</button>
+                </div>
+                <div>
+                  <button data-theme="light" aria-pressed="true">ライト</button
+                  ><button data-theme="dark" aria-pressed="false">ダーク</button>
+                </div>
+              </div>
+              <a id="zoom" href="../assets/screens/ja-light-home-desktop.png"
+                ><img
+                  id="shot"
+                  src="../assets/screens/ja-light-home-desktop.png"
+                  width="1210"
+                  height="810"
+                  alt="投稿"
+                  loading="lazy"
+              /></a>
+              <small>0.7.0 の画面例。投稿は架空のデータです。画像を選ぶと拡大します。</small>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="wrap downloads" id="download">
+        <p class="eyebrow">02　/　DOWNLOAD</p>
+        <h2>端末に合う正式版を選ぶ</h2>
+        <p>
+          更新する場合は、前回と同じ配布元を選んでください。
+          <a
+            class=""
+            href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/wiki/Releases"
+            data-repository-path="/wiki/Releases"
+            >更新手順 ↗</a
+          >
+        </p>
+        <ul>
+          <li>
+            <h3>Windows</h3>
+            <small data-asset-version="windows">v0.7.0</small>
+            <p>64 ビット・未署名</p>
+            <div>
+              <a
+                data-os="windows"
+                data-file="PawKemoViewer.exe"
+                href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/latest/download/PawKemoViewer.exe"
+                aria-label="Windows EXE"
+                >EXE <span aria-hidden="true">↓</span></a
+              ><a
+                data-os="windows"
+                data-file="PawKemoViewer.msi"
+                href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/latest/download/PawKemoViewer.msi"
+                aria-label="Windows MSI"
+                >MSI <span aria-hidden="true">↓</span></a
+              >
+            </div>
+          </li>
+          <li>
+            <h3>macOS</h3>
+            <small data-asset-version="macos">v0.7.0</small>
+            <p>Apple silicon</p>
+            <div>
+              <a
+                data-os="macos"
+                data-file="PawKemoViewer.dmg"
+                href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/latest/download/PawKemoViewer.dmg"
+                aria-label="macOS DMG"
+                >DMG <span aria-hidden="true">↓</span></a
+              ><a
+                data-os="macos"
+                data-file="PawKemoViewer.app.tar.gz"
+                href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/latest/download/PawKemoViewer.app.tar.gz"
+                aria-label="macOS TAR.GZ"
+                >TAR.GZ <span aria-hidden="true">↓</span></a
+              >
+            </div>
+          </li>
+          <li>
+            <h3>Linux</h3>
+            <small data-asset-version="linux">v0.7.0</small>
+            <p>x86_64</p>
+            <div>
+              <a
+                data-os="linux"
+                data-file="PawKemoViewer.AppImage"
+                href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/latest/download/PawKemoViewer.AppImage"
+                aria-label="Linux AppImage"
+                >AppImage <span aria-hidden="true">↓</span></a
+              ><a
+                data-os="linux"
+                data-file="PawKemoViewer.deb"
+                href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/latest/download/PawKemoViewer.deb"
+                aria-label="Linux DEB"
+                >DEB <span aria-hidden="true">↓</span></a
+              ><a
+                data-os="linux"
+                data-file="PawKemoViewer.rpm"
+                href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/latest/download/PawKemoViewer.rpm"
+                aria-label="Linux RPM"
+                >RPM <span aria-hidden="true">↓</span></a
+              >
+            </div>
+          </li>
+          <li>
+            <h3>Android</h3>
+            <small data-asset-version="android">v0.7.0</small>
+            <p>不明な場合は Universal</p>
+            <div>
+              <a
+                data-os="android"
+                data-file="PawKemoViewer.apk"
+                href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/latest/download/PawKemoViewer.apk"
+                aria-label="Android Universal"
+                >Universal <span aria-hidden="true">↓</span></a
+              ><a
+                data-os="android"
+                data-file="PawKemoViewer_arm64.apk"
+                href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/latest/download/PawKemoViewer_arm64.apk"
+                aria-label="Android ARM64"
+                >ARM64 <span aria-hidden="true">↓</span></a
+              >
+            </div>
+          </li>
+          <li>
+            <h3>iOS / iPadOS</h3>
+            <small data-asset-version="ios">v0.6.2</small>
+            <p>未署名・実機では再署名が必要</p>
+            <div>
+              <a
+                data-os="ios"
+                data-file="PawKemoViewer.ipa"
+                href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/download/pawkemoviewer-v0.6.2/PawKemoViewer.ipa"
+                aria-label="iOS / iPadOS IPA"
+                >IPA <span aria-hidden="true">↓</span></a
+              >
+            </div>
+          </li>
+        </ul>
+        <a
+          class="all"
+          href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/releases/latest"
+          data-repository-path="/releases/latest"
+          >すべての配布ファイル ↗</a
+        >
+        <aside id="repositories">
+          <h3>リポジトリから更新</h3>
+          <p>F-Droid / apt / rpm　<code>https://pawkemoviewer.nsmr0604.com/repo</code></p>
+          <p>
+            AltStore / LiveContainer　<a href="../repo/apps.json">apps.json ↗</a>　·　Obtainium　<a
+              class=""
+              href="https://github.com/PawKemo-Viewer/PawKemo-Viewer"
+              data-repository-path=""
+              >GitHub ↗</a
+            >
+          </p>
+          <a
+            class=""
+            href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/tree/main/docs/distribution"
+            data-repository-path="/tree/main/docs/distribution"
+            >登録手順 ↗</a
+          >
+        </aside>
+      </section>
+    </main>
+    <footer id="disclaimer">
+      <div class="wrap">
+        <strong>PawKemoViewer</strong>
+        <p>18歳以上対象。pawchive および各サービス運営者とは提携していない非公式ビューアです。</p>
+        <div>
+          <a class="" href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/wiki" data-repository-path="/wiki"
+            >使い方</a
+          ><a
+            class=""
+            href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/blob/main/docs/legal/terms.ja.md"
+            data-repository-path="/blob/main/docs/legal/terms.ja.md"
+            >利用規約</a
+          ><a
+            class=""
+            href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/blob/main/docs/legal/privacy.ja.md"
+            data-repository-path="/blob/main/docs/legal/privacy.ja.md"
+            >プライバシー</a
+          ><a class="" href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/issues" data-repository-path="/issues"
+            >問題を報告</a
+          ><a class="" href="https://github.com/PawKemo-Viewer/PawKemo-Viewer" data-repository-path="">GitHub ↗</a>
         </div>
       </div>
-    </div>
-    <p>0.5.7の製品版画面をサンプルデータで撮影しました。端末とテーマを切り替えられます。</p>
-    <div class="screens" id="screen-gallery"></div>
-    <template data-gallery-template="desktop">
-      <figure><a href="../assets/screens/ja-dark-home-desktop.png"><img src="../assets/screens/ja-dark-home-desktop.png" data-light="../assets/screens/ja-light-home-desktop.png" alt="投稿サムネイルと検索欄が並ぶホーム画面" width="1240" height="760" loading="lazy"></a><figcaption>投稿一覧</figcaption></figure>
-      <figure><a href="../assets/screens/ja-dark-creators-desktop.png"><img src="../assets/screens/ja-dark-creators-desktop.png" data-light="../assets/screens/ja-light-creators-desktop.png" alt="クリエイター名で絞り込んだ検索結果" width="1240" height="760" loading="lazy"></a><figcaption>クリエイター検索</figcaption></figure>
-      <figure><a href="../assets/screens/ja-dark-following-desktop.png"><img src="../assets/screens/ja-dark-following-desktop.png" data-light="../assets/screens/ja-light-following-desktop.png" alt="フォロー中のクリエイターと最新投稿の一覧" width="1240" height="760" loading="lazy"></a><figcaption>フォロー</figcaption></figure>
-      <figure><a href="../assets/screens/ja-dark-detail-desktop.png"><img src="../assets/screens/ja-dark-detail-desktop.png" data-light="../assets/screens/ja-light-detail-desktop.png" alt="タイトル、クリエイターのボタン、本文を表示する投稿詳細" width="1240" height="760" loading="lazy"></a><figcaption>投稿詳細</figcaption></figure>
-      <figure><a href="../assets/screens/ja-dark-settings-desktop.png"><img src="../assets/screens/ja-dark-settings-desktop.png" data-light="../assets/screens/ja-light-settings-desktop.png" alt="言語の選択と追加フォルダーの同期がある設定画面" width="1240" height="760" loading="lazy"></a><figcaption>言語・翻訳ファイル</figcaption></figure>
-    </template>
-    <template data-gallery-template="mobile">
-      <figure><a href="../assets/screens/ja-dark-home-mobile.png"><img src="../assets/screens/ja-dark-home-mobile.png" data-light="../assets/screens/ja-light-home-mobile.png" alt="投稿サムネイルと検索欄が並ぶホーム画面" width="390" height="780" loading="lazy"></a><figcaption>投稿一覧</figcaption></figure>
-      <figure><a href="../assets/screens/ja-dark-creators-mobile.png"><img src="../assets/screens/ja-dark-creators-mobile.png" data-light="../assets/screens/ja-light-creators-mobile.png" alt="クリエイター名で絞り込んだ検索結果" width="390" height="780" loading="lazy"></a><figcaption>クリエイター検索</figcaption></figure>
-      <figure><a href="../assets/screens/ja-dark-following-mobile.png"><img src="../assets/screens/ja-dark-following-mobile.png" data-light="../assets/screens/ja-light-following-mobile.png" alt="フォロー中のクリエイターと最新投稿の一覧" width="390" height="780" loading="lazy"></a><figcaption>フォロー</figcaption></figure>
-      <figure><a href="../assets/screens/ja-dark-detail-mobile.png"><img src="../assets/screens/ja-dark-detail-mobile.png" data-light="../assets/screens/ja-light-detail-mobile.png" alt="タイトル、クリエイターのボタン、本文を表示する投稿詳細" width="390" height="780" loading="lazy"></a><figcaption>投稿詳細</figcaption></figure>
-      <figure><a href="../assets/screens/ja-dark-settings-mobile.png"><img src="../assets/screens/ja-dark-settings-mobile.png" data-light="../assets/screens/ja-light-settings-mobile.png" alt="言語の選択と追加フォルダーの同期がある設定画面" width="390" height="780" loading="lazy"></a><figcaption>言語・翻訳ファイル</figcaption></figure>
-    </template>
-    <noscript><p>画面例の切り替えにはJavaScriptが必要です。</p></noscript>
-  </section>
-  <section class="download" id="download" aria-labelledby="download-heading">
-    <div class="download-head">
-      <h2 id="download-heading">ダウンロード</h2>
-      <p>プラットフォームごとに、取得できた最新のビルドを表示します。</p>
-      <p data-release hidden><strong data-version></strong><time data-published></time></p>
-    </div>
-    <ul class="platforms">
-      <li><a data-platform="windows" data-repository-path="/releases/latest"><strong>Windows</strong><small>x64 EXE</small><em data-asset-version></em><span aria-hidden="true">↗</span></a></li>
-<li><a data-platform="macos" data-repository-path="/releases/latest"><strong>macOS</strong><small>Appleシリコン用 DMG</small><em data-asset-version></em><span aria-hidden="true">↗</span></a></li>
-<li><a data-platform="linux" data-repository-path="/releases/latest"><strong>Linux</strong><small>x86-64 AppImage</small><em data-asset-version></em><span aria-hidden="true">↗</span></a></li>
-<li><a data-platform="android" data-repository-path="/releases/latest"><strong>Android</strong><small>APK</small><em data-asset-version></em><span aria-hidden="true">↗</span></a></li>
-<li><a data-platform="ios" data-repository-path="/releases/latest"><strong>iPhone / iPad</strong><small>無署名 IPA。インストールには署名が必要です。</small><em data-asset-version></em><span aria-hidden="true">↗</span></a></li>
-    </ul>
-    <a class="release-link" data-release-link data-repository-path="/releases/latest">GitHub でリリースを見る ↗</a>
-  </section>
-  <section class="features" aria-labelledby="disclaimer">
-    <h2 id="disclaimer">免責事項</h2>
-    <p>本アプリはPawchiveおよびコンテンツ提供元の各サービスと提携していません。本アプリの利用に起因するトラブルや損害について、開発者・配布者は一切の責任を負いません。</p>
-  </section>
-  <section class="repositories" id="repositories" aria-labelledby="repositories-heading">
-    <h2 id="repositories-heading">リポジトリから更新する</h2>
-    <p>GitHub Releases のほか、次のリポジトリからインストール・更新できます。</p>
-    <ul>
-      <li><strong>Android</strong><p>自己ホスト F-Droid: <code>https://pawkemoviewer.nsmr0604.com/repo</code><br>Obtainium: <code>https://github.com/PawKemo-Viewer/PawKemo-Viewer</code></p></li>
-      <li><strong>iOS / iPadOS</strong><p>AltStore / LiveContainer ソース: <code>https://pawkemoviewer.nsmr0604.com/repo/apps.json</code></p></li>
-      <li><strong>Linux</strong><p>apt / rpm: <code>https://pawkemoviewer.nsmr0604.com/repo</code></p></li>
-    </ul>
-    <p class="small">詳しい追加方法は <a href="https://github.com/PawKemo-Viewer/PawKemo-Viewer/tree/0.6.0/docs/distribution">配布ドキュメント</a> を参照してください。</p>
-  </section>
-</main>
-<footer class="shell footer">
-  <span>PawKemoViewer</span>
-  <a data-repository-path="/issues">不具合を報告 ↗</a>
-</footer>
-</body>
+    </footer>
+  </body>
 </html>
