@@ -29,7 +29,9 @@ jobs:
       - name: Verify frontend and conventions
         run: npm run verify
       - name: Test portable contracts
-        run: python3 tests/portable_contracts.py
+        run: |
+          python3 tests/portable_contracts.py
+          python3 tests/altstore_release.py
       - name: Check Rust formatting
         run: cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
       - name: Check Python formatting

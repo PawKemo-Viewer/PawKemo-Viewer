@@ -22,7 +22,7 @@ PawKemoViewer 0.7.0 のローカルビルド、GitHub Actions、パッケージ�
 | Build iOS (`ios.yml`) | なし | `release` / `locale_test` / `simulator_smoke` / `artifact_only` | 未署名 IPA |
 | Build macOS (`macos.yml`) | なし | `release` / `installed_smoke` / `artifact_only` | DMG / app.tar.gz |
 | Verify changes (`verify.yml`) | PR 時 | なし | 検証のみ |
-| Publish AltStore (`altstore.yml`) | リリース公開時 | `tag` | AltStore |
+| Publish AltStore (`altstore.yml`) | 正式 iOS ビルド成功時、正式公開時、毎時 23 分 (UTC)、同期処理の変更時 | `tag` (任意) | [AltStore](distribution/altstore-livecontainer.md) |
 | Publish F-Droid (`fdroid.yml`) | リリース公開時 | `tag` | F-Droid |
 | Publish Linux repositories (`linux-repo.yml`) | リリース公開時 | `tag` | apt / rpm |
 | Sync Wiki (`wiki.yml`) | default branch の `docs/wiki/*.md`、同期スクリプト、同期 workflow | なし | GitHub Wiki |

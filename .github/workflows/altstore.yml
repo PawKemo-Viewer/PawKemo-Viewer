@@ -2,13 +2,27 @@ name: Publish AltStore
 run-name: ${{ github.workflow }} - ${{ github.ref_name }}
 
 on:
+  # 既存リリースへの IPA 追加では release.published が発生しない。
+  workflow_run:
+    workflows: [Build iOS]
+    branches: [main]
+    types: [completed]
   release:
     types: [published]
+  # 手作業の添付と、イベントを取りこぼした場合の再照合。
+  schedule:
+    - cron: "23 * * * *"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/altstore.yml"
+      - "scripts/altstore/**"
   workflow_dispatch:
     inputs:
       tag:
-        description: "リリースタグ (空欄は最新版)"
+        description: "正式リリースタグ (空欄は IPA がある最新の正式版)"
         required: false
+        default: ""
         type: string
 
 permissions:
@@ -20,89 +34,45 @@ concurrency:
 
 jobs:
   publish:
+    if: >-
+      (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main') &&
+      (github.event_name != 'release' || !github.event.release.prerelease) &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        startsWith(github.event.workflow_run.display_title, 'Build iOS - release - ')))
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
-      - name: Check out source
+      - name: Check out publisher
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: main
           persist-credentials: false
 
-      - name: Download IPA
+      - name: Check out distribution site
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: gh-pages
+          path: site
+
+      - name: Reconcile published IPA
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name || inputs.tag }}
-          PUBLISHED_AT: ${{ github.event.release.published_at }}
-        run: |
-          set -euo pipefail
-          tag="$TAG"
-          if [[ -z "$tag" ]]; then
-            tag="$(gh release view --json tagName --jq .tagName)"
-          fi
-          echo "tag=$tag" >> "$GITHUB_ENV"
-          mkdir -p dist-ios
-          for attempt in $(seq 1 20); do
-            gh release download "$tag" -p '*.ipa' -D dist-ios 2>/dev/null || true
-            if compgen -G 'dist-ios/*.ipa' >/dev/null; then
-              break
-            fi
-            echo "waiting for .ipa asset (attempt $attempt/20)"
-            sleep 30
-          done
-          if ! compgen -G 'dist-ios/*.ipa' >/dev/null; then
-            echo "Release $tag does not contain an .ipa asset" >&2
-            exit 1
-          fi
-          ipa="$(find dist-ios -maxdepth 1 -name '*.ipa' -print -quit)"
-          echo "ipa=$(basename "$ipa")" >> "$GITHUB_ENV"
-          if [[ -n "${PUBLISHED_AT:-}" ]]; then
-            echo "date=${PUBLISHED_AT%%T*}" >> "$GITHUB_ENV"
-          else
-            echo "date=$(date -u +%F)" >> "$GITHUB_ENV"
-          fi
-
-      - name: Update source JSON
-        env:
-          TAG: ${{ env.tag }}
-          IPA_NAME: ${{ env.ipa }}
-          DATE: ${{ env.date }}
+          RELEASE_TAG: ${{ inputs.tag }}
           PAGES_BASE_URL: ${{ vars.PAGES_BASE_URL }}
-        run: |
-          set -euo pipefail
-          url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${IPA_NAME}"
-          # 配布用 Pages のベース URL (未設定なら <owner>.github.io/<repo>)
-          base="${PAGES_BASE_URL:-https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}}"
-          # AltStore ソースは main ではなく gh-pages の repo/apps.json を正本にする
-          git fetch origin +refs/heads/gh-pages:refs/remotes/origin/gh-pages
-          mkdir -p dist-altstore
-          git show origin/gh-pages:repo/apps.json > dist-altstore/apps.json
-          python3 scripts/altstore/update_source.py \
-            --ipa "dist-ios/${IPA_NAME}" \
-            --url "$url" \
-            --source dist-altstore/apps.json \
-            --repository "$GITHUB_REPOSITORY" \
-            --distribution-url "$base" \
-            --date "$DATE" \
-            --notes "Release ${TAG}"
+        run: python3 scripts/altstore/sync_release.py
 
-      - name: Publish to gh-pages
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Publish AltStore source
+        working-directory: site
         run: |
           set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin +refs/heads/gh-pages:refs/remotes/origin/gh-pages
-          git worktree add -B gh-pages site origin/gh-pages
-          cd site
-          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          mkdir -p repo
-          cp ../dist-altstore/apps.json repo/apps.json
-          git add repo/apps.json
+          git add -- repo/apps.json
           if git diff --cached --quiet; then
             echo "No source changes"
             exit 0
           fi
-          git commit -m "Update AltStore source for $tag"
-          git push origin gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "AltStore 配布情報を更新"
+          git push origin HEAD:gh-pages
