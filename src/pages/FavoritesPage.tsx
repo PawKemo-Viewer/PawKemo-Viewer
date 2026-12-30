@@ -25,7 +25,6 @@ interface FollowState {
   isNew?: boolean
   lastSeen?: string
   error?: string
-  checking?: boolean
   checkedAt?: number
 }
 
@@ -122,9 +121,9 @@ export function FavoritesPage({ section }: { section: string | null }) {
     const list = loadFollows()
     const base: FollowState[] = list.map((f) => ({ ...f }))
     // 既読状態を読み込み
-    const seenAll = await getAllSeen()
+    const seenByKey = new Map((await getAllSeen()).map(entry => [entry.key, entry]))
     for (const s of base) {
-      const e = seenAll.find((x) => x.key === `${s.service}:${s.id}`)
+      const e = seenByKey.get(`${s.service}:${s.id}`)
       if (!e) continue
       s.lastSeen = e.lastSeenPostId
       s.checkedAt = e.checkedAt
@@ -143,60 +142,52 @@ export function FavoritesPage({ section }: { section: string | null }) {
   const runCheck = useCallback(async (force = false) => {
     setChecking(true)
     const list = loadFollows()
-    const queue = [...list]
+    const queue = list.values()
 
     const checkOne = async (f: (typeof list)[number]) => {
       const key = `${f.service}:${f.id}`
-      const seen = await getSeen(key)
-
-      // クールダウン中 (自動チェックのみ): 保存済みの最新情報で判定して API を叩かない
-      if (!force && seen?.checkedAt && Date.now() - seen.checkedAt < CHECK_COOLDOWN_MS) {
-        const st: FollowState = { ...f, lastSeen: seen?.lastSeenPostId, checkedAt: seen?.checkedAt }
-        st.newest = restoreCachedPost(st, seen.newest)
-        st.isNew = !!st.newest && st.newest.id !== seen?.lastSeenPostId && isRecentPost(st.newest)
-        setFollows((prev) => {
-          const copy = [...prev]
-          const idx = copy.findIndex((x) => x.service === f.service && x.id === f.id)
-          if (idx >= 0) copy[idx] = st
-          return copy
-        })
-        return
-      }
-
-      const st: FollowState = { ...f, checking: true }
+      const st: FollowState = { ...f }
       try {
-        const posts = await api.creatorPosts(f.service, f.id, { o: 0 })
-        st.newest = posts[0]
-        const newestInfo = posts[0]
-          ? { id: posts[0].id, title: posts[0].title, published: posts[0].published || posts[0].added }
-          : undefined
-        // API 待機中に「既読」が押されていても、その既読IDを上書きしないよう
-        // IndexedDB の readwrite transaction 内で最新状態を読み直してから更新する。
-        const latestSeen = await updateSeenCheck(key, newestInfo)
-        st.lastSeen = latestSeen.lastSeenPostId
-        st.checkedAt = latestSeen.checkedAt
-        st.isNew = !!posts[0] &&
-          posts[0].id !== latestSeen.lastSeenPostId &&
-          isRecentPost(posts[0])
+        const seen = await getSeen(key)
+        // 自動チェックのクールダウン中は保存済みの最新情報を使う。
+        if (!force && seen?.checkedAt && Date.now() - seen.checkedAt < CHECK_COOLDOWN_MS) {
+          st.lastSeen = seen.lastSeenPostId
+          st.checkedAt = seen.checkedAt
+          st.newest = restoreCachedPost(st, seen.newest)
+        } else {
+          const posts = await api.creatorPosts(f.service, f.id, { o: 0 })
+          st.newest = posts[0]
+          const newestInfo = posts[0]
+            ? { id: posts[0].id, title: posts[0].title, published: posts[0].published || posts[0].added }
+            : undefined
+          // API 待機中に「既読」が押されていても、その既読IDを上書きしないよう
+          // IndexedDB の readwrite transaction 内で最新状態を読み直してから更新する。
+          const latestSeen = await updateSeenCheck(key, newestInfo)
+          st.lastSeen = latestSeen.lastSeenPostId
+          st.checkedAt = latestSeen.checkedAt
+        }
+        st.isNew = !!st.newest && st.newest.id !== st.lastSeen && isRecentPost(st.newest)
       } catch (e) {
         st.error = e instanceof Error ? e.message : String(e)
       }
       setFollows((prev) => {
+        const idx = prev.findIndex((x) => x.service === f.service && x.id === f.id)
+        if (idx < 0) return prev
         const copy = [...prev]
-        const idx = copy.findIndex((x) => x.service === f.service && x.id === f.id)
-        if (idx >= 0) copy[idx] = st
+        copy[idx] = st
         return copy
       })
     }
 
     const workers = Array.from({ length: 4 }, async () => {
-      while (queue.length) {
-        const f = queue.shift()
-        if (f) await checkOne(f)
-      }
+      // 共有イテレータから順に取得し、配列の先頭削除を繰り返さない。
+      for (const f of queue) await checkOne(f)
     })
-    await Promise.all(workers)
-    setChecking(false)
+    try {
+      await Promise.all(workers)
+    } finally {
+      setChecking(false)
+    }
   }, [])
 
   /** 自動チェックは 1 本に直列化する。同期でフォローが増えた場合だけ、
