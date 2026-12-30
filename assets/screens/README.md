@@ -1,10 +1,6 @@
-# スクリーンショット
+# PawKemoViewer 0.7.0 / 画面例
 
-`{言語}-{テーマ}-{画面}-{端末}.png` が紹介サイトと Wiki の共通画像です。
-
-- 言語は `ja` と `en`、テーマは `light` と `dark`、端末は `desktop` と `mobile` です。
-- 画面は `home`、`creators`、`following`、`detail`、`settings` です。
-- 現在の画像は 0.5.7 の製品版 UI をサンプルデータで撮影しています。
-- Wiki では公開サイトの `assets/screens/` の URL を使います。更新時は同じファイル名で差し替えると、紹介サイトと Wiki の両方に反映されます。
-
-個別の設定カテゴリは "ja-light-settings-{カテゴリ}-{端末}.png" に保存します。画像名は Wiki の設定ページと今後の紹介サイトから同じ URL で参照できます。
+紹介ページでは `{ja|en}-{dark|light}-{home|creators|following|detail|settings}-{desktop|mobile}.png` を使用。
+0.7.0 フロントエンドの通常ビルドを Edge で表示し、PC (1210 x 810) とモバイル (390 x 820) を撮影。
+API とネイティブ処理はローカルのテスト用データを使用。作品、ユーザー、投稿は架空。実機の写真ではありません。
+他の名前の画像は以前のリンクを維持するために残しています。Wiki は main の docs/images を参照します。
