@@ -145,6 +145,18 @@ jobs:
               if len(found) == len(patterns):
                   break
 
+          # JavaScript 無効時も、実在する IPA の版と固定リンクを案内する。
+          if "ios" in found:
+              version = found["ios"]["version"]
+              for lang in ("ja", "en"):
+                  page = Path("site") / lang / "index.html"
+                  if not page.is_file():
+                      continue
+                  text = page.read_text(encoding="utf-8")
+                  text = re.sub(r'(?<=data-asset-version="ios">)v[0-9.]+', version, text)
+                  text = re.sub(r'(?<=/releases/download/pawkemoviewer-)v[0-9.]+(?=/PawKemoViewer\.ipa)', version, text)
+                  page.write_text(text, encoding="utf-8")
+
           latest = max(found.values(), key=lambda item: item["_parts"], default={})
           assets = {
               platform: {key: value for key, value in asset.items() if not key.startswith("_")}
