@@ -17,13 +17,13 @@
     "check:locales": "node scripts/check-locales.mjs",
     "check:design": "node scripts/check-design.mjs",
     "check": "npm run check:boundaries && npm run check:locales && npm run check:design && npm run version:check",
-    "test": "node --test tests/domain.test.mjs tests/application.test.mjs tests/platform.test.mjs tests/post-download.test.mjs tests/ui.test.mjs",
+    "test": "node --test tests/domain.test.mjs tests/application.test.mjs tests/platform.test.mjs tests/post-download.test.mjs tests/ui.test.mjs tests/docs.test.mjs",
     "test:python": "python tests/portable_contracts.py",
     "build:frontend": "tsc -b && vite build",
     "build:frontend:debug": "tsc -b && vite build --mode development",
     "build": "npm run check && npm run build:frontend",
     "build:debug": "npm run check && npm run build:frontend:debug",
-    "verify": "npm run check && npm run test && npm run build:frontend && npm run build:frontend:debug",
+    "verify": "npm run check && npm run test && npm run build:frontend && vite build --mode development",
     "preview": "vite preview",
     "tauri": "tauri",
     "icons:generate": "node scripts/generate-icons.mjs",
@@ -51,9 +51,5 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
   },
-  "allowScripts": {
-    "esbuild@0.25.12": true,
-    "esbuild@0.17.19": true,
-    "sharp@0.33.5": true
-  }
+  "allowScripts": {}
 }

@@ -9,12 +9,13 @@
 | コマンド | 確認内容 |
 |---|---|
 | `npm run check` | 依存境界、辞書、デザイントークン、バージョン同期を一括検査 |
-| `npm run test` | domain / application / platform / post-download / ui の Node テストを一括実行 |
+| `npm run test` | domain / application / platform / post-download / ui / docs の Node テストを一括実行 |
 | `npm run test:python` | 標準ライブラリのみの別実装で、元記事 URL と保存履歴を TypeScript と同じ JSON フィクスチャで検証 |
 | `npm run test:domain` | 投稿識別子、元記事 URL、Referer、言語コードなどの純粋ルールと Domain の依存境界 |
 | `npm run test:application` | ユースケース、部分成功、キャンセル、API / リポジトリの契約 |
 | `npm run test:platform` | 実行環境の選択、Tauri IPC、Web Storage、IndexedDB、ファイル選択、ライフサイクル |
 | `node --test tests/post-download.test.mjs` | 本文・添付・外部リンクの画像 URL 抽出。`npm run test` に含む |
+| `node --test tests/docs.test.mjs` | README と docs の相対リンク、Wiki の生成と書き込み前の検査 |
 | `node --test tests/ui.test.mjs` | `PostLightbox` の SSR 描画 (画像 / 動画、前後ボタンの境界、位置表示)、`ShortcutHelp` のグループ定義とキー判定、ルートラベルと `document.title`。`npm run test` に含む |
 | `npm run check:boundaries` | 層間の静的インポート規約 |
 | `npm run check:locales` | 日本語・英語辞書のキーと差し込み変数の一致 |

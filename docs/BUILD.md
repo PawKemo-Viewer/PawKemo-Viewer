@@ -11,16 +11,20 @@ PawKemoViewer 0.7.0 のローカルビルド、GitHub Actions、パッケージ�
 
 ## ワークフロー
 
-| ワークフロー | push で実行 | 手動 input | 主な成果物 |
+| ワークフロー | 自動実行条件 | 手動 input | 主な成果物 |
 |---|---|---|---|
 | Build Tauri (`tauri.yml`) | `main` と `X.Y.Z` ブランチ、対象パス変更時 | `release` / `windows_smoke` / `linux_smoke` / `artifact_only` | Windows setup / msi、Linux AppImage / deb / rpm |
 | Android Build (`android.yml`) | 同上 | `release` / `locale_test` / `artifact_only` | universal / ABI APK |
-| iOS Build (`ios.yml`) | なし | `release` / `locale_test` / `artifact_only` | 未署名 IPA |
+| iOS Build (`ios.yml`) | なし | `release` / `locale_test` / `simulator_smoke` / `artifact_only` | 未署名 IPA |
 | macOS Build (`macos.yml`) | なし | `release` / `installed_smoke` / `artifact_only` | DMG / app.tar.gz |
-| Wiki Sync (`wiki.yml`) | default branch の `docs/**`、README、同期スクリプト等 | なし | GitHub Wiki |
-| 紹介サイト (`pages.yml`) | 4 ビルドの成功時 | なし | `gh-pages/release.json` |
+| Pull request checks (`verify.yml`) | プルリクエスト | なし | フロントエンド、文書、Python 契約テスト (公開なし) |
+| Wiki Sync (`wiki.yml`) | default branch の `docs/wiki/*.md`、同期スクリプト、同期 workflow | なし | GitHub Wiki |
+| AltStore source (`altstore.yml`) | リリース公開時 | `tag` | AltStore ソース |
+| F-Droid repository (`fdroid.yml`) | リリース公開時 | `tag` | APK 配布リポジトリ |
+| Linux repositories (`linux-repo.yml`) | リリース公開時 | `tag` | apt / rpm リポジトリ |
+| 紹介サイト (`pages.yml`) | 4 ビルドのいずれかが成功したとき | なし | `gh-pages/release.json` |
 
-pull_request トリガーはありません。PR の検証はローカルまたは手動ワークフローで行います。
+PR では読み取り専用の検証を実行します。署名や配布は行いません。ネイティブの検証には各 OS のビルドを使用します。
 
 ## ローカルビルド（検証用）
 
@@ -202,17 +206,16 @@ CI は init / build 前に生成し、Android / iOS では init 後に dark を�
 
 - 正本: `docs/wiki/` のトップレベル Markdown
 - 生成物: GitHub Wiki remote
-- placeholder: `{{PAGES_URL}}`、`{{REPOSITORY_URL}}`、`{{DEFAULT_BRANCH}}`
+- placeholder: `{{REPOSITORY_URL}}`、`{{DEFAULT_BRANCH}}`
 - default branch でのみ実行
 
-ローカル生成:
+ローカル生成 (PowerShell):
 
-```bash
+```powershell
 $env:GITHUB_SERVER_URL = "https://github.com"
 $env:GITHUB_REPOSITORY = "PawKemo-Viewer/PawKemo-Viewer"
 $env:REPOSITORY_DEFAULT_BRANCH = "main"
-$env:PAGES_BASE_URL = "https://pawkemoviewer.nsmr0604.com"
-node scripts/sync-wiki.mjs <出力先>
+node scripts/sync-wiki.mjs .agent-work/wiki-preview
 ```
 
 スクリプトは `notes/`、`.agent-work`、`secret.md`、Windows 絶対パス、`docs/` へのリンクを公開禁止として検査します。
