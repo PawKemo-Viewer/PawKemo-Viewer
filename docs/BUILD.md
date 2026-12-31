@@ -112,6 +112,21 @@ CI は `scripts/dev-version.mjs` で `git rev-list --count HEAD` を使い、`X.
 
 ## 成果物とファイル名
 
+Windows のインストーラは EXE (NSIS) と MSI (WiX) のどちらも日本語です。
+[Windows 専用設定](../src-tauri/tauri.windows.conf.json) で NSIS に `Japanese`、
+WiX に `ja-JP` と [追加の日本語文言](../src-tauri/installer-ja.wxl) を指定しています。
+PC 版の [pc.png](../src-tauri/app-icons/pc.png) から、`npm run icons:generate` が
+EXE 用の ICO を、[Windows PowerShell スクリプト](../scripts/installer-images.ps1) が
+両形式のヘッダーと開始・完了画面用の BMP を生成します。
+MSI ファイル自体はエクスプローラーで Windows Installer のアイコンになります。
+
+Windows の対話型セットアップでは、[使用許諾と利用上の注意](../src-tauri/installer-license.txt) に
+[MIT ライセンス原文](../LICENSE) を続けて表示します。
+`beforeBundleCommand` が
+[生成スクリプト](../scripts/installer-license.mjs) を実行するため、生成先の
+`src-tauri/gen/installer-license.rtf` は直接編集しません。
+サイレントインストールでは同意画面は表示されません。
+
 ### 0.5.8 以降の正式版
 
 publish スクリプトは固定名で公開します。

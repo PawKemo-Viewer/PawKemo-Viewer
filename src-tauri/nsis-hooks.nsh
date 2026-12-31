@@ -7,6 +7,10 @@
 ; インストール時に app.exe の外向き許可ルールを登録する。
 ; (管理者権限が無い場合は失敗するが無視され、インストール自体は続行する)
 
+; 日本語フォントや DPI で表示枠の比率が変わっても PC アイコンを引き伸ばさない。
+!define MUI_HEADERIMAGE_BITMAP_STRETCH "AspectFitHeight"
+!define MUI_WELCOMEFINISHPAGE_BITMAP_STRETCH "AspectFitHeight"
+
 !macro NSIS_HOOK_POSTINSTALL
   nsExec::Exec 'netsh advfirewall firewall add rule name="PawKemoViewer (outbound allow)" dir=out action=allow program="$INSTDIR\pawkemoviewer.exe" enable=yes'
 !macroend

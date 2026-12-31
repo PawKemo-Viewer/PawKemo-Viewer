@@ -20,6 +20,8 @@ on:
       - "DESIGN.md"
       - "scripts/app-icon/**"
       - "scripts/generate-icons.mjs"
+      - "scripts/installer-images.ps1"
+      - "scripts/installer-license.mjs"
       - "scripts/check-conventions.mjs"
       - "scripts/check-boundaries.mjs"
       - "scripts/check-locales.mjs"

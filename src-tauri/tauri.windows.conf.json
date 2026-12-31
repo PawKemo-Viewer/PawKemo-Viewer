@@ -1,0 +1,26 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "build": {
+    "beforeBundleCommand": "node scripts/installer-license.mjs && powershell.exe -NoProfile -NonInteractive -File scripts/installer-images.ps1"
+  },
+  "bundle": {
+    "licenseFile": "./gen/installer-license.rtf",
+    "windows": {
+      "nsis": {
+        "languages": ["Japanese"],
+        "installerHooks": "./nsis-hooks.nsh",
+        "installerIcon": "./icons/icon.ico",
+        "uninstallerIcon": "./icons/icon.ico",
+        "headerImage": "./gen/nsis-header.bmp",
+        "sidebarImage": "./gen/nsis-sidebar.bmp"
+      },
+      "wix": {
+        "language": {
+          "ja-JP": { "localePath": "./installer-ja.wxl" }
+        },
+        "bannerPath": "./gen/wix-banner.bmp",
+        "dialogImagePath": "./gen/wix-dialog.bmp"
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WixLocalization Culture="ja-jp" xmlns="http://schemas.microsoft.com/wix/2006/localization">
+  <String Id="LaunchApp">PawKemoViewer を起動する</String>
+  <String Id="DowngradeErrorMessage">新しいバージョンの PawKemoViewer が既にインストールされています。</String>
+  <String Id="PathEnvVarFeature">PawKemoViewer のインストール先を環境変数 PATH に追加し、どのフォルダーからでも起動できるようにします。</String>
+  <String Id="InstallAppFeature">PawKemoViewer をインストールします。</String>
+</WixLocalization>
