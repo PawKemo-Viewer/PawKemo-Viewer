@@ -1,0 +1,36 @@
+sequenceDiagram
+    accTitle: 検索索引の初期化と再構築
+    participant P as CreatorsPage
+    participant U as creators
+    participant R as creatorIndexRepository
+    participant A as api
+    P->>U: countCreators()
+    U->>R: count()
+    R-->>U: count
+    U-->>P: count
+    P->>P: 空の検索語で初期表示
+    P->>U: needsCreatorIndexBuild(count)
+    opt count が正
+        U->>R: isCurrent()
+        R-->>U: 索引の版が一致するか
+    end
+    U-->>P: 0 件または旧版なら構築が必要
+    opt 構築が必要
+        P->>U: buildCreatorIndex(count, signal)
+        opt count が正
+            U->>R: legacyRows()
+            R-->>U: 既存行
+        end
+        alt 既存行を再利用できる
+            U->>R: resetIndex()
+            U->>R: save(既存行)
+        else 行がない、または必要な属性が不足
+            U->>R: fetchRows()
+            R->>A: creators()
+            A-->>R: 一覧
+            R-->>U: 変換済みの行
+            U->>R: save(変換済みの行)
+        end
+        U-->>P: 保存した件数
+        P->>P: 現在の検索語で再検索
+    end

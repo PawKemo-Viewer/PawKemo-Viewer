@@ -1,0 +1,36 @@
+sequenceDiagram
+    accTitle: 投稿詳細の取得と部分失敗
+    participant P as PostPage
+    participant U as postDetail
+    participant A as api
+    P->>U: loadPostDetail(context, signal)
+    U->>U: 投稿識別子を検証
+    U->>A: post(service, creatorId, postId)
+    alt 本文の取得に失敗
+        A-->>U: 例外
+        U-->>P: 取得失敗
+    else 本文を取得
+        A-->>U: post
+        U->>A: postRevisions(...)
+        alt 履歴取得に成功
+            A-->>U: 改訂一覧
+            U->>U: added の新しい順に整列
+        else HTTP 404
+            A-->>U: 404
+            U->>U: 履歴なしとして扱う
+        else その他の取得失敗
+            A-->>U: 例外
+            U->>U: revisionsError に保持
+        end
+        U-->>P: post, revisions, revisionsError
+        P->>P: 本文と履歴の状態を更新
+        P->>U: loadPostComments(context)
+        U->>A: postComments(...)
+        alt 成功
+            A-->>U: コメント一覧
+            U-->>P: comments とエラーなし
+        else 失敗
+            A-->>U: 例外
+            U-->>P: 空配列と commentsError
+        end
+    end

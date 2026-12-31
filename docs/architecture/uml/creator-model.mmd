@@ -1,0 +1,38 @@
+classDiagram
+    accTitle: クリエイター検索の依存関係
+    direction TB
+    class CreatorsPage
+    class CreatorUseCases {
+        +countCreators()
+        +searchCreatorIndex(value)
+        +needsCreatorIndexBuild(count)
+        +buildCreatorIndex(count, signal)
+        +refreshCreatorIndex(signal)
+    }
+    class CreatorIndexRepository {
+        <<interface>>
+        +count()
+        +isCurrent()
+        +search(query, limit)
+        +legacyRows()
+        +fetchRows()
+        +save(rows)
+        +resetIndex()
+        +clearApiCache()
+    }
+    class CreatorRow {
+        +string key
+        +string service
+        +string id
+        +string name
+        +string nameLower
+    }
+    class creatorIndexRepository
+    class CreatorIndexDB
+    class CreatorAPI
+    CreatorsPage ..> CreatorUseCases : 利用
+    CreatorUseCases ..> CreatorIndexRepository : 契約に依存
+    CreatorIndexRepository ..> CreatorRow : 入出力
+    creatorIndexRepository ..|> CreatorIndexRepository : 実装
+    creatorIndexRepository ..> CreatorIndexDB : 検索と保存
+    creatorIndexRepository ..> CreatorAPI : 一覧取得

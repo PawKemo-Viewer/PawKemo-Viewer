@@ -1,0 +1,29 @@
+classDiagram
+    accTitle: 実行環境とサービスの契約
+    direction TB
+    class PlatformRuntime {
+        +PlatformDescriptor descriptor
+        +PlatformServices services
+    }
+    class PlatformDescriptor {
+        +PlatformFamily family
+        +PlatformType os
+        +boolean isNative
+    }
+    class PlatformServices {
+        <<interface>>
+    }
+    class PawchiveApiTransport {
+        +request(request)
+    }
+    class DownloadService {
+        +save(request)
+        +cancel()
+        +onProgress(handler)
+    }
+    class LocaleService
+    PlatformRuntime "1" --> "1" PlatformDescriptor : descriptor
+    PlatformRuntime "1" --> "1" PlatformServices : services
+    PlatformServices --> "0..1" PawchiveApiTransport : network
+    PlatformServices --> "0..1" DownloadService : downloads
+    PlatformServices --> "0..1" LocaleService : locale

@@ -1,0 +1,11 @@
+stateDiagram-v2
+    accTitle: 一括保存の画面状態
+    [*] --> idle
+    idle --> running : 保存開始
+    running --> running : 進捗通知
+    running --> done : 成功または中止
+    running --> error : 一部失敗または例外
+    done --> running : 次の保存を開始
+    error --> running : 次の保存を開始
+    done --> idle : 表示をリセット
+    error --> idle : 表示をリセット

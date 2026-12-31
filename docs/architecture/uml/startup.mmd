@@ -1,0 +1,29 @@
+sequenceDiagram
+    accTitle: アプリの起動と年齢確認
+    participant B as main.tsx
+    participant P as PlatformRuntime
+    participant A as composition
+    participant S as 設定と通信
+    participant I as i18n
+    participant R as React
+    B->>P: initializePlatformRuntime()
+    P->>P: family を決定してサービスを生成
+    B->>A: initializeApplication()
+    A->>P: getPlatformRuntime()
+    P-->>A: runtime
+    A->>A: リポジトリとユースケースを接続
+    B->>S: initializeSettingsStorage()
+    B->>S: applyHttpUserAgent()
+    B->>A: refreshLocales()
+    A->>I: refreshLocales(locales)
+    B->>I: loadLocale(getSettings().locale)
+    B->>R: Root を描画
+    alt 年齢確認済み
+        R->>R: App を表示
+    else 未確認
+        R->>R: AgeGate を表示
+        opt 同意したとき
+            R->>S: ageVerified を保存
+            R->>R: App に切り替え
+        end
+    end

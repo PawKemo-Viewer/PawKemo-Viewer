@@ -10,7 +10,15 @@
 | API 呼び出しが通信ログに現れない | [6. GET の通信経路](#6-get-の通信経路) | キャッシュ、実行中の要求、ネイティブ境界 |
 | 中止した保存が完了表示になる | [7. 一括保存の状態](#7-一括保存の状態) | 画面の状態と履歴の結果 |
 
-図は GitHub で表示できる Mermaid 形式です。クラス図は TypeScript の型とオブジェクトを表し、
+GitHub の描画環境に依存しないよう、図は PNG で掲載しています。
+図を変更するときは、各図の Mermaid 原稿を編集し、同名の PNG も更新してください。
+例 (リポジトリのルートから実行):
+
+```sh
+npx --yes -p @mermaid-js/mermaid-cli@11.17.1 mmdc -i docs/architecture/uml/runtime.mmd -o docs/architecture/uml/runtime.png -w 1600 -s 2
+```
+
+クラス図は TypeScript の型とオブジェクトを表し、
 `class` 宣言の存在を意味しません。操作と属性は説明に必要なものに絞っています。
 シーケンス図の実線は呼び出し、破線は応答です。
 
@@ -19,37 +27,9 @@
 **クラス図。** `PlatformRuntime` は環境の説明とサービス群を別々に保持します。
 `0..1` はサービスが提供されない場合を表します。OS 名だけで利用可否を決めず、必要なサービスを確認します。
 
-```mermaid
-classDiagram
-    accTitle: 実行環境とサービスの契約
-    direction TB
-    class PlatformRuntime {
-        +PlatformDescriptor descriptor
-        +PlatformServices services
-    }
-    class PlatformDescriptor {
-        +PlatformFamily family
-        +PlatformType os
-        +boolean isNative
-    }
-    class PlatformServices {
-        <<interface>>
-    }
-    class PawchiveApiTransport {
-        +request(request)
-    }
-    class DownloadService {
-        +save(request)
-        +cancel()
-        +onProgress(handler)
-    }
-    class LocaleService
-    PlatformRuntime "1" --> "1" PlatformDescriptor : descriptor
-    PlatformRuntime "1" --> "1" PlatformServices : services
-    PlatformServices --> "0..1" PawchiveApiTransport : network
-    PlatformServices --> "0..1" DownloadService : downloads
-    PlatformServices --> "0..1" LocaleService : locale
-```
+![実行環境とサービスの契約](uml/runtime.png)
+
+[拡大表示](uml/runtime.png) / [Mermaid 原稿](uml/runtime.mmd)
 
 例えば、ブラウザで画面が表示されてもネイティブ API が使えるとは限りません。
 `network` がない場合、[図6](#6-get-の通信経路) の要求はブラウザの `fetch` に切り替わらず失敗します。
@@ -61,37 +41,9 @@ classDiagram
 
 **シーケンス図。** `bootstrap` は React を描画する前に、実行環境、ユースケース、設定、言語の順で準備します。
 
-```mermaid
-sequenceDiagram
-    accTitle: アプリの起動と年齢確認
-    participant B as main.tsx
-    participant P as PlatformRuntime
-    participant A as composition
-    participant S as 設定と通信
-    participant I as i18n
-    participant R as React
-    B->>P: initializePlatformRuntime()
-    P->>P: family を決定してサービスを生成
-    B->>A: initializeApplication()
-    A->>P: getPlatformRuntime()
-    P-->>A: runtime
-    A->>A: リポジトリとユースケースを接続
-    B->>S: initializeSettingsStorage()
-    B->>S: applyHttpUserAgent()
-    B->>A: refreshLocales()
-    A->>I: refreshLocales(locales)
-    B->>I: loadLocale(getSettings().locale)
-    B->>R: Root を描画
-    alt 年齢確認済み
-        R->>R: App を表示
-    else 未確認
-        R->>R: AgeGate を表示
-        opt 同意したとき
-            R->>S: ageVerified を保存
-            R->>R: App に切り替え
-        end
-    end
-```
+![アプリの起動と年齢確認](uml/startup.png)
+
+[拡大表示](uml/startup.png) / [Mermaid 原稿](uml/startup.mmd)
 
 - Tauri がなければ `web`、あれば端末判定で `mobile` または `desktop` を選びます。
 - `getPlatformRuntime()` と `getApplication()` は初期化前に呼ぶと例外になります。
@@ -105,46 +57,9 @@ sequenceDiagram
 **クラス図。** `CreatorsPage` が利用する操作と、データを読み書きする契約を分けて示します。
 `CreatorUseCases` は `createCreatorUseCases` が返すオブジェクトを指す図中の名前です。
 
-```mermaid
-classDiagram
-    accTitle: クリエイター検索の依存関係
-    direction TB
-    class CreatorsPage
-    class CreatorUseCases {
-        +countCreators()
-        +searchCreatorIndex(value)
-        +needsCreatorIndexBuild(count)
-        +buildCreatorIndex(count, signal)
-        +refreshCreatorIndex(signal)
-    }
-    class CreatorIndexRepository {
-        <<interface>>
-        +count()
-        +isCurrent()
-        +search(query, limit)
-        +legacyRows()
-        +fetchRows()
-        +save(rows)
-        +resetIndex()
-        +clearApiCache()
-    }
-    class CreatorRow {
-        +string key
-        +string service
-        +string id
-        +string name
-        +string nameLower
-    }
-    class creatorIndexRepository
-    class CreatorIndexDB
-    class CreatorAPI
-    CreatorsPage ..> CreatorUseCases : 利用
-    CreatorUseCases ..> CreatorIndexRepository : 契約に依存
-    CreatorIndexRepository ..> CreatorRow : 入出力
-    creatorIndexRepository ..|> CreatorIndexRepository : 実装
-    creatorIndexRepository ..> CreatorIndexDB : 検索と保存
-    creatorIndexRepository ..> CreatorAPI : 一覧取得
-```
+![クリエイター検索の依存関係](uml/creator-model.png)
+
+[拡大表示](uml/creator-model.png) / [Mermaid 原稿](uml/creator-model.mmd)
 
 `CreatorIndexDB` は IndexedDB とメモリ上の検索索引を扱う関数群、`CreatorAPI` は `api.creators()` を指します。
 API 応答は `toCreatorIndexRows` で検索用の行に変換されます。検索は `repository.search` を使い、
@@ -159,44 +74,9 @@ API 応答は `toCreatorIndexRows` で検索用の行に変換されます。検
 
 **シーケンス図。** 初回表示では、索引の更新が必要かを調べる前に、現在のデータで一度検索します。
 
-```mermaid
-sequenceDiagram
-    accTitle: 検索索引の初期化と再構築
-    participant P as CreatorsPage
-    participant U as creators
-    participant R as creatorIndexRepository
-    participant A as api
-    P->>U: countCreators()
-    U->>R: count()
-    R-->>U: count
-    U-->>P: count
-    P->>P: 空の検索語で初期表示
-    P->>U: needsCreatorIndexBuild(count)
-    opt count が正
-        U->>R: isCurrent()
-        R-->>U: 索引の版が一致するか
-    end
-    U-->>P: 0 件または旧版なら構築が必要
-    opt 構築が必要
-        P->>U: buildCreatorIndex(count, signal)
-        opt count が正
-            U->>R: legacyRows()
-            R-->>U: 既存行
-        end
-        alt 既存行を再利用できる
-            U->>R: resetIndex()
-            U->>R: save(既存行)
-        else 行がない、または必要な属性が不足
-            U->>R: fetchRows()
-            R->>A: creators()
-            A-->>R: 一覧
-            R-->>U: 変換済みの行
-            U->>R: save(変換済みの行)
-        end
-        U-->>P: 保存した件数
-        P->>P: 現在の検索語で再検索
-    end
-```
+![検索索引の初期化と再構築](uml/creator-index.png)
+
+[拡大表示](uml/creator-index.png) / [Mermaid 原稿](uml/creator-index.mmd)
 
 再利用には、既存行が 1 件以上あり、全行の `publicIdLower` と `updated` がともに
 `undefined` でないことが必要です。手動更新の `refreshCreatorIndex` はこの判定を通らず、
@@ -209,44 +89,9 @@ API キャッシュと索引を無効化してから再取得します。
 
 **シーケンス図。** 本文、改訂履歴、コメントは順に取得します。本文だけが必須で、補助情報は失敗しても本文を残します。
 
-```mermaid
-sequenceDiagram
-    accTitle: 投稿詳細の取得と部分失敗
-    participant P as PostPage
-    participant U as postDetail
-    participant A as api
-    P->>U: loadPostDetail(context, signal)
-    U->>U: 投稿識別子を検証
-    U->>A: post(service, creatorId, postId)
-    alt 本文の取得に失敗
-        A-->>U: 例外
-        U-->>P: 取得失敗
-    else 本文を取得
-        A-->>U: post
-        U->>A: postRevisions(...)
-        alt 履歴取得に成功
-            A-->>U: 改訂一覧
-            U->>U: added の新しい順に整列
-        else HTTP 404
-            A-->>U: 404
-            U->>U: 履歴なしとして扱う
-        else その他の取得失敗
-            A-->>U: 例外
-            U->>U: revisionsError に保持
-        end
-        U-->>P: post, revisions, revisionsError
-        P->>P: 本文と履歴の状態を更新
-        P->>U: loadPostComments(context)
-        U->>A: postComments(...)
-        alt 成功
-            A-->>U: コメント一覧
-            U-->>P: comments とエラーなし
-        else 失敗
-            A-->>U: 例外
-            U-->>P: 空配列と commentsError
-        end
-    end
-```
+![投稿詳細の取得と部分失敗](uml/post-detail.png)
+
+[拡大表示](uml/post-detail.png) / [Mermaid 原稿](uml/post-detail.mmd)
 
 - 識別子が不正なら `InvalidPostContextError` で止まり、本文取得に進みません。
 - 履歴の 404 と異なり、コメントの取得失敗は空配列に加えてエラーも返します。空配列だけで「コメントなし」と判定しないでください。
@@ -260,45 +105,9 @@ sequenceDiagram
 
 **シーケンス図。** [図5](#5-投稿詳細) の `api.post` を例に、キャッシュを使う GET が Rust まで進む条件を示します。
 
-```mermaid
-sequenceDiagram
-    accTitle: キャッシュを利用する GET の経路
-    participant A as endpoints
-    participant H as http
-    participant C as cache
-    participant N as native
-    participant R as Rust
-    participant S as pawchive
-    A->>H: request(path)
-    H->>H: セッションと世代を確定
-    H->>C: cacheGet(世代と URL)
-    alt 実行中
-        C-->>H: promise
-        H-->>A: 実行中の結果を共有
-    else 有効なデータあり
-        C-->>H: data
-        H-->>A: 保存済みの結果
-    else 未登録または期限切れ
-        H->>H: scheduled で実行を予約
-        H->>C: cachePut(実行中の Promise)
-        Note over H,N: network 経由で送信
-        H->>N: transport.request(...)
-        N->>R: invoke api_request
-        R->>S: reqwest で GET
-        alt 成功
-            S-->>R: 応答
-            R-->>N: 文字列
-            N-->>H: 文字列
-            H->>H: entry.data を更新
-            H-->>A: JSON または文字列
-        else 通信失敗
-            R-->>N: エラー
-            N-->>H: 例外
-            H->>C: cacheDelete(key)
-            H-->>A: ApiError
-        end
-    end
-```
+![キャッシュを利用する GET の経路](uml/get-cache.png)
+
+[拡大表示](uml/get-cache.png) / [Mermaid 原稿](uml/get-cache.mmd)
 
 図は論理的な処理順です。実行枠が空いていれば `scheduled` 内で通信が始まるため、
 `cachePut` が通信開始より必ず早いわけではありません。失敗した要求はキャッシュから削除され、再試行できます。
@@ -312,19 +121,9 @@ sequenceDiagram
 
 **状態遷移図。** 状態名は `DownloadStatus.phase` です。保存履歴の `DownloadRecord.result` とは別の値です。
 
-```mermaid
-stateDiagram-v2
-    accTitle: 一括保存の画面状態
-    [*] --> idle
-    idle --> running : 保存開始
-    running --> running : 進捗通知
-    running --> done : 成功または中止
-    running --> error : 一部失敗または例外
-    done --> running : 次の保存を開始
-    error --> running : 次の保存を開始
-    done --> idle : 表示をリセット
-    error --> idle : 表示をリセット
-```
+![一括保存の画面状態](uml/bulk-save.png)
+
+[拡大表示](uml/bulk-save.png) / [Mermaid 原稿](uml/bulk-save.mmd)
 
 | 完了時の条件 (上から優先) | 画面の phase | 履歴の result |
 |---|---|---|

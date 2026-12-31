@@ -1,0 +1,37 @@
+sequenceDiagram
+    accTitle: キャッシュを利用する GET の経路
+    participant A as endpoints
+    participant H as http
+    participant C as cache
+    participant N as native
+    participant R as Rust
+    participant S as pawchive
+    A->>H: request(path)
+    H->>H: セッションと世代を確定
+    H->>C: cacheGet(世代と URL)
+    alt 実行中
+        C-->>H: promise
+        H-->>A: 実行中の結果を共有
+    else 有効なデータあり
+        C-->>H: data
+        H-->>A: 保存済みの結果
+    else 未登録または期限切れ
+        H->>H: scheduled で実行を予約
+        H->>C: cachePut(実行中の Promise)
+        Note over H,N: network 経由で送信
+        H->>N: transport.request(...)
+        N->>R: invoke api_request
+        R->>S: reqwest で GET
+        alt 成功
+            S-->>R: 応答
+            R-->>N: 文字列
+            N-->>H: 文字列
+            H->>H: entry.data を更新
+            H-->>A: JSON または文字列
+        else 通信失敗
+            R-->>N: エラー
+            N-->>H: 例外
+            H->>C: cacheDelete(key)
+            H-->>A: ApiError
+        end
+    end
