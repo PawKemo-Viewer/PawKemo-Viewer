@@ -36,6 +36,10 @@ on:
         description: "正式リリースビルド (診断コード無し・pawkemoviewer-v{VER} リリースへ添付)。無指定時はデバッグビルド"
         type: boolean
         default: false
+      replace_windows:
+        description: "同じ版の Latest の EXE / MSI だけを差し替える (main・release 必須、タグ維持)"
+        type: boolean
+        default: false
       windows_smoke:
         description: "Windows のインストールと起動を検証 (デバッグ・成果物のみ)"
         type: boolean
@@ -61,7 +65,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [windows-latest, ubuntu-24.04]
+        runner: ${{ fromJSON(inputs.replace_windows && '["windows-latest"]' || '["windows-latest","ubuntu-24.04"]') }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     env:
@@ -77,10 +81,10 @@ jobs:
           persist-credentials: false
 
       - name: Validate build inputs
-        if: inputs.release && (inputs.linux_smoke || inputs.windows_smoke)
+        if: (inputs.release && (inputs.linux_smoke || inputs.windows_smoke)) || (inputs.replace_windows && (!inputs.release || inputs.artifact_only || github.ref != 'refs/heads/main'))
         shell: bash
         run: |
-          echo "Installation checks require a debug build" >&2
+          echo "Smoke tests require debug; replacement requires a published release build on main" >&2
           exit 1
 
       - name: Set up Node.js
@@ -227,7 +231,14 @@ jobs:
           pattern: PawKemoViewer-*
           path: artifacts
 
+      - name: Replace Windows installers
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.release && inputs.replace_windows
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci/replace-windows.mjs
+
       - name: Publish GitHub release
+        if: inputs.replace_windows != true
         env:
           GH_TOKEN: ${{ github.token }}
           BUILD_MODE: ${{ inputs.release == true && 'release' || 'debug' }}

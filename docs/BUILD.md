@@ -17,7 +17,7 @@ PawKemoViewer 0.7.0 のローカルビルド、GitHub Actions、パッケージ�
 
 | ワークフロー | 自動実行 | 手動 input | 主な成果物 |
 |---|---|---|---|
-| Build Desktop (`tauri.yml`) | `main` と `X.Y.Z` ブランチ、対象パス変更時 | `release` / `windows_smoke` / `linux_smoke` / `artifact_only` | Windows setup / msi、Linux AppImage / deb / rpm |
+| Build Desktop (`tauri.yml`) | `main` と `X.Y.Z` ブランチ、対象パス変更時 | `release` / `replace_windows` / `windows_smoke` / `linux_smoke` / `artifact_only` | Windows setup / msi、Linux AppImage / deb / rpm |
 | Build Android (`android.yml`) | 同上 | `release` / `locale_test` / `artifact_only` | universal / ABI APK |
 | Build iOS (`ios.yml`) | なし | `release` / `locale_test` / `simulator_smoke` / `artifact_only` | 未署名 IPA |
 | Build macOS (`macos.yml`) | なし | `release` / `installed_smoke` / `artifact_only` | DMG / app.tar.gz |
@@ -279,6 +279,18 @@ gh-pages は同期せず、それぞれのリポジトリで生成してくだ�
 6. `pawkemoviewer-vX.Y.Z` の 10 アセット（固定名 10 件: exe / msi / deb / rpm / AppImage / dmg / app.tar.gz / apk / arm64 apk / ipa）を確認。
 7. 紹介サイトの `release.json` と各リンクを確認。
 8. 未確認・既知の制約を [STATUS](STATUS.md) に残す。
+
+### 公開済み Windows インストーラだけの更新
+
+各リポジトリの Build Desktop を `main` から `release=true`、`replace_windows=true`、
+他の入力は false で実行します。例: `gh workflow run tauri.yml --ref main -f release=true -f replace_windows=true`。
+通常の正式公開では同名ファイルを上書きしません。
+
+差し替えは現在の main と同じ版の Latest が対象です。タグは移動せず、Windows のみ
+実行時の main から再ビルドします。新旧の SHA-256 とビルド元は実行サマリーで確認できます。
+一時名で両方を検証してから順に切り替えます。切り替え中は固定 URL が一時的に使えない
+場合があります。強制停止時はリリースの `.previous` と `.pending` を確認し、固定名が
+欠けている場合は旧版の `.previous` を元の名前に戻してください。
 
 ## 既知の CI 障害
 
