@@ -230,6 +230,7 @@ jobs:
         with:
           pattern: PawKemoViewer-*
           path: artifacts
+          merge-multiple: ${{ inputs.replace_windows == true }}
 
       - name: Replace Windows installers
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.release && inputs.replace_windows

@@ -35,7 +35,7 @@ const files = ["exe", "msi"].map((ext) => {
   const name = "PawKemoViewer." + ext
   const old = release.assets.find((a) => a.name === name)
   assert.ok(old?.digest && old.state === "uploaded", "Missing original " + name)
-  const source = join("artifacts/PawKemoViewer-windows-latest", name)
+  const source = join("artifacts", name)
   const data = readFileSync(source)
   assert.ok(
     data.length > 1024 &&
