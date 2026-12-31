@@ -12,6 +12,7 @@
 | 作業 | 最初に読む | 次に確認する |
 |---|---|---|
 | 初めて起動する | [開発環境](DEVELOPMENT.md) | [ビルドと依存関係](BUILD.md) |
+| 処理の流れを追う | [UML 図集](architecture/uml.md) | [レイヤーと起動時の構成](architecture/application.md) |
 | 画面を変更する | [画面とルート](screens/README.md) | [デザイン規約](../DESIGN.md) / [レイアウト](architecture/adaptive-ui.md) |
 | 検索やライブラリを変更する | [アプリケーション層](architecture/application.md) | [フロントエンド](reference/frontend.md) / [API](API.md) |
 | 保存や移行を変更する | [データ設計](architecture/data.md) | [IndexedDB](data/schema.md) / [端末のファイル](data/files.md) |
